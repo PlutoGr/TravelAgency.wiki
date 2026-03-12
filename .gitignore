@@ -1,0 +1,54 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editors & IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.sublime-*
+
+# Logs & temp
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tmp
+*.temp
+.cache/
+
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pnp
+.pnp.js
+
+# Build & output
+dist/
+build/
+out/
+*.dll
+*.exe
+*.pdb
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+secrets/
+
+# Optional: nested git (wiki) — раскомментируйте, если не хотите коммитить как подмодуль
+# Documentation/TravelAgency.wiki/.git/
