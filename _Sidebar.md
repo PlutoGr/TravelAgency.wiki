@@ -6,6 +6,8 @@
 
 - [Архитектура](Architecture)
 - [Содержимое сайта](Site-Content)
+- [Стек и версии](Tech-Stack)
+- [Глоссарий](Glossary)
 - [Соответствие экранов и API](API-Mapping)
 
 ---
