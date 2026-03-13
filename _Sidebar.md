@@ -5,6 +5,7 @@
 ### Основные разделы
 
 - [Архитектура](Architecture)
+- [Сервис API Gateway](Service-Gateway)
 - [Содержимое сайта](Site-Content)
 - [Стек и версии](Tech-Stack)
 - [Глоссарий](Glossary)
