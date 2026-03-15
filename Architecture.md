@@ -23,6 +23,7 @@
 10. [Структура сервиса](#10-рекомендованная-внутренняя-структура-сервиса)
 11. [План эволюции](#11-план-эволюции-без-смены-архитектуры)
 12. [Критерий успеха MVP](#12-критерий-успеха-mvp)
+13. [Детали реализации (репозиторий)](#13-детали-реализации-репозиторий)
 
 ---
 
@@ -268,3 +269,66 @@ ServiceName/
 5. Видеть статус заявки до подтверждения  
 
 См. также: [Приёмка MVP-1](MVP-1-Acceptance) и [Содержимое сайта](Site-Content).
+
+---
+
+## 13) Детали реализации (репозиторий)
+
+### 13.1 Структура решения
+
+Решение **TravelAgency.sln** — монорепозиторий. Состав:
+
+| Группа | Проекты |
+|--------|---------|
+| **Shared** | TravelAgency.Shared.Contracts, TravelAgency.Contracts.Grpc, TravelAgency.Shared.Infrastructure |
+| **Gateway** | TravelAgency.Gateway, TravelAgency.Gateway.Tests |
+| **Identity** | Domain, Application, Infrastructure, API, UnitTests, IntegrationTests |
+| **Catalog** | Domain, Application, Infrastructure, API, UnitTests, IntegrationTests |
+| **Booking** | Domain, Application, Infrastructure, API, UnitTests, Infrastructure.UnitTests, IntegrationTests |
+| **Chat** | Domain, Application, Infrastructure, API, UnitTests, IntegrationTests |
+| **Media** | Domain, Application, Infrastructure, API, UnitTests, IntegrationTests |
+
+Фронтенд **travel-agency-frontend** (Vite + React) не входит в .sln; подключается через Docker Compose (профиль `full`).
+
+### 13.2 Общие библиотеки
+
+- **TravelAgency.Shared.Contracts** — DTO, роли (Client, Manager, Admin), политики авторизации, абстракции (ICurrentUserService и др.).
+- **TravelAgency.Contracts.Grpc** — .proto-файлы и сгенерированный код для gRPC: Identity (GetUserSummary), Catalog (GetTourSnapshot), Booking (ValidateBookingAccess).
+- **TravelAgency.Shared.Infrastructure** — Serilog, FluentValidation, MediatR, gRPC-клиенты, CorrelationIdMiddleware, GlobalExceptionHandlerMiddleware, маппинг исключений в ProblemDetails.
+
+### 13.3 Внутренняя структура сервиса (Clean Architecture)
+
+Каждый доменный сервис (Identity, Catalog, Booking, Chat, Media) разбит на слои:
+
+- **Domain** — сущности, value objects, доменные исключения, интерфейсы репозиториев (без зависимостей от EF/инфраструктуры).
+- **Application** — use cases (CQRS: команды/запросы через MediatR), валидация (FluentValidation), DTO, интерфейсы сервисов приложения.
+- **Infrastructure** — EF Core DbContext, репозитории, внешние клиенты (gRPC, Redis, S3/MinIO), реализация интерфейсов из Application/Domain.
+- **API** — ASP.NET Core host, контроллеры, минимальная конфигурация (auth, CORS, health, Swagger в Development), регистрация слоёв.
+
+Миграции EF Core хранятся в проекте **Infrastructure** каждого сервиса; при старте опционально применяются через переменную окружения (например, `ASPNETCORE_RUN_MIGRATIONS=true` в Docker).
+
+### 13.4 Межсервисное взаимодействие (gRPC)
+
+Сервисы общаются по gRPC с проверкой внутреннего токена (GrpcSettings:InternalServiceToken):
+
+- **Booking** вызывает **Identity** (GetUserSummary) и **Catalog** (GetTourSnapshot) для валидации пользователя и тура при создании заявки/предложения.
+- **Chat** вызывает **Booking** (ValidateBookingAccess) для проверки доступа пользователя к заявке перед выдачей сообщений или подпиской на hub.
+
+Контракты и имена пакетов: см. [Детали реализации](Implementation-Details#2-grpc-контракты-и-вызовы).
+
+### 13.5 Базы данных и инфраструктура
+
+- **PostgreSQL**: один инстанс в Docker; отдельные БД на сервис — `travel_identity`, `travel_catalog`, `travel_booking`, `travel_chat`, `travel_media` (создаются скриптом `docker/init-db.sql`).
+- **Redis**: используется в Chat для health check (опционально; пустая строка отключает проверку).
+- **MinIO**: S3-совместимое хранилище для Media; бакет `media` создаётся при старте (BucketInitializer).
+
+### 13.6 Документация по сервисам
+
+Подробное описание каждого сервиса см. в отдельных статьях:
+
+- [Сервис API Gateway](Service-Gateway)
+- [Сервис Identity](Service-Identity)
+- [Сервис Catalog](Service-Catalog)
+- [Сервис Booking](Service-Booking)
+- [Сервис Chat](Service-Chat)
+- [Сервис Media](Service-Media)

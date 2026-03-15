@@ -5,7 +5,13 @@
 ### Основные разделы
 
 - [Архитектура](Architecture)
+- [Детали реализации](Implementation-Details)
 - [Сервис API Gateway](Service-Gateway)
+- [Сервис Identity](Service-Identity)
+- [Сервис Catalog](Service-Catalog)
+- [Сервис Booking](Service-Booking)
+- [Сервис Chat](Service-Chat)
+- [Сервис Media](Service-Media)
 - [Содержимое сайта](Site-Content)
 - [Стек и версии](Tech-Stack)
 - [Глоссарий](Glossary)
