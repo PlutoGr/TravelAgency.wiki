@@ -47,4 +47,3 @@ TravelAgency — микросервисная платформа с единым
 - [Chat](Current-State-Chat)
 - [Media](Current-State-Media)
 - [gRPC контракты](Current-State-gRPC-Contracts)
-- [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps)

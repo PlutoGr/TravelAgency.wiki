@@ -93,4 +93,4 @@ Chat вызывает Booking RPC:
 
 ## Интеграционный нюанс
 
-Frontend default hub URL и gateway transform path могут быть рассинхронизированы для realtime-трафика. См. [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps).
+Frontend hub URL и gateway transform path должны быть синхронизированы для корректного realtime-трафика.

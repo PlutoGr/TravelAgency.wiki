@@ -91,4 +91,3 @@ flowchart LR
 
 - [API-карта](Current-State-API-Mapping)
 - [gRPC контракты](Current-State-gRPC-Contracts)
-- [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps)

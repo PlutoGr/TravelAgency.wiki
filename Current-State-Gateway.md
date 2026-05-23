@@ -75,4 +75,4 @@ Gateway — внешняя точка входа:
 
 ## Важный интеграционный нюанс
 
-Realtime Chat Hub path сейчас требует отдельной проверки на end-to-end маршрутизацию через Gateway (см. [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps)).
+Realtime Chat Hub path требует согласования end-to-end маршрутизации через Gateway и frontend hub URL.

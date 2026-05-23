@@ -61,7 +61,7 @@ _Обновлено: 2026-05-23_
 | История сообщений по заявке | `GET /api/v1/chat/booking/{bookingId}/messages` |
 | Realtime чат | SignalR Hub `/hubs/chat` (service route) |
 
-Примечание: есть риск рассинхрона между frontend default hub URL и gateway transforms. См. [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps).
+Примечание: для realtime чата требуется единая настройка frontend hub URL и gateway path transforms.
 
 ## Media
 

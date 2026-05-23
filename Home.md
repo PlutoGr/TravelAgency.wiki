@@ -18,7 +18,6 @@
 | [Chat](Current-State-Chat) | История сообщений и SignalR realtime |
 | [Media](Current-State-Media) | Upload/download, presign, thumbnails |
 | [gRPC контракты](Current-State-gRPC-Contracts) | Межсервисные контракты Identity/Catalog/Booking |
-| [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps) | Зафиксированные точки для синхронизации документации |
 | [Архитектура](Architecture) | Архитектурные принципы и системный обзор |
 | [Сервис API Gateway](Service-Gateway) | Подробное описание Gateway |
 | [Сервис Identity](Service-Identity) | Подробное описание Identity |
