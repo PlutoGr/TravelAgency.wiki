@@ -75,19 +75,10 @@
 
 ---
 
-## Уведомления (MVP-2)
-
-| Экран / Действие | Метод и endpoint | Сервис |
-|------------------|------------------|--------|
-| Список уведомлений | `GET /api/v1/notifications` | Notification |
-| Отметить прочитанным | `PATCH /api/v1/notifications/{id}/read` | Notification |
-
----
-
 ## Примечания
 
-- Префикс внешнего API: `/api/v1` (см. [MVP-1 API-контракты](MVP-1-API-Contracts)).
+- Префикс внешнего API: `/api/v1` (см. [API-карту](Current-State-API-Mapping)).
 - Все запросы (кроме публичного каталога и логина/регистрации) требуют заголовка `Authorization: Bearer <access_token>`.
 - Роли: `Client`, `Manager`, `Admin` — разграничение доступа к CRM и управлению каталогом на бэкенде.
 
-Подробные контракты по этапам: [MVP-1](MVP-1-API-Contracts), [MVP-2](MVP-2-API-Contracts), [MVP-3](MVP-3-API-Contracts).
+Подробные сервисные контракты: [Gateway](Current-State-Gateway), [Identity](Current-State-Identity), [Catalog](Current-State-Catalog), [Booking](Current-State-Booking), [Chat](Current-State-Chat), [Media](Current-State-Media).

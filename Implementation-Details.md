@@ -131,6 +131,6 @@ API и сервисы ссылаются на Shared.Contracts и Shared.Infrast
 
 ## Связанные документы
 
-- [Архитектура](Architecture) — принципы, схема MVP, эволюция.
+- [Архитектура](Architecture) — принципы, сервисные границы и runtime-схема.
 - [Сервис API Gateway](Service-Gateway) — маршруты, auth, rate limit.
 - [Сервис Identity](Service-Identity) | [Catalog](Service-Catalog) | [Booking](Service-Booking) | [Chat](Service-Chat) | [Media](Service-Media) — описание каждого сервиса.

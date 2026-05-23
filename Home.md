@@ -1,6 +1,6 @@
-# Документация: Сайт турагентства
+# Документация: TravelAgency
 
-Добро пожаловать в документацию проекта по созданию сайта турагентства. Здесь описаны архитектура бэкенда (.NET, микросервисы), **фронтенд (React + TypeScript + Vite)** и дизайн интерфейса, а также поэтапный план внедрения (MVP Roadmap). Подробнее о стеке — в разделе [Стек и версии](Tech-Stack).
+Единый портал документации по платформе TravelAgency: архитектура бэкенда, сервисы, API-контракты, фронтенд и инфраструктура.
 
 ---
 
@@ -8,32 +8,41 @@
 
 | Раздел | Описание |
 |--------|----------|
-| [Архитектура](Architecture) | Микросервисная архитектура бэкенда, сервисы, технологии, эволюция |
-| [Сервис API Gateway](Service-Gateway) | Подробное описание Gateway: маршруты, auth, rate limit, health, конфиг |
-| [Содержимое сайта](Site-Content) | Визуальная концепция, страницы, сценарии пользователей, UI/UX |
-| [Стек и версии](Tech-Stack) | Технологии и версии по этапам (MVP-1/2/3) |
-| [Глоссарий](Glossary) | Термины проекта: заявка, тур, статусы, роли и др. |
-| [Дорожная карта MVP](MVP-Roadmap) | Три этапа: Core → Expansion → Scale |
-| [Соответствие экранов и API](API-Mapping) | Связь интерфейса и API для разработки |
+| [Обзор проекта](Current-State-Overview) | Краткий срез платформы, состава сервисов и технологического контура |
+| [Архитектура и зависимости](Current-State-Architecture) | Runtime-схема, зависимости сервисов, инфраструктура, security/observability |
+| [API-карта](Current-State-API-Mapping) | Актуальные внешние endpoint'ы через Gateway |
+| [Gateway](Current-State-Gateway) | Роль и поведение API Gateway |
+| [Identity](Current-State-Identity) | Auth, users, JWT, профиль, gRPC summary |
+| [Catalog](Current-State-Catalog) | Туры, направления, фильтрация, snapshot-контракты |
+| [Booking](Current-State-Booking) | Заявки, предложения, статусы, избранное |
+| [Chat](Current-State-Chat) | История сообщений и SignalR realtime |
+| [Media](Current-State-Media) | Upload/download, presign, thumbnails |
+| [gRPC контракты](Current-State-gRPC-Contracts) | Межсервисные контракты Identity/Catalog/Booking |
+| [Известные расхождения docs ↔ code](Current-State-Documentation-Gaps) | Зафиксированные точки для синхронизации документации |
+| [Архитектура](Architecture) | Архитектурные принципы и системный обзор |
+| [Сервис API Gateway](Service-Gateway) | Подробное описание Gateway |
+| [Сервис Identity](Service-Identity) | Подробное описание Identity |
+| [Сервис Catalog](Service-Catalog) | Подробное описание Catalog |
+| [Сервис Booking](Service-Booking) | Подробное описание Booking |
+| [Сервис Chat](Service-Chat) | Подробное описание Chat |
+| [Сервис Media](Service-Media) | Подробное описание Media |
+| [Детали реализации](Implementation-Details) | Структура репозитория, порты, инфраструктура и окружение |
+| [Соответствие экранов и API](API-Mapping) | Связь интерфейса и API |
+| [Содержимое сайта](Site-Content) | Страницы, сценарии пользователей, UI/UX |
+| [Стек и версии](Tech-Stack) | Используемые технологии и версии |
+| [Глоссарий](Glossary) | Термины проекта |
 
 ---
 
-## Этапы разработки
+## Рекомендуемый порядок чтения
 
-1. **[MVP-1 Core](MVP-1-Core)** — запуск продукта: каталог, заявки, личный кабинет, рабочее место менеджера.
-2. **[MVP-2 Expansion](MVP-2-Expansion)** — уведомления, расширенный поиск, улучшенная аналитика для менеджера.
-3. **[MVP-3 Scale](MVP-3-Scale)** — аналитический сервис, масштабирование, SRE и отказоустойчивость.
-
----
-
-## Критерий успеха MVP
-
-Пользователь должен уметь:
-
-- зарегистрироваться и войти;
-- найти тур в каталоге с фильтрами;
-- создать заявку;
-- получать ответы менеджера (чат или комментарии);
-- видеть статус заявки до подтверждения.
-
-Если это работает стабильно, архитектура выбрана правильно.
+1. [Обзор проекта](Current-State-Overview)
+2. [Архитектура и зависимости](Current-State-Architecture)
+3. [API-карта](Current-State-API-Mapping)
+4. [Gateway](Current-State-Gateway)
+5. [Identity](Current-State-Identity)
+6. [Catalog](Current-State-Catalog)
+7. [Booking](Current-State-Booking)
+8. [Chat](Current-State-Chat)
+9. [Media](Current-State-Media)
+10. [gRPC контракты](Current-State-gRPC-Contracts)
