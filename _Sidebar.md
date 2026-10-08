@@ -19,6 +19,7 @@
 - [Сервис API Gateway](Service-Gateway)
 - [Сервис Identity](Service-Identity)
 - [Сервис Catalog](Service-Catalog)
+- [ADR-001. Модель тура](ADR-001-Tour-Model)
 - [Сервис Booking](Service-Booking)
 - [Сервис Chat](Service-Chat)
 - [Сервис Media](Service-Media)
