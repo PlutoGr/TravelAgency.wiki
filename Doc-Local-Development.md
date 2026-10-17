@@ -49,7 +49,7 @@ npx vitest run            # тесты
 
 gRPC-порт 8081 наружу не пробрасывается: сервисы вызывают друг друга внутри сети compose (`http://catalog-service:8081` и т.п.).
 
-При запуске без Docker (`dotnet run`) порты берутся из launch-профилей: Gateway `5166`, Identity `5010`, Catalog `5115`, Booking `5275`, Chat `5003`, Media `5277`. При этом `appsettings.Development.json` Gateway ждёт сервисы на `localhost:5010` ... `5050`. Совпадает только Identity, поэтому для запуска без Docker порты сервисов нужно задать явно (например, `--urls http://localhost:5020` для Catalog). Требует проверки: возможно, launch-профили стоит выровнять с Gateway.
+При запуске без Docker (`dotnet run`) порты берутся из launch-профилей: Gateway `5166`, Identity `5010`, Catalog `5115`, Booking `5275`, Chat `5003`, Media `5277`. При этом `appsettings.Development.json` Gateway ждёт сервисы на `localhost:5010` ... `5050`. Совпадает только Identity, поэтому для запуска без Docker порты сервисов нужно задать явно (например, `--urls http://localhost:5020` для Catalog). Требует проверки: возможно, launch-профили стоит выровнять с Gateway (задача [#165](https://github.com/PlutoGr/TravelAgency/issues/165)).
 
 ## Переменные окружения
 

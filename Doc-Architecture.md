@@ -110,7 +110,7 @@ src/Services/<Имя>/
 - **Ошибки** возвращаются в формате ProblemDetails (RFC 7807): `type`, `title`, `status`, `detail`.
 - **Correlation id**: заголовок `X-Correlation-Id` читается или создаётся, попадает в логи и в ответ.
 - **Логи**: Serilog, структурированные, в консоль контейнера.
-- **Трассировка**: OpenTelemetry. Куда экспортируются трейсы на dev, требует проверки.
+- **Трассировка**: OpenTelemetry во всех сервисах. Экспорт по OTLP настроен только у Gateway (`Otel:Endpoint`, по умолчанию `http://otel-collector:4317`), но сервиса `otel-collector` в compose нет; остальные сервисы экспортёра не имеют. Куда трейсы попадают на dev, требует проверки, задача [#166](https://github.com/PlutoGr/TravelAgency/issues/166).
 - **Здоровье**: у каждого сервиса `/health/live` (жив ли процесс) и `/health/ready` (доступны ли зависимости).
 
 См. также: [Где и как работает](Doc-Infrastructure) · [Публичный API](Doc-Public-API) · [Стек и версии](Doc-Tech-Stack)

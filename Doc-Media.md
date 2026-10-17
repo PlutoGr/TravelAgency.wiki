@@ -42,7 +42,7 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 |---|---|---|---|
 | `GET /media/files/{id}/{w200\|w800\|w1600}` | все | файл `IsPublic`, иначе 404 | `public, max-age=31536000, immutable` |
 | `GET /media/manage/files/{id}/{size}` | владелец файла или Admin, иначе 403 | | `private, no-store` |
-| `GET /media/{id}` | любой вошедший | проверки владельца нет. Требует проверки, задумано ли так | |
+| `GET /media/{id}` | любой вошедший | проверки владельца нет, флаг `IsPublic` не учитывается. Требует проверки, задача [#162](https://github.com/PlutoGr/TravelAgency/issues/162) | |
 
 Файлы отдаются потоком из хранилища через сервис, прямых ссылок на MinIO нет.
 
