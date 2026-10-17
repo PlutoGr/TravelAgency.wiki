@@ -58,7 +58,7 @@ POST /identity/login
 ## Прочее
 
 - Персональные данные в логах маскируются (`PiiMaskingDestructuringPolicy`).
-- Ошибки в формате ProblemDetails.
+- Ошибки в формате ProblemDetails. Неверный пароль это 401 `UnauthorizedException`: в лог пишется Warning без стектрейса. Так же обрабатываются 403, 404 и ошибка валидации. См. [Архитектура](Doc-Architecture#сквозные-механизмы).
 - Демо-аккаунты создаёт `IdentityDataSeeder` (см. [Локальный запуск](Doc-Local-Development#демо-данные)).
 
 ## Настройки
