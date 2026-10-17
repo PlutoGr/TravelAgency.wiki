@@ -73,7 +73,7 @@
 | 403 | чужой тур |
 | 404 | тура нет |
 | 409 | устаревший `If-Match`; удаление не черновика; снятие с публикации черновика |
-| 422 | `type: https://travelagency/errors/tour-not-publishable`, список кодов в `missing`; чужое или неизвестное фото (`images.owner`, `images.notFound`) |
+| 422 | `type: https://travelagency/errors/tour-not-publishable`, список кодов в `missing`; чужое, неизвестное или не фото тура, один код `images.notFound` |
 | 428 | нет `If-Match` |
 | 503 | Media недоступен |
 

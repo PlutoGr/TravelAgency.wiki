@@ -69,8 +69,8 @@ Booking → Chat               { has_access: true }
 
 | RPC | Запрос | Ответ |
 |---|---|---|
-| `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`). Неизвестные и удалённые id пропускаются |
-| `MarkMediaFilesPublic` | `ids[]` | пусто. Ставит `IsPublic = true`, флаг никогда не снимается, повтор безопасен |
+| `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose` (`tour-image` или `general`). Неизвестные и удалённые id пропускаются |
+| `MarkMediaFilesPublic` | `ids[]` | пусто. Ставит `IsPublic = true` только у активных файлов с `purpose = tour-image`. Другое назначение, неизвестные и удалённые id не меняются. Флаг никогда не снимается, повтор безопасен |
 
 ## Совместимость
 
