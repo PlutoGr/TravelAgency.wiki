@@ -58,8 +58,17 @@ POST /identity/login
 ## Прочее
 
 - Персональные данные в логах маскируются (`PiiMaskingDestructuringPolicy`).
-- Ошибки в формате ProblemDetails. Неверный пароль это 401 `UnauthorizedException`: в лог пишется Warning без стектрейса. Так же обрабатываются 403, 404 и ошибка валидации. См. [Архитектура](Doc-Architecture#сквозные-механизмы).
+- Ошибки в формате ProblemDetails. Как они пишутся в лог: [Логирование ошибок](#логирование-ошибок).
 - Демо-аккаунты создаёт `IdentityDataSeeder` (см. [Локальный запуск](Doc-Local-Development#демо-данные)).
+
+## Логирование ошибок
+
+Простой пример. `POST /identity/login` с неверным паролем: ответ 401 ProblemDetails с `detail` «Invalid credentials.», в лог одна строка Warning без стектрейса и без записи уровня Error.
+
+- `LoginCommandHandler` бросает `UnauthorizedException("Invalid credentials.")` в трёх случаях: email не найден, пароль не совпал, вход заблокирован.
+- `IdentityExceptionMapper` переводит `AppException` в его код: `UnauthorizedException` 401, `NotFoundException` 404, `ConflictException` 409, `AppValidationException` 400. Все эти ответы пишутся как Warning без стектрейса, непредвиденное исключение как 500 и Error со стектрейсом.
+- Общее правило для всех сервисов: [Архитектура](Doc-Architecture#логирование-ошибок).
+- После мержа PR #181 (задача #13) в строке Warning появится текст исключения: `POST /identity/login 401 UnauthorizedException: Invalid credentials. traceId=...`. В `main` в строке только тип исключения.
 
 ## Настройки
 
