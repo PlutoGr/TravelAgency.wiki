@@ -30,7 +30,7 @@ Booking → Chat               { has_access: true }
 | Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; проверка роли в `ValidateBookingAccess` |
 | Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба, отправка сообщения |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
-| Catalog | Media | `MarkMediaFilesPublic` | публикация тура |
+| Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 
 ## identity.proto
 

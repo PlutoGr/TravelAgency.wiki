@@ -80,8 +80,9 @@ Gateway:
 |---|---|
 | §4: список туров менеджера с фильтрами `?status&source` | фильтров нет, `GET /catalog/manage/tours` отдаёт все свои туры (админу все) |
 | §4: маршрут `catalog-manage-read-route` | маршрут называется `catalog-wizard-route`; устаревшие записи на `/catalog/tours` отвечают 404 или 405 |
-| §5: `MarkMediaFilesPublic` при `PUT images` у опубликованного тура | вызывается только при `publish`; при замене фото у опубликованного тура новые файлы остаются закрытыми. Требует проверки, задача [#164](https://github.com/PlutoGr/TravelAgency/issues/164) |
 | §6: поле `string status = 9` в `TourSnapshotResponse` | в `catalog.proto` поля нет; статус снимка передаётся только через `found` |
 | §7: удаление `ImageUrl` | колонка ещё есть, в ответы не попадает; задача #81 |
+
+`§5` про вызов `MarkMediaFilesPublic` при `PUT images` у опубликованного тура совпадает с кодом (#164).
 
 Актуальное описание: [Catalog](Doc-Catalog), [Конструктор и публикация тура](Doc-How-Tour-Publishing), [Межсервисные контракты](Doc-gRPC-Contracts).
