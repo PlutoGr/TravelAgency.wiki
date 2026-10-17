@@ -26,5 +26,6 @@
 - [Содержимое сайта](Site-Content)
 - [Стек и версии](Tech-Stack)
 - [Домен и HTTPS](Domain-and-HTTPS)
+- [Секреты и чувствительные данные](Secrets-Policy)
 - [Глоссарий](Glossary)
 - [Соответствие экранов и API](API-Mapping)
