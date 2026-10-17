@@ -25,5 +25,6 @@
 - [Сервис Media](Service-Media)
 - [Содержимое сайта](Site-Content)
 - [Стек и версии](Tech-Stack)
+- [Домен и HTTPS](Domain-and-HTTPS)
 - [Глоссарий](Glossary)
 - [Соответствие экранов и API](API-Mapping)
