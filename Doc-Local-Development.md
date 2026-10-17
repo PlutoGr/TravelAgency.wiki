@@ -49,7 +49,29 @@ npx vitest run            # тесты
 
 gRPC-порт 8081 наружу не пробрасывается: сервисы вызывают друг друга внутри сети compose (`http://catalog-service:8081` и т.п.).
 
-При запуске без Docker (`dotnet run`) порты берутся из launch-профилей: Gateway `5166`, Identity `5010`, Catalog `5115`, Booking `5275`, Chat `5003`, Media `5277`. При этом `appsettings.Development.json` Gateway ждёт сервисы на `localhost:5010` ... `5050`. Совпадает только Identity, поэтому для запуска без Docker порты сервисов нужно задать явно (например, `--urls http://localhost:5020` для Catalog). Требует проверки: возможно, launch-профили стоит выровнять с Gateway (задача [#165](https://github.com/PlutoGr/TravelAgency/issues/165)).
+### Запуск без Docker
+
+Пример: из compose поднимается только инфраструктура, сервисы запускаются через `dotnet run`.
+
+```bash
+cd docker && docker compose up postgres redis minio
+dotnet run --project src/Services/Catalog/TravelAgency.Catalog.API --launch-profile http
+dotnet run --project src/Gateway/TravelAgency.Gateway --launch-profile http
+curl http://localhost:5001/api/v1/catalog/tours
+```
+
+Порты launch-профилей совпадают с портами compose и с адресами в `appsettings.Development.json` Gateway. У сервисов с gRPC-сервером свой gRPC-порт (HTTP-порт + 1), адреса gRPC-клиентов указывают на `localhost`:
+
+| Сервис | HTTP | gRPC | Куда ходит по gRPC |
+|---|---|---|---|
+| Gateway | `5001` | | |
+| Identity | `5010` | `5011` | |
+| Catalog | `5020` | `5021` | Media `5051` |
+| Booking | `5030` | `5031` | Catalog `5021`, Identity `5011` |
+| Chat | `5040` | | Booking `5031` |
+| Media | `5050` | `5051` | |
+
+Эти настройки заданы только в `Properties/launchSettings.json` (переменные `ServiceListen__GrpcPort` и `GrpcClients__*`), поэтому контейнеры их не видят. Одновременно с полным compose так запускать нельзя: заняты те же порты. Dev-сервер фронтенда проксирует `/api` на `http://localhost:5001`. PostgreSQL из compose доступен на `localhost:5433`, это значение порта в строках подключения.
 
 ## Переменные окружения
 
