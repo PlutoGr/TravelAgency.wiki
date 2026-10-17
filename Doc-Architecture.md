@@ -115,13 +115,13 @@ src/Services/<Имя>/
 
 ## Логирование ошибок
 
-Простой пример. Клиент вводит неверный пароль: Identity отвечает 401, в лог уходит одна строка Warning без стектрейса. Непредвиденное исключение даёт ответ 500 и одну строку Error вместе с исключением и стектрейсом.
+Простой пример. Клиент вводит неверный пароль: Identity отвечает 401, в лог уходит одна строка Warning без стектрейса: `POST /identity/login 401 UnauthorizedException: Invalid credentials. traceId=...`. Непредвиденное исключение даёт ответ 500 и одну строку Error вместе с исключением и стектрейсом.
 
 Правило общее для всех сервисов. `GlobalExceptionHandlerMiddleware` (`TravelAgency.Shared.Infrastructure`) подключён в Identity, Catalog, Booking, Chat, Media и Gateway. Он логирует сбой запроса один раз, уже после того как исключение переведено в код ответа:
 
 | Код ответа | Уровень | Что в записи |
 |---|---|---|
-| 4xx: 401, 403, 404, 400 при ошибке валидации и остальные коды от 400 до 499 | Warning | метод, путь, код, тип исключения, `traceId`; объект исключения не передаётся, стектрейса нет |
+| 4xx: 401, 403, 404, 400 при ошибке валидации и остальные коды от 400 до 499 | Warning | метод, путь, код, тип и текст исключения, `traceId`; объект исключения не передаётся, стектрейса нет |
 | 5xx и исключения без перевода в код | Error | то же и объект исключения со стектрейсом |
 
 - Свои исключения сервис переводит в код через `IExceptionMapper`. Без маппера обработчик сам отдаёт 400 на `ValidationException` (FluentValidation) и `ArgumentException`, 401 на `UnauthorizedAccessException`, на всё остальное 500.
@@ -129,9 +129,13 @@ src/Services/<Имя>/
 - Если ответ уже начал отправляться, код не меняется, исключение пишется как Error.
 - `LoggingBehavior` и `ValidationBehavior` (MediatR) исключение не логируют, только пробрасывают, поэтому второй записи о том же сбое нет.
 
-Действует после мержа PR #181 (задача #13), в `main` пока не работает:
+Строка access-лога Serilog (`UseTravelAgencyRequestLogging`, уровень выбирает `RequestLoggingExtensions.GetLevel`):
 
-- В строку Warning добавляется текст исключения: `POST /identity/login 401 UnauthorizedException: Invalid credentials. traceId=...`. В `main` в этой строке только тип исключения.
-- Строка access-лога (`UseTravelAgencyRequestLogging`, `RequestLoggingExtensions.GetLevel`) для отданного 4xx остаётся Information, даже если к запросу прикреплено исключение; 5xx остаётся Error. В `main` прикреплённое исключение поднимает строку до Error при любом коде. Попадает ли исключение в access-лог, когда его уже перехватил `GlobalExceptionHandlerMiddleware`, требует проверки (задача [#13](https://github.com/PlutoGr/TravelAgency/issues/13)).
+- 5xx: Error.
+- 4xx: Information, даже если к запросу прикреплено исключение.
+- Прикреплённое исключение при коде ниже 400: Error.
+- `/health` и `/healthz` с кодом ниже 500: Debug, остальное Information.
+
+Во всех сервисах `UseTravelAgencyRequestLogging` подключён снаружи `GlobalExceptionHandlerMiddleware`. Обработчик перехватывает исключение и дальше его не пробрасывает, поэтому строка access-лога получает уже готовый код ответа без исключения: для 401 это Information, для 500 Error. Подробности исключения есть только в записи обработчика.
 
 См. также: [Где и как работает](Doc-Infrastructure) · [Публичный API](Doc-Public-API) · [Стек и версии](Doc-Tech-Stack)
