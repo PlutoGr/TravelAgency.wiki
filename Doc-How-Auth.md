@@ -6,36 +6,93 @@
 
 1. Пользователь вводит email и пароль. Фронтенд отправляет `POST /api/v1/auth/login` с телом `{ email, password }`.
 2. Gateway пропускает запрос в Identity (`POST /identity/login`).
-3. Identity проверяет пароль и отвечает `{ accessToken, refreshToken, expiresAt }`.
-4. Gateway перехватывает ответ: ставит cookie `access_token` и `refresh_token` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`) и вместо токенов отдаёт `{ "success": true }`.
-5. Следующий запрос, например `GET /api/v1/bookings/my`, браузер отправляет с cookie сам. Gateway видит cookie, добавляет `Authorization: Bearer <access_token>`, проверяет JWT и роль, проксирует в Booking.
+3. Identity проверяет пароль и отвечает `{ accessToken, refreshToken, expiresAt, refreshExpiresAt }`.
+4. Gateway перехватывает ответ: ставит cookie `access_token` (`Path=/`, срок до `expiresAt`) и `refresh_token` (`Path=/api/v1/auth`, срок до `refreshExpiresAt`), обе `HttpOnly`, `Secure`, `SameSite=Lax`. Старая `refresh_token` на `Path=/` удаляется. Вместо токенов клиент получает `{ "success": true }`.
+5. Фронтенд запрашивает `GET /api/v1/auth/me` и получает профиль.
+6. Следующий запрос, например `GET /api/v1/bookings/my`, браузер отправляет с cookie сам. Gateway видит cookie, добавляет `Authorization: Bearer <access_token>`, проверяет JWT и роль, проксирует в Booking.
 
 ## Участники
 
 | Где | Класс | Роль |
 |---|---|---|
-| Identity | `AuthController`, `LoginCommandHandler`, `JwtTokenService` | проверка пароля, выпуск и ротация токенов |
-| Gateway | `AuthResponseTransformProvider` | токены из ответа Identity → cookie; при `logout` cookie удаляются (`Max-Age=0`) |
+| Identity | `AuthController`, `LoginCommandHandler`, `RefreshTokenCommandHandler`, `JwtTokenService` | проверка пароля, выпуск и ротация токенов; `AuthTokensDto` несёт `ExpiresAt` (access) и `RefreshExpiresAt` (refresh) |
+| Gateway | `AuthResponseTransformProvider` | токены из ответа Identity → cookie со своими сроками и путями; проверка всех 2xx ответов маршрута auth на токены; при `logout` cookie удаляются (`Max-Age=0`) |
+| Gateway | `AuthRouteSettings` | префикс `BasePath`, пути `RefreshPath` и `LogoutPath`, список `TokenResponsePaths` (login, register, refresh) |
 | Gateway | `CookieToAuthHeaderMiddleware` | cookie `access_token` → `Authorization: Bearer`, если заголовка ещё нет |
-| Gateway | `AuthRequestMiddleware` | пустой `POST /auth/refresh` или `/auth/logout` → тело `{ refreshToken }` из cookie |
+| Gateway | `AuthRequestMiddleware`, `AuthRequestTransformProvider` | `POST /auth/refresh` и `/auth/logout`: `refreshToken` из cookie попадает в тело запроса к Identity |
+| Gateway | `CookieHeaderReader` | читает cookie из сырого заголовка `Cookie` и берёт первое значение с нужным именем |
 | Shared | `JwtAuthenticationExtensions` | одинаковая проверка JWT в Gateway и сервисах |
 | Фронтенд | `src/api/client.ts` | axios с `withCredentials: true`; на 401 один раз вызывает `refresh` и повторяет запрос |
 | Фронтенд | `src/store/authStore.ts` | состояние входа; проверка через `GET /auth/me` |
+| Фронтенд | `src/components/layout/AuthModal.tsx` | формы входа и регистрации, вывод ошибок |
+
+## Cookie и их сроки
+
+| Cookie | `Path` | Срок (`Expires`) | Откуда срок |
+|---|---|---|---|
+| `access_token` | `Cookie:Path` (`/`) | момент истечения JWT | поле `expiresAt` ответа Identity, это `exp` access-токена (15 минут) |
+| `refresh_token` | `AuthRoute:BasePath` (`/api/v1/auth`) | момент истечения refresh-токена | поле `refreshExpiresAt` ответа Identity (7 дней) |
+
+- Обе cookie `HttpOnly`. `Secure` и `SameSite` берутся из настроек `Cookie` (в продакшене `Secure=true`, `SameSite=Lax`); при `SameSite=None` флаг `Secure` ставится всегда.
+- `refreshExpiresAt` обязателен. Запасного срока нет: если поле отсутствует, пустое или уже в прошлом, Gateway отвечает 502 и cookie не ставит. То же для `expiresAt`.
+- Refresh-cookie лежит на префиксе `/api/v1/auth`, поэтому браузер отправляет её только на маршруты auth (в том числе `refresh` и `logout`) и не отправляет на запросы к каталогу, бронированиям и другим сервисам.
+
+### Переход со старой refresh-cookie
+
+Раньше `refresh_token` ставилась на `Path=/`. Cookie с тем же именем и другим `Path` для браузера отдельная, новая её не заменяет. Поэтому на каждом ответе с токенами (login, register, refresh) и на `logout` Gateway дополнительно удаляет `refresh_token` на `Path=/` (`Max-Age=0`).
+
+Пока старая cookie не удалена, браузер присылает обе. Заголовок `Cookie` не содержит `Path`, но по RFC 6265 (раздел 5.4) cookie с более длинным путём идёт раньше. `CookieHeaderReader` берёт первое значение, то есть cookie с пути `/api/v1/auth`.
+
+## Защита ответов Identity
+
+### Ответ с токенами на login, register и refresh
+
+Ответ 200 или 201 на эти пути становится cookie только если в нём есть оба токена и оба срока. Иначе Gateway отвечает 502, тело Identity в JS не уходит, `Set-Cookie` нет. В лог пишется только причина, без токенов.
+
+| Ответ Identity | Ответ клиенту |
+|---|---|
+| оба токена, `expiresAt` и `refreshExpiresAt` в будущем | 200 или 201, cookie, `{ "success": true }` |
+| нет ни одного токена (в том числе поля в snake_case: `access_token`, `refresh_token`) | 502 с пустым телом |
+| только один токен, нет или истёк срок, тело не JSON | 502 с телом `{ "code": "auth_upstream_invalid", "message": "Authentication is temporarily unavailable." }` |
+
+Поля читаются без учёта регистра (`AccessToken` тоже подходит), но snake_case при разборе не распознаётся, поэтому такой ответ считается ответом без токенов.
+
+### Проверка содержимого
+
+Главная защита не зависит от пути. Любой 2xx с маршрута `/api/v1/auth/...` с непустым телом Gateway читает целиком и ищет поле `accessToken` или `refreshToken` в любом регистре, со знаками `_` (snake_case), на любой глубине JSON, включая массивы.
+
+- На login, register и refresh (ответ 200 или 201) такой ответ обрабатывается как ответ с токенами (см. выше).
+- На любом другом пути маршрута auth или с другим 2xx статусом ответ с полем токена заменяется на 502 с телом `auth_upstream_invalid`, без `Set-Cookie`.
+- Ответ без полей токена передаётся клиенту как есть.
+
+### Нормализация пути
+
+Путь сравнивается с `TokenResponsePaths` и `LogoutPath` по `HttpContext.Request.Path`. ASP.NET кладёт туда уже раскодированный путь: запрос на `/api/v1/auth/%6Cogin` приходит с `Path` `/api/v1/auth/login`. Сырая строка запроса не читается. Перед сравнением Gateway убирает сегменты `.` и закрывающий слэш, регистр не учитывается. Поэтому `/api/v1/auth/./login`, `/api/v1/auth/Login/` и `/api/v1/auth/%6Cogin` считаются входом.
+
+Подстановка `refreshToken` из cookie в запрос (`AuthRequestMiddleware`, `AuthRequestTransformProvider`) срабатывает на точном пути `RefreshPath` или `LogoutPath` без учёта регистра, без удаления `.` и слэша.
 
 ## Обновление токена
 
 Access-токен живёт 15 минут.
 
 1. Запрос получает 401.
-2. Перехватчик axios вызывает `POST /api/v1/auth/refresh` с пустым телом. Параллельные запросы ждут один и тот же вызов `refresh`, а не запускают свои.
-3. Gateway подставляет `refresh_token` из cookie в тело, Identity отзывает старый refresh-токен и выдаёт новую пару, Gateway обновляет обе cookie.
-4. Исходный запрос повторяется. Если `refresh` тоже вернул 401, фронтенд переходит на `/?auth=login`.
+2. Перехватчик axios вызывает `POST /api/v1/auth/refresh` с телом `{}`. Параллельные запросы ждут один и тот же вызов `refresh`, а не запускают свои.
+3. Gateway подставляет `refresh_token` из cookie в тело. Identity отзывает старый refresh-токен и выдаёт новую пару, Gateway обновляет обе cookie. Повторное использование отозванного refresh-токена даёт 401.
+4. Исходный запрос повторяется один раз. Если повтор снова получил 401, фронтенд переходит на `/?auth=login` (кроме `GET /auth/me`).
+5. Если сам `refresh` вернул 401 или 502, фронтенд без тоста отмечает посетителя гостем (`markSessionExpired`) и больше не повторяет.
 
-Исключение: 401 на `GET /auth/me` не вызывает переход на вход, это обычный способ узнать, что пользователь не вошёл.
+При старте приложения `checkAuth` запрашивает `GET /auth/me`. Если access-cookie уже истекла, это 401, и перехватчик делает один `refresh`, затем повторяет `auth/me`. Так после возвращения на сайт сессия восстанавливается одним вызовом `refresh`. 401 или 502 на `GET /auth/me` не вызывает переход на вход, это обычный способ узнать, что пользователь не вошёл.
+
+## Ошибки входа и регистрации
+
+- 401 на `POST /auth/login` и `POST /auth/register` не запускает `refresh` и не повторяет запрос: пароль не отправляется второй раз.
+- Форма входа при 401 показывает «Неверный email или пароль» под формой, email остаётся, поле пароля очищается.
+- Форма регистрации при ошибке показывает тост (ошибки валидации или `detail` ответа).
+- 502 на входе и регистрации: поле пароля очищается, тост «Не удалось войти. Попробуйте ещё раз через минуту».
 
 ## Выход
 
-`POST /api/v1/auth/logout` с пустым телом: Gateway подставляет refresh-токен из cookie, Identity отзывает его и отвечает 204, Gateway удаляет обе cookie.
+`POST /api/v1/auth/logout` с телом `{}`: Gateway подставляет refresh-токен из cookie, Identity отзывает его и отвечает 204. На 204 и на 401 Gateway удаляет `access_token`, `refresh_token` на `/api/v1/auth` и старую `refresh_token` на `/`.
 
 ## Чат и cookie
 
@@ -45,11 +102,16 @@ SignalR открывает WebSocket к `/api/v1/chat/hubs/chat` с `withCredent
 
 - **httpOnly cookie** недоступна JavaScript, поэтому XSS-скрипт не может украсть токен.
 - **`SameSite=Lax`** не отправляет cookie в фоновых запросах с чужих сайтов; CORS разрешает только origin сайта.
+- **Refresh-cookie на пути auth** не уходит с каждым запросом к API, а только туда, где нужна.
 - **Ротация refresh-токена**: украденный и уже использованный токен не сработает второй раз.
 - **Сервисы проверяют JWT сами**, даже если Gateway уже проверил: запрос в обход Gateway внутри сети без токена не пройдёт.
 
-## Сроки жизни cookie
+## Учебный кейс: срок cookie и срок токена разные вещи
 
-Cookie ставятся без `Expires`, то есть живут до закрытия браузера; срок действия самих токенов задаёт Identity (15 минут и 7 дней). Требует проверки: задумано ли, что после перезапуска браузера нужно входить заново (задача [#163](https://github.com/PlutoGr/TravelAgency/issues/163)).
+Раньше cookie ставились без `Expires` и жили до закрытия браузера, а потом обе получили один и тот же срок. Срок cookie решает, пришлёт ли браузер токен; срок токена решает, примет ли его сервер. Если refresh-cookie живёт как access-токен (15 минут), браузер выбрасывает refresh-токен, хотя Identity принял бы его ещё 7 дней, и пользователю приходится входить заново. Если cookie переживает свой токен, браузер шлёт мёртвый токен. Поэтому каждая cookie получает срок своего токена из ответа Identity, а без срока ответ отклоняется (fail-closed), а не получает срок по умолчанию.
+
+## Учебный кейс: список путей со строгим сравнением защищает только записанное написание
+
+Перехват токенов был привязан к списку путей и строгому сравнению строк. Один и тот же адрес можно записать по-разному: `/api/v1/auth/login/`, `/api/v1/auth/Login`, `/api/v1/auth/./login`, `/api/v1/auth/%6Cogin`. Маршрут Gateway пропускает в Identity любое написание под префиксом `/api/v1/auth`, а строгий список узнавал только одно, и ответ с токенами на другом написании мог дойти до JS. Вывод: решать по нормализованному пути (как его видит ASP.NET после раскодирования, без `.`, слэша и регистра) и по содержимому ответа. Любой ответ с полем токена, который не удалось превратить в cookie, отклоняется (fail-closed), каким бы путём он ни пришёл (задача [#163](https://github.com/PlutoGr/TravelAgency/issues/163), PR #203).
 
 См. также: [Identity](Doc-Identity) · [Gateway](Doc-Gateway)
