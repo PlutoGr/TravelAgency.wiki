@@ -166,7 +166,7 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/media/upload` | вошедший; с `?purpose=tour-image` только Manager и Admin | multipart, поле `file`. 201: `{ id, fileName, contentType, sizeBytes, thumbnails: [{ id, width, height }], uploadedAt, width?, height?, isPublic? }`. Адресов в ответе нет |
 | GET | `/api/v1/media/files/{id}/{w200\|w800\|w1600}` | все | превью фото тура; только для публичных файлов, иначе 404. `Cache-Control: public, max-age=31536000, immutable` |
 | GET | `/api/v1/media/manage/files/{id}/{size}` | Manager и Admin на Gateway; в сервисе владелец файла или Admin, иначе 403 | превью черновика. `Cache-Control: private, no-store` |
-| GET | `/api/v1/media/{id}` | вошедший | оригинал файла потоком. Проверка владельца в обработчике не выполняется: любой вошедший пользователь получает любой неудалённый файл по id. Требует проверки, задача [#162](https://github.com/PlutoGr/TravelAgency/issues/162) |
+| GET | `/api/v1/media/{id}` | вошедший. Публичный файл, владелец, Manager или Admin. Чужой непубличный файл: 404, как неизвестный id | оригинал потоком. Непубличный ответ: `Cache-Control: private, no-store`. Аноним: 401 |
 | DELETE | `/api/v1/media/{id}` | только владелец файла, иначе 403 | 204, файл и превью удаляются из хранилища |
 | любой | `/api/v1/media/presign` | закрыт на Gateway | 404 |
 
