@@ -78,7 +78,7 @@ Dev-среда сайта работает на одном сервере в Doc
 |---|---|---|
 | `ci.yml` («CI») | каждый pull request | сборка и тесты .NET; `npm ci`, сборка и тесты vitest фронтенда. Ничего не публикует |
 | `deploy.yml` («Deploy to dev») | push в `main`, ручной запуск | тесты, сборка образов, деплой, проверка здоровья, смоук gRPC |
-| `gitleaks.yml` («Secret scan») | push в `main`, pull request | поиск секретов по всей истории git |
+| `gitleaks.yml` («Secret scan») | push в `main`, pull request | поиск секретов по всей истории git: стандартные правила gitleaks и своё правило для паролей в строках подключения (`Password=`, `Pwd=`), настройки в `.gitleaks.toml` |
 | Dependabot | раз в неделю | PR с обновлениями зависимостей |
 
 ### Шаги деплоя
