@@ -8,10 +8,10 @@
 
 ```text
 Chat → booking-service:8081  BookingService/ValidateBookingAccess { booking_id: "…", user_id: "…" }
-Booking → Chat               { has_access: true }
+Booking → Chat               { has_access: true, can_write: true }
 ```
 
-Если `has_access = false`, Chat отвечает клиенту 403 (REST) или ошибкой хаба (SignalR).
+Если `has_access = false`, Chat отвечает клиенту 403 (REST) или ошибкой хаба (SignalR). Если `can_write = false`, читать можно, а отправка отклоняется.
 
 ## Как устроен вызов
 
@@ -27,8 +27,8 @@ Booking → Chat               { has_access: true }
 |---|---|---|---|
 | Booking | Catalog | `GetTourSnapshot` | создание заявки, добавление в избранное |
 | Booking | Catalog | `GetTourSnapshotForExistingBooking` | создание предложения по заявке |
-| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; проверка роли в `ValidateBookingAccess` |
-| Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба, отправка сообщения |
+| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
+| Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба (`has_access`), отправка сообщения (`can_write`) |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 
@@ -59,9 +59,22 @@ Booking → Chat               { has_access: true }
 
 | RPC | Запрос | Ответ |
 |---|---|---|
-| `ValidateBookingAccess` | `booking_id`, `user_id` | `has_access` |
+| `ValidateBookingAccess` | `booking_id`, `user_id` | `has_access`, `optional bool can_write = 2` |
+| `GetBookingAssignment` | `booking_id` | `client_id`, `assigned_manager_id` (пустая строка, если заявка в очереди), `repeated previous_manager_ids` |
 
-Логика: доступ есть у клиента заявки; иначе Booking спрашивает роль у Identity и даёт доступ Manager и Admin. Неизвестная заявка или пользователь: `false`.
+Логика `ValidateBookingAccess`:
+
+| Кто | `has_access` | `can_write` |
+|---|---|---|
+| клиент заявки | `true` | `true` |
+| Admin | `true` | `true` |
+| Manager, ответственный за заявку | `true` | `true` |
+| другой Manager, заявка в очереди или у другого | `true` | `false` |
+| неизвестная заявка или пользователь, другая роль | `false` | `false` |
+
+Роль Booking спрашивает у Identity. `can_write` объявлен как `optional`: Booking без этого поля его не присылает, и Chat тогда считает право писать равным `has_access`. Поэтому порядок обновления Booking и Chat не важен.
+
+`GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat этот метод пока не вызывает.
 
 ## media.proto
 

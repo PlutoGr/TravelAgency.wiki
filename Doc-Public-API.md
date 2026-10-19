@@ -143,16 +143,20 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Метод | Путь | Доступ (Gateway и сервис) | Тело | Ответ |
 |---|---|---|---|---|
-| POST | `/api/v1/bookings` | вошедший | `{ tourId, comment? }` | 201, заявка в статусе New; 422 `tour-unavailable`, если тур не опубликован |
-| GET | `/api/v1/bookings` | Manager, Admin | | все заявки |
+| POST | `/api/v1/bookings` | вошедший | `{ tourId, comment? }` | 201, заявка в статусе New, с закреплённым менеджером клиента или в общей очереди; 422 `tour-unavailable`, если тур не опубликован; 503, если вызов Identity для проверки роли закреплённого менеджера завершился ошибкой, кроме NotFound (заявка не сохраняется) |
+| GET | `/api/v1/bookings?assigned=me\|queue\|all` | Manager, Admin | | `all` (по умолчанию): все заявки; `me`: где текущий пользователь ответственный; `queue`: без ответственного; другое значение: 400 |
 | GET | `/api/v1/bookings/my` | вошедший | | заявки текущего пользователя |
-| GET | `/api/v1/bookings/{id}` | клиент только свою (иначе 403), Manager и Admin любую | | заявка с предложениями; менеджер и админ дополнительно получают имя и email клиента |
+| GET | `/api/v1/bookings/{id}` | клиент только свою (иначе 403), Manager и Admin любую | | заявка с предложениями; менеджер и админ дополнительно получают имя и email клиента и `assignmentHistory` |
 | PATCH | `/api/v1/bookings/{id}/status` | клиент только свою и только в `Cancelled`; Manager и Admin любые допустимые переходы | `{ newStatus }` | заявка; 400, если `newStatus` = Confirmed (для этого есть `confirm`); 422 на недопустимый переход |
 | POST | `/api/v1/bookings/{id}/proposal` | Manager, Admin | `{ notes? }` | 201, предложение со снимком тура |
 | POST | `/api/v1/bookings/{id}/confirm` | клиент свою заявку; Manager и Admin тоже могут | `{ proposalId }` | заявка в статусе Confirmed |
+| POST | `/api/v1/bookings/{id}/take` | Manager, Admin (клиент: 403) | `{ expectedManagerId? }` | 200 `BookingDto`, ответственный: текущий пользователь; 404; 409 «Заявку уже взял другой менеджер»; 422, если заявка `Closed` или `Cancelled` |
+| PUT | `/api/v1/bookings/{id}/assigned-manager` | Manager, Admin (клиент: 403) | `{ managerId, expectedManagerId?, comment? }` (`comment` до 500 символов) | 200 `BookingDto`; 400 «Указанный пользователь не менеджер.», если Identity пользователя не нашёл или роль не Manager; 404; 409; 422; 503 при другой ошибке вызова Identity |
 | GET | `/api/v1/favorites` | вошедший | | избранное текущего пользователя |
 | POST | `/api/v1/favorites/{tourId}` | вошедший | | 201; 409, если тур уже в избранном |
 | DELETE | `/api/v1/favorites/{tourId}` | вошедший | | 204 |
+
+В `BookingDto` есть `assignedManagerId`, `assignedAt` и `assignedManagerName`. `assignmentHistory` (`id`, `previousManagerId`, `newManagerId`, `changedByUserId`, `changedAt`, `comment`) заполнен только для Manager и Admin. Подробно: [Booking](Doc-Booking#ответственный-менеджер).
 
 Переходы статусов и снимок тура: [Заявки и чат](Doc-How-Booking-Chat).
 

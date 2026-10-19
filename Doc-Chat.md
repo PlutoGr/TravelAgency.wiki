@@ -13,11 +13,13 @@
 
 ## Доступ
 
-Каждый вызов (`GET messages`, `JoinBookingGroup`, `SendMessage`) спрашивает у Booking по gRPC `ValidateBookingAccess(bookingId, userId)`. Доступ есть у клиента этой заявки и у любого Manager или Admin (роль Booking уточняет у Identity).
+Каждый вызов (`GET messages`, `JoinBookingGroup`, `SendMessage`) спрашивает у Booking по gRPC `ValidateBookingAccess(bookingId, userId)`. Читать (`has_access`) может клиент этой заявки и любой Manager или Admin (роль Booking уточняет у Identity). Писать (`can_write`) могут клиент-владелец, ответственный менеджер заявки и Admin. Другой менеджер, в том числе в заявке из общей очереди, только читает, пока не станет ответственным (`POST /bookings/{id}/take` или назначение, см. [Booking](Doc-Booking#ответственный-менеджер)).
 
-- `GET messages` без доступа: 403.
-- В хабе без доступа: `HubException`, сообщение не сохраняется.
-- Booking недоступен: ошибка gRPC считается отказом в доступе (403 или `HubException`), в лог пишется предупреждение. Ответа 503 у Chat нет.
+- `GET messages` и `JoinBookingGroup` смотрят `has_access`. `GET messages` без доступа: 403, в хабе `HubException`.
+- `SendMessage` смотрит `can_write`. Без права писать хаб отвечает `HubException`, а команда `SendMessageCommand` бросает `ForbiddenException` (403). Сообщение не сохраняется и не рассылается.
+- Если в ответе Booking нет поля `can_write` (Booking без поддержки поля), право писать совпадает с `has_access`.
+- Booking недоступен: ошибка gRPC считается отказом в доступе и в праве писать (403 или `HubException`), в лог пишется предупреждение. Ответа 503 у Chat нет.
+- Ответственного Chat не хранит: каждый раз спрашивает Booking.
 
 ## Сообщение
 
