@@ -33,7 +33,7 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 | 11 | Health checks | `/health/live`, `/health/ready` |
 | 12 | Заглушка `presign` и YARP | `/api/v1/media/presign` отвечает 404; остальное проксируется |
 
-Ответы на `login`, `register` и `refresh` дополнительно проходят через `AuthResponseTransformProvider`: токены из ответа Identity переносятся в cookie, клиент получает `{ "success": true }`. Подробно: [Вход и сессия](Doc-How-Auth).
+Ответы маршрута auth дополнительно проходят через `AuthResponseTransformProvider`. На `login`, `register` и `refresh` токены из ответа Identity переносятся в cookie, клиент получает `{ "success": true }`. Gateway проверяет ответ Identity: если в ответе 200 или 201 на этих путях нет обоих токенов и сроков в будущем, или токен пришёл в 2xx на другом пути маршрута auth, клиент получает 502 без `Set-Cookie`, и тело Identity в JS не уходит. Подробно: [Вход и сессия](Doc-How-Auth#защита-ответов-identity).
 
 ## Маршруты
 
