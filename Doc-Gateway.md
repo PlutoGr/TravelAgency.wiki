@@ -71,7 +71,9 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 
 Если задана строка `ConnectionStrings__Redis` (на dev задана), счётчики хранятся в Redis (`RedisFixedWindowRateLimiter`) и общие для всех экземпляров Gateway. Если Redis недоступен и `RateLimiting:FailOpen = true` (по умолчанию), запросы пропускаются. Без Redis счётчики в памяти процесса.
 
-В `docker/docker-compose.yml` у Gateway задано `RateLimiting__Auth__Disabled=true`: лимит на вход фактически поднят до 10000. Так работают и локальный запуск, и dev. Включение лимитов на dev и сужение доверенных прокси для `X-Forwarded-For` (сейчас доверены все частные сети): задача #32.
+Лимит на вход работает и на dev: 5 запросов в секунду с одного IP. Переменная `RateLimiting__Auth__Disabled=true` в `docker/docker-compose.yml` на него не влияет: флаг меняет только значение по умолчанию (`authDisabled ? 10000 : 5` в `RateLimitingExtensions`), а в `appsettings.json` явно задано `RateLimiting:Auth:Limit = 5`, и явное значение побеждает. Удаление флага из compose и кода: отдельная задача после #200. Сужение доверенных прокси для `X-Forwarded-For` (сейчас доверены все частные сети): задача #32.
+
+Фронтенд ответ 429 отдельно не обрабатывает: пользователь видит общую ошибку.
 
 Пример: шестой `POST /api/v1/auth/login` с одного IP в течение секунды получает 429.
 
