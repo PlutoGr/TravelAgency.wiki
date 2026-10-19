@@ -95,7 +95,7 @@ PUT /api/v1/catalog/manage/tours/{id}/images
 |---|---|
 | `ConnectionStrings__MediaDb` | база |
 | `Storage__ServiceUrl` | адрес хранилища, например `http://minio:9000` |
-| `Storage__AccessKey`, `Storage__SecretKey` | `<ключ доступа>`, `<секретный ключ>`; только в `.env` на сервере, см. [Секреты](Secrets-Policy) |
+| `Storage__AccessKey`, `Storage__SecretKey` | `<ключ доступа>`, `<секретный ключ>`; только в `.env` на сервере, см. [Секреты на сервере](Doc-Infrastructure#секреты-на-сервере) |
 | `Storage__BucketName` | `media` |
 | `Upload__MaxFileSizeBytes`, `Upload__AllowedMimeTypes`, `Upload__ThumbnailWidths` | ограничения загрузки |
 | `GrpcSettings__InternalServiceToken` | сервисный токен gRPC |

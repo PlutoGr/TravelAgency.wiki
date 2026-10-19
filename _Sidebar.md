@@ -39,6 +39,3 @@
 - [Этап 3: масштабирование](Plan-MVP-3)
 - [Концепция сайта и интерфейса](Plan-Site-Content)
 - [Шаблон ТЗ](Plan-Template)
-
----
-[Правила вики](Wiki-Rules) · [Секреты](Secrets-Policy)

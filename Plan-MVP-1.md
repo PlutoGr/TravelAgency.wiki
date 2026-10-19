@@ -40,7 +40,7 @@
 
 ## Безопасность (уже действует)
 
-JWT в cookie, роли `Client`, `Manager`, `Admin`, HTTPS на dev, CORS по списку, маскирование персональных данных в логах Identity, сервисный токен на gRPC вместо mTLS. Подробно: [Gateway](Doc-Gateway), [Межсервисные контракты](Doc-gRPC-Contracts), [Секреты](Secrets-Policy).
+JWT в cookie, роли `Client`, `Manager`, `Admin`, HTTPS на dev, CORS по списку, маскирование персональных данных в логах Identity, сервисный токен на gRPC вместо mTLS. Подробно: [Gateway](Doc-Gateway), [Межсервисные контракты](Doc-gRPC-Contracts), [Секреты на сервере](Doc-Infrastructure#секреты-на-сервере).
 
 ## Приёмка этапа
 
