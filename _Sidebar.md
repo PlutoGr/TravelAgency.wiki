@@ -30,6 +30,7 @@
 **Справочное**
 - [Глоссарий](Doc-Glossary)
 - [ADR-001. Модель тура](Doc-ADR-001-Tour-Model)
+- [ADR-003. Часовой пояс фильтра дат](Doc-ADR-003-Tour-Date-Timezone)
 
 ### Будущие доработки
 - [Видение продукта](Plan-Product-Vision)
