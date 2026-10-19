@@ -31,7 +31,7 @@
 
 | Сущность | Что хранит |
 |---|---|
-| `TourOffer` | предложение тура: `ValidFrom`, `ValidTo`, `PricePerPerson`, `Currency`, `AvailableSeats` |
+| `TourOffer` | предложение тура: `DepartureDate` (местный день вылета, столбец `date`), `ValidFrom`, `ValidTo`, `PricePerPerson`, `Currency`, `AvailableSeats` |
 | `TourDay` | программа по дням: `DayNumber`, `Title`, `Description` |
 | `TourInclusion` | пункт `Included` или `NotIncluded`, текст, порядок |
 | `TourImage` | `MediaFileId`, порядок, `IsCover` (обложка одна, уникальный индекс), `Alt`, `WidthPx` |
@@ -45,12 +45,12 @@
 
 Только `Published`. Таблица с параметрами: [Публичный API](Doc-Public-API#каталог-публичная-часть-catalog).
 
-- `GET /catalog/tours`: фильтры по стране (подстрока), направлению, типу, цене и датам; сортировка по дате создания, названию, цене, длительности; страницы. Цена «от» и ближайшая дата считаются только по будущим предложениям (`ValidFrom` позже текущего момента). До 5 превью на тур.
+- `GET /catalog/tours`: фильтры по стране (подстрока), направлению, типу, цене и датам; сортировка по дате создания, названию, цене, длительности; страницы. Цена «от», фильтр цены и ближайшая дата (`nearestDate`, строка `yyyy-MM-dd`) считаются по предложениям с `DepartureDate` не раньше сегодня. Сегодня берёт `TimeProvider` в поясе `Catalog:DefaultTimeZone` (по умолчанию `Europe/Moscow`): вылет в этот день ещё показывается. До 5 превью на тур.
 
 Фильтр дат вылета:
 
 - дата задаётся календарным днём (`DateOnly`): в адресе `yyyy-MM-dd`, на чипах «с ДД.ММ.ГГГГ» и «по ДД.ММ.ГГГГ»;
-- обе границы включительные, в запрос уходит полуинтервал UTC `[день, следующий день)`;
+- обе границы включительны: `DepartureDate >= dateFrom` и `DepartureDate <= dateTo`. Сравнивается местный день города вылета, без перевода в UTC;
 - допустимы даты с 2000-01-01 по 2100-12-31, вне диапазона 400 с `code=date_range` и текстом «Выберите дату в пределах 2000–2100 года»;
 - если дата «с» позже даты «по», тот же код и текст «Дата «по» должна быть не раньше даты «с».»;
 - у полей формы стоят `min` и `max`, дата из адреса вне диапазона или перепутанный порядок показывают подсказку, и запрос не отправляется;
@@ -59,6 +59,8 @@
 - `GET /catalog/tours/{id}`: страница тура (`PublicTourDto`).
 - `GET /catalog/tours/cards?ids=`: до 50 карточек для избранного; снятый тур приходит с `available: false`.
 - `GET /catalog/directions`.
+
+Пояс города вылета задан списком `DepartureCityTimeZones` (`src/Services/Catalog/TravelAgency.Catalog.Application/Time/DepartureCityTimeZones.cs`), это не таблица базы. Сопоставление без регистра, без пробелов по краям, «ё» равно «е». Пример: «Москва» это `Europe/Moscow`, «Новосибирск» это `Asia/Novosibirsk`. Города нет в списке: момент с ненулевым временем переводится в `Catalog:DefaultTimeZone`. Миграция `20261019125458_AddTourOfferDepartureDate` для такого города подставляет константу `Europe/Moscow` и пишет отдельный NOTICE. `PostgresNoticeLoggingInterceptor` переносит этот NOTICE в лог приложения.
 
 ## Управление турами
 
@@ -100,8 +102,10 @@
 
 ## Настройки
 
-`ConnectionStrings__CatalogDb`, `JwtSettings__*`, `GrpcSettings__InternalServiceToken`, `GrpcClients__MediaServiceUrl`, `Seeding__DemoCatalog`.
+`ConnectionStrings__CatalogDb`, `JwtSettings__*`, `GrpcSettings__InternalServiceToken`, `GrpcClients__MediaServiceUrl`, `Seeding__DemoCatalog`, `Catalog__DefaultTimeZone` (по умолчанию `Europe/Moscow`).
 
 ## Решения
 
 [ADR-001. Модель тура, этап 1](Doc-ADR-001-Tour-Model).
+
+[ADR-003. Часовой пояс фильтра дат вылета](Doc-ADR-003-Tour-Date-Timezone).

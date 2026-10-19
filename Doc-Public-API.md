@@ -23,7 +23,7 @@ GET /api/v1/catalog/tours?country=Турция&sortBy=Price&sortDirection=Asc&pa
       "coverMediaFileId": "9b1c…",
       "priceFrom": 52000,
       "currency": "RUB",
-      "nearestDate": "2026-11-10T00:00:00Z",
+      "nearestDate": "2026-11-10",
       "previews": [{ "mediaFileId": "9b1c…", "alt": "Вид на Босфор", "isCover": true, "sortOrder": 0 }]
     }
   ],
@@ -105,10 +105,14 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Метод | Путь | Доступ | Параметры | Ответ |
 |---|---|---|---|---|
-| GET | `/api/v1/catalog/tours` | все | `country`, `directionId`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice`, `tourType`, `sortBy` (`CreatedAt`, `Title`, `Price`, `DurationDays`), `sortDirection` (`Asc`, `Desc`), `page`, `pageSize` (по умолчанию 20) | `PagedResult<TourSummaryDto>`: цена «от» и ближайшая дата по будущим предложениям, до 5 превью |
+| GET | `/api/v1/catalog/tours` | все | `country`, `directionId`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice`, `tourType`, `sortBy` (`CreatedAt`, `Title`, `Price`, `DurationDays`), `sortDirection` (`Asc`, `Desc`), `page`, `pageSize` (по умолчанию 20) | `PagedResult<TourSummaryDto>`: цена «от» и `nearestDate` (`yyyy-MM-dd`) по предложениям с днём вылета не раньше сегодня, до 5 превью |
 | GET | `/api/v1/catalog/tours/{id}` | все | | `PublicTourDto`: описание, программа по дням, включено и не включено, питание, проживание, предложения с ценами, фото, `components: []`. Черновик и снятый тур: 404 |
 | GET | `/api/v1/catalog/tours/cards?ids=…` | все | до 50 id | карточки для избранного. Снятый тур: только `id`, `title`, обложка и `available: false`. Черновики и несуществующие id в ответ не попадают |
 | GET | `/api/v1/catalog/directions` | все | | список направлений |
+
+`dateFrom` и `dateTo`: строка `yyyy-MM-dd`, обе границы включительно. День это `DepartureDate`, местный день города вылета. Хвост со временем отбрасывается (`DepartureCalendarDate.TryParse`), пояс клиента день не сдвигает. «Сегодня» считает `TimeProvider` в поясе `Catalog:DefaultTimeZone` (по умолчанию `Europe/Moscow`): `DepartureDate` равный сегодня ещё входит в цену «от», фильтр цены и `nearestDate`.
+
+`nearestDate` в списке, карточке и на странице тура, и `departureDate` у предложения (`TourPriceDto`): строка `yyyy-MM-dd`. Рядом у предложения остаются `validFrom` и `validTo`.
 
 Параметр `isActive` в фильтре остался от старой модели и на выдачу не влияет: черновики и снятые туры он не открывает.
 
@@ -125,13 +129,15 @@ Gateway выбирает маршрут по пути и методу; при п
 | PUT | `…/{id}/description` | `{ description }` | |
 | PUT | `…/{id}/program` | `{ days: [{ dayNumber, title, description }] }` | |
 | PUT | `…/{id}/conditions` | `{ inclusions: [{ text, kind, sortOrder }], mealPlan, accommodationText }` | |
-| PUT | `…/{id}/prices` | `{ offers: [{ validFrom, validTo, pricePerPerson, currency, availableSeats }] }` | |
+| PUT | `…/{id}/prices` | `{ offers: [{ validFrom, validTo, pricePerPerson, currency, availableSeats }] }`. Конструктор отправляет `validFrom` и `validTo` как `yyyy-MM-dd` | тур; у предложения в ответе ещё `departureDate` (`yyyy-MM-dd`) |
 | PUT | `…/{id}/images` | `{ images: [{ mediaFileId, sortOrder, isCover, alt }] }` | 422, если фото не принадлежит владельцу тура |
 | POST | `…/{id}/publish` | | тур в статусе `Published`; 422 со списком `missing`, если не готов |
 | POST | `…/{id}/unpublish` | | тур в статусе `Unpublished`; 409 для черновика |
 | DELETE | `…/{id}` | | 204; удалить можно только черновик, иначе 409 |
 
 Все запросы, кроме `GET` и `POST` черновика, требуют заголовок `If-Match` с версией из `ETag`. Без него 428, с устаревшей версией 409. Как это работает: [Конструктор и публикация тура](Doc-How-Tour-Publishing).
+
+День вылета в `PUT …/prices` отдельно не передаётся. Если у `validFrom` время `00:00:00`, `departureDate` равен этому календарному дню, пояс города не применяется. Если время ненулевое, день считается в поясе города вылета. Города нет в списке `DepartureCityTimeZones`: пояс `Catalog:DefaultTimeZone`.
 
 ## Заявки и избранное (Booking)
 
