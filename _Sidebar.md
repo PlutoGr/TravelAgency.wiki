@@ -32,7 +32,12 @@
 - [ADR-001. Модель тура](Doc-ADR-001-Tour-Model)
 - [ADR-003. Часовой пояс фильтра дат](Doc-ADR-003-Tour-Date-Timezone)
 
-### Будущие доработки
+### Фичи
+- [Эпик: модель туров под импорт](Epic-Tour-Import)
+- [Шаблон эпика](Epic-Template)
+- [Шаблон фичи](Feature-Template)
+
+### Планы (прежний формат)
 - [Видение продукта](Plan-Product-Vision)
 - [Дорожная карта](Plan-Roadmap)
 - [Этап 1: что осталось](Plan-MVP-1)
