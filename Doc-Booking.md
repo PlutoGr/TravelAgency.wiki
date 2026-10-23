@@ -114,7 +114,7 @@ POST /api/v1/bookings/b7c1…/take
 
 ## Outbox
 
-При создании заявки, смене статуса и отправке предложения в той же транзакции пишутся сообщения `BookingCreated`, `BookingStatusChanged`, `ProposalSent`. При каждой смене ответственного, включая закрепление при создании, пишется `BookingManagerAssigned` (`BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedBy`). Обработчика, который бы их отправлял, в коде нет: сообщения остаются в статусе `Pending`. Задача на этапе 1: [MVP-1](Plan-MVP-1).
+При создании заявки, смене статуса и отправке предложения в той же транзакции пишутся сообщения `BookingCreated`, `BookingStatusChanged`, `ProposalSent`. При каждой смене ответственного, включая закрепление при создании, пишется `BookingManagerAssigned` (`BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedBy`). Обработчика, который бы их отправлял, в коде нет: сообщения остаются в статусе `Pending`. Отправка из outbox пока не реализована; см. [дорожную карту](Plan-Roadmap).
 
 ## Настройки
 
