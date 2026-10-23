@@ -1,6 +1,6 @@
 # Фича: единые удобные поля дат на сайте
 
-Статус: тест-кейсы. Задача: [#271](https://github.com/PlutoGr/TravelAgency/issues/271). Связь: продолжает [#248](https://github.com/PlutoGr/TravelAgency/issues/248) / [Feature-Home-Search-Calendar](Feature-Home-Search-Calendar); каталог и остальные формы ещё на нативном `input type="date"`.
+Статус: сделано. Документация: [Фронтенд](Doc-Frontend). Задача: [#271](https://github.com/PlutoGr/TravelAgency/issues/271). PR: [#272](https://github.com/PlutoGr/TravelAgency/pull/272). Связь: продолжает [#248](https://github.com/PlutoGr/TravelAgency/issues/248) / [Feature-Home-Search-Calendar](Feature-Home-Search-Calendar); каталог и остальные формы ещё на нативном `input type="date"`.
 
 ## Бизнес и сценарии
 
@@ -40,7 +40,7 @@
 
 | Подзадача | Раздел страницы | Задача | Статус |
 |---|---|---|---|
-| Единый date-picker на сайте (библиотека, попап, замена всех `type="date"`, тесты) | [Архитектура](#архитектура), [Тест-кейсы](#тест-кейсы) | [#271](https://github.com/PlutoGr/TravelAgency/issues/271) | в работе |
+| Единый date-picker на сайте (библиотека, попап, замена всех `type="date"`, тесты) | [Архитектура](#архитектура), [Тест-кейсы](#тест-кейсы) | [#271](https://github.com/PlutoGr/TravelAgency/issues/271) | сделано |
 
 ## Тест-кейсы
 

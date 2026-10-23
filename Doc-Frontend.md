@@ -18,19 +18,25 @@
 На `/` блок героя (`HeroSection`) содержит единую строку поиска (`SearchBar`): поля «Куда?» и «Когда?» одной высоты и типографики, кнопка «Найти».
 
 - «Куда?»: подсказки только из `GET /catalog/directions` (поля `name` и `country`). Список открывается по фокусу и вводу. Сопоставление при отправке: `normalizePlace` / `matchPlace` в `catalogQuery.ts` (точное имя направления даёт `direction`, точная страна или свободный текст даёт `country`).
-- «Когда?»: не нативный `input type="date"`, а календарь диапазона в цветах сайта (`DateRangeCalendar`, логика дат в `homeCalendar.ts`). Прошедшие дни относительно календарной даты `Europe/Moscow` недоступны; сегодня доступен. В запрос уходит календарная строка `yyyy-MM-dd` без сдвига пояса браузера.
-- Правила адреса (`resolveHomeSearch` + `catalogPath`):
-  - один день: только `dateFrom`;
-  - диапазон или повтор того же дня: `dateFrom` и `dateTo`;
-  - оба поля пустые: `/tours` без query;
-  - цена, категория и сортировка с главной не задаются.
+- «Когда?»: календарь диапазона (см. [Выбор даты](#выбор-даты)). Правила адреса (`resolveHomeSearch` + `catalogPath`): один день — только `dateFrom`; диапазон или повтор того же дня — `dateFrom` и `dateTo`; оба поля пустые — `/tours` без query; цена, категория и сортировка с главной не задаются.
 - Подпись даты в поле: короткие месяцы из фиксированного списка (`янв` … `дек`), без дефиса и тире между границами. Пустое поле: «Выберите даты».
 - До 768px поля столбиком, подсказки и календарь нижней панелью; с 768px строка и два соседних месяца.
-- Фильтры на странице каталога по-прежнему с нативными «С» и «По»; календарь главной к ним не подключён.
 
-Ключевые файлы: `src/components/common/SearchBar.tsx`, `DateRangeCalendar.tsx`, `src/utils/homeCalendar.ts`, `src/utils/catalogQuery.ts` (`resolveHomeSearch`), `src/components/home/HeroSection.tsx`.
+Ключевые файлы: `SearchBar.tsx`, `HeroSection.tsx`, `catalogQuery.ts` (`resolveHomeSearch`).
 
 Фича: [Поиск и календарь на главной](Feature-Home-Search-Calendar). Задача #248, PR #257.
+
+## Выбор даты
+
+Один календарь на react-day-picker v10. Стили своими классами Tailwind, CSS библиотеки не подключается. Поле: `DateField`. Сетка: `DateRangeCalendar`. Подписи и московское «сегодня»: `homeCalendar.ts`. Панель: `SearchPopup` (замер до показа, ширина по содержимому; ниже 768px нижняя панель).
+
+- Главная, «Когда?»: диапазон. Дни раньше календарной даты `Europe/Moscow` недоступны, сегодня доступен, верхняя граница 2100-12-31. В запрос уходит `yyyy-MM-dd`.
+- Каталог, «С» и «По»: два отдельных поля одной даты, границы 2000-01-01 и 2100-12-31. Ключи `dateFrom` и `dateTo` те же.
+- Менеджер: «Создана с» и «Создана по», даты заезда и даты в мастере тура. Одиночная дата без нижней границы «сегодня» и без зажима 2000-2100. Значение `yyyy-MM-dd`. Пустое поле: «Выберите дату».
+
+Ключевые файлы: `DateField.tsx`, `DateRangeCalendar.tsx`, `SearchPopup.tsx`, `SearchBar.tsx`, `TourFilters.tsx`, `ManagerBookingsPage.tsx`, `DatesEditor.tsx`, `TourWizard.tsx`, `homeCalendar.ts`.
+
+Фича: [Единые поля дат](Feature-Unified-Date-Pickers). Задача #271, PR #272.
 
 ## Галерея на странице тура
 
@@ -47,7 +53,7 @@
 
 ## Стек
 
-React 19, TypeScript, Vite 7, Tailwind CSS 4, React Router 7, React Query 5, zustand, axios, `@microsoft/signalr`, framer-motion, react-hot-toast, lucide-react. Тесты: vitest и Testing Library.
+React 19, TypeScript, Vite 7, Tailwind CSS 4, React Router 7, React Query 5, zustand, axios, `@microsoft/signalr`, framer-motion, react-hot-toast, lucide-react, react-day-picker 10, date-fns 4. Тесты: vitest и Testing Library.
 
 ## Страницы
 
