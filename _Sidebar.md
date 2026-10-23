@@ -38,6 +38,8 @@
 - [Эпик: профили и настройки](Epic-Profiles)
 - [Эпик: UX/UI аудит сайта](Epic-Ux-Audit)
 - [Эпик: отзывы клиентов](Epic-Reviews)
+- [Эпик: визуальный редизайн](Epic-Visual-Redesign)
+- [Эпик: ИИ-агенты на сайте](Epic-Site-Agents)
 - [Фича: почему выбирают нас](Feature-Home-Why-Us)
 - [Фича: витрина туров на главной](Feature-Home-Tour-Showcase)
 - [Фича: раздел администрирования](Feature-Admin-Section)
