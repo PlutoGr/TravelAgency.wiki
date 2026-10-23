@@ -1,6 +1,6 @@
 # Фича: галерея на странице тура
 
-Статус: сделано. Документация: [Фронтенд](Doc-Frontend), [Картинки](Doc-How-Images). Задача: [#247](https://github.com/PlutoGr/TravelAgency/issues/247). PR: [#258](https://github.com/PlutoGr/TravelAgency/pull/258). Разбор: [комментарий 6269657275](https://github.com/PlutoGr/TravelAgency/issues/247#issuecomment-6269657275).
+Статус: сделано. Эпик: [UX/UI аудит сайта](Epic-Ux-Audit). Документация: [Фронтенд](Doc-Frontend), [Картинки](Doc-How-Images). Задача: [#247](https://github.com/PlutoGr/TravelAgency/issues/247). PR: [#258](https://github.com/PlutoGr/TravelAgency/pull/258). Разбор: [комментарий 6269657275](https://github.com/PlutoGr/TravelAgency/issues/247#issuecomment-6269657275).
 
 ## Бизнес и сценарии
 

@@ -1,6 +1,6 @@
 # Фича: единая строка поиска и календарь диапазона на главной
 
-Статус: сделано. Документация: [Фронтенд](Doc-Frontend). Задача: [#248](https://github.com/PlutoGr/TravelAgency/issues/248). PR: [#257](https://github.com/PlutoGr/TravelAgency/pull/257). Критерии: [комментарий к #248](https://github.com/PlutoGr/TravelAgency/issues/248#issuecomment-6269734730).
+Статус: сделано. Эпик: [UX/UI аудит сайта](Epic-Ux-Audit). Документация: [Фронтенд](Doc-Frontend). Задача: [#248](https://github.com/PlutoGr/TravelAgency/issues/248). PR: [#257](https://github.com/PlutoGr/TravelAgency/pull/257). Критерии: [комментарий к #248](https://github.com/PlutoGr/TravelAgency/issues/248#issuecomment-6269734730).
 
 ## Бизнес и сценарии
 

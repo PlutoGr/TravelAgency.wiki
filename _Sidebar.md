@@ -34,10 +34,19 @@
 
 ### Фичи
 - [Эпик: модель туров под импорт](Epic-Tour-Import)
+- [Эпик: мелкие доработки и заметки](Epic-Backlog)
+- [Эпик: профили и настройки](Epic-Profiles)
+- [Эпик: UX/UI аудит сайта](Epic-Ux-Audit)
+- [Фича: раздел администрирования](Feature-Admin-Section)
+- [Фича: карточки собеседника в чате](Feature-Chat-Profile-Cards)
+- [Фича: профиль клиента](Feature-Client-Profile)
 - [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
+- [Фича: профиль менеджера](Feature-Manager-Profile)
+- [Фича: аккаунт и сервер профиля](Feature-Profile-Account)
+- [Фича: видимость полей группами](Feature-Profile-Field-Visibility)
+- [Фича: явные неготовые элементы](Feature-Stubs-Clarity)
 - [Фича: галерея на странице тура](Feature-Tour-Gallery)
 - [Фича: единые поля дат](Feature-Unified-Date-Pickers)
-- [Фича: явные неготовые элементы](Feature-Stubs-Clarity)
 - [Шаблон эпика](Epic-Template)
 - [Шаблон фичи](Feature-Template)
 
