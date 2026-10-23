@@ -36,6 +36,7 @@
 - [Эпик: модель туров под импорт](Epic-Tour-Import)
 - [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
 - [Фича: галерея на странице тура](Feature-Tour-Gallery)
+- [Фича: явные неготовые элементы](Feature-Stubs-Clarity)
 - [Шаблон эпика](Epic-Template)
 - [Шаблон фичи](Feature-Template)
 
