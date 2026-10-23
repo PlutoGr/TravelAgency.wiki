@@ -32,6 +32,19 @@
 
 Фича: [Поиск и календарь на главной](Feature-Home-Search-Calendar). Задача #248, PR #257.
 
+## Галерея на странице тура
+
+На `/tours/:id` компонент `TourGallery` показывает основное фото и ленту миниатюр.
+
+- Основной кадр: блок `aspect-[16/9]`, картинка с `object-contain` (вариант `gallery` в `media.ts` — 1600×900). Подпись у края 16:9 исходника не срезается. Лайтбокс по-прежнему с `object-contain`.
+- Лента миниатюр: `flex gap-2 overflow-x-auto p-1`. Отступ `p-1` оставляет место под кольцо выбора `ring-2 ring-offset-2`, чтобы рамка не обрезалась краем прокрутки и не сдвигала соседей.
+- Ошибка загрузки: `ResponsiveTourImage` по `onError` меняет `<img>` на песочную заглушку (`bg-sand`). То же поведение на карточках каталога и в избранном, где используется тот же компонент.
+- Скелет загрузки `TourDetailPage` совпадает с кадром 16:9.
+
+Ключевые файлы: `TourGallery.tsx`, `ResponsiveTourImage.tsx`, `src/utils/media.ts`.
+
+Фича: [Галерея на странице тура](Feature-Tour-Gallery). Задача #247, PR #258.
+
 ## Стек
 
 React 19, TypeScript, Vite 7, Tailwind CSS 4, React Router 7, React Query 5, zustand, axios, `@microsoft/signalr`, framer-motion, react-hot-toast, lucide-react. Тесты: vitest и Testing Library.
