@@ -34,6 +34,7 @@
 
 ### Фичи
 - [Эпик: модель туров под импорт](Epic-Tour-Import)
+- [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
 - [Шаблон эпика](Epic-Template)
 - [Шаблон фичи](Feature-Template)
 
