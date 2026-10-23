@@ -1,6 +1,6 @@
 # Фича: явные неготовые элементы интерфейса
 
-Статус: тест-кейсы. Дальше реализация подзадачами. Эпик: нет. Задача: [#253](https://github.com/PlutoGr/TravelAgency/issues/253).
+Статус: в main. Подзадачи [#259](https://github.com/PlutoGr/TravelAgency/issues/259)–[#264](https://github.com/PlutoGr/TravelAgency/issues/264) закрыты. Эпик: нет. Задача: [#253](https://github.com/PlutoGr/TravelAgency/issues/253).
 
 Единая подпись неготового элемента: «Появится позже».
 
