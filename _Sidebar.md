@@ -29,11 +29,14 @@
 
 **Справочное**
 - [Глоссарий](Doc-Glossary)
+- [Предметная область](Doc-Domain)
 - [ADR-001. Модель тура](Doc-ADR-001-Tour-Model)
 - [ADR-003. Часовой пояс фильтра дат](Doc-ADR-003-Tour-Date-Timezone)
 
 ### Фичи
 - [Эпик: модель туров под импорт](Epic-Tour-Import)
+- [Разбор Tourvisor (к импорту)](Epic-Tour-Import-Research)
+- [ТЗ агрегации туров (к импорту)](Epic-Tour-Import-TZ)
 - [Эпик: подключение туроператоров](Epic-Tour-Operators)
 - [Эпик: полный цикл бронирования](Epic-Booking-Cycle)
 - [Эпик: мелкие доработки и заметки](Epic-Backlog)
