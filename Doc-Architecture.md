@@ -125,7 +125,7 @@ src/Services/<Имя>/
 | остальные 4xx (`ArgumentException`, `ValidationException` FluentValidation и прочие без базового `AppException`) | Warning | метод, путь, код, тип исключения, `traceId`; текста исключения в Warning нет; объект исключения не передаётся, стектрейса нет |
 | 5xx и исключения без перевода в код | Error | метод, путь, код, тип и текст, `traceId` и объект исключения со стектрейсом |
 
-Пример с неверным паролем выше — случай своего `AppException`: текст в Warning остаётся. В теле ответа ProblemDetails поле `detail` по-прежнему может содержать текст исключения и для `ArgumentException` / `ValidationException`; в Warning у этих типов текста нет.
+Пример с неверным паролем выше - случай своего `AppException`: текст в Warning остаётся. В теле ответа ProblemDetails поле `detail` по-прежнему может содержать текст исключения и для `ArgumentException` / `ValidationException`; в Warning у этих типов текста нет.
 
 - Свои исключения сервис переводит в код через `IExceptionMapper`. Без маппера обработчик сам отдаёт 400 на `ValidationException` (FluentValidation) и `ArgumentException`, 401 на `UnauthorizedAccessException`, на всё остальное 500.
 - У Gateway своего маппера нет: необработанное исключение, кроме трёх перечисленных типов, даёт 500 и Error.

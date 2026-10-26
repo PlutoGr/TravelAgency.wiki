@@ -24,7 +24,7 @@
 - API: без новых эндпоинтов. На проверке публичные `w200`/`w800`/`w1600` отвечали 200 `image/webp`.
 - Контракты между сервисами: не затрагиваются.
 - Интерфейс:
-  - `TourGallery`: основное фото в блоке `aspect-[16/9]` с `object-contain`; лента миниатюр `flex gap-2 overflow-x-auto p-1`; выбранная миниатюра с `ring-2 ring-offset-2` — отступ ленты не даёт кольцу обрезаться.
+  - `TourGallery`: основное фото в блоке `aspect-[16/9]` с `object-contain`; лента миниатюр `flex gap-2 overflow-x-auto p-1`; выбранная миниатюра с `ring-2 ring-offset-2` - отступ ленты не даёт кольцу обрезаться.
   - `ResponsiveTourImage`: при `onError` вместо `<img>` песочная заглушка (`bg-sand`); то же на карточках каталога и в избранном.
   - Высота варианта `gallery` в `media.ts`: 1600×900 (9/16). Скелет `TourDetailPage` совпадает с кадром 16:9.
 - Ключевые файлы: `TourGallery.tsx`, `ResponsiveTourImage.tsx`, `src/utils/media.ts`.
