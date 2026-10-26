@@ -34,7 +34,7 @@ POST /identity/login
 
 - **User**: `Id`, `Email`, `PasswordHash`, `FirstName`, `LastName`, `Phone`, `Role`, `CreatedAt`, `UpdatedAt`. Новый пользователь всегда получает роль `Client`; роли `Manager` и `Admin` через API не выдаются (на dev они есть у демо-аккаунтов сидера).
 - **RefreshToken**: `UserId`, `ExpiresAt`, `RevokedAt`. `Token` и `ReplacedByToken` хранят SHA-256 (hex, 64 символа) от значения токена, не само значение. Активен, если не отозван и не истёк.
-- **UserRole**: `Client`, `Manager`, `Admin`.
+- **UserRole**: `Client`, `Manager`, `Admin`. Иерархия: Client, затем Manager, затем Admin. Политики `RequireManager` и `RequireManagerOrAdmin` требуют роль не ниже Manager, поэтому Admin проходит. `RequireAdmin` требует Admin. Списки ролей собирает `RoleHierarchy`, сервисы и шлюз подключают их одним методом `AddRoleHierarchyPolicies`.
 
 ## Токены
 
