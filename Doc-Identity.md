@@ -23,7 +23,7 @@ POST /identity/login
 |---|---|---|---|---|
 | POST | `/identity/register` | все, лимит `auth` | `RegisterRequest(email, password, firstName, lastName, phone?)` | 201 `AuthTokensDto`; 409, если email занят |
 | POST | `/identity/login` | все, лимит `auth` | `LoginRequest(email, password)` | `AuthTokensDto`; 401 при неверных данных или блокировке |
-| POST | `/identity/refresh` | все, лимит `auth` | `RefreshTokenRequest(refreshToken)` | новая пара токенов; 401, если токен неизвестен, отозван или истёк |
+| POST | `/identity/refresh` | все, лимит `auth` | `RefreshTokenRequest(refreshToken)` | новая пара токенов; 401, если токен неизвестен, отозван или истёк. Повтор отозванного гасит активные refresh-токены этого пользователя |
 | POST | `/identity/logout` | вошедший | `RefreshTokenRequest` | 204 |
 | GET | `/identity/me` | вошедший | | `UserProfileDto(id, email, firstName, lastName, phone?, role, createdAt)` |
 | PATCH | `/identity/me` | вошедший | `UpdateProfileRequest(firstName?, lastName?, phone?)` | `UserProfileDto` |
@@ -33,7 +33,7 @@ POST /identity/login
 ## Модель
 
 - **User**: `Id`, `Email`, `PasswordHash`, `FirstName`, `LastName`, `Phone`, `Role`, `CreatedAt`, `UpdatedAt`. Новый пользователь всегда получает роль `Client`; роли `Manager` и `Admin` через API не выдаются (на dev они есть у демо-аккаунтов сидера).
-- **RefreshToken**: `Token`, `UserId`, `ExpiresAt`, `RevokedAt`, `ReplacedByToken`; активен, если не отозван и не истёк.
+- **RefreshToken**: `UserId`, `ExpiresAt`, `RevokedAt`. `Token` и `ReplacedByToken` хранят SHA-256 (hex, 64 символа) от значения токена, не само значение. Активен, если не отозван и не истёк.
 - **UserRole**: `Client`, `Manager`, `Admin`.
 
 ## Токены
@@ -41,9 +41,9 @@ POST /identity/login
 | Токен | Срок | Что внутри |
 |---|---|---|
 | access (JWT) | 15 минут (`JwtSettings:AccessTokenExpirationMinutes`) | id пользователя, email, роль; `Issuer = TravelAgency.Identity`, `Audience = TravelAgency` |
-| refresh | 7 дней (`JwtSettings:RefreshTokenExpirationDays`) | случайная строка, хранится в базе |
+| refresh | 7 дней (`JwtSettings:RefreshTokenExpirationDays`) | случайная строка (64 байта). Клиенту возвращается само значение, в базе только его SHA-256 |
 
-При обновлении старый refresh-токен отзывается и запоминает, каким заменён (ротация): повторно им воспользоваться нельзя.
+При обновлении старый refresh-токен отзывается одним условным `UPDATE`, который проходит только пока `RevokedAt` пуст. В `ReplacedByToken` записывается SHA-256 нового значения. Два параллельных запроса с одним и тем же токеном: ровно один получает новую пару, второй получает 401 и новую сессию не гасит. Повтор уже отозванного токена отвечает 401 и отзывает все активные refresh-токены этого пользователя. В лог пишутся идентификатор пользователя и идентификатор строки, без значения токена. Уже сохранённые строки миграция хеширует на месте, поэтому старая сессия по-прежнему находится по хешу предъявленного значения (задача [#218](https://github.com/PlutoGr/TravelAgency/issues/218)).
 
 ## Защита от перебора
 
