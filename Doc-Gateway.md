@@ -39,9 +39,9 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 
 Полная таблица маршрутов, методов и прав: [Публичный API](Doc-Public-API#маршруты-gateway). Коротко:
 
-- 11 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
-- При пересечении путей решает `Order`: `catalog-wizard-route` (-1) раньше публичного GET каталога, поэтому гость на `/catalog/manage/**` получает 401; `chat-hub-route` (0) раньше `chat-route` (1); маршруты `media/files` и `media/manage` (0) раньше общего `media-route` (100).
-- Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `chat-hub-route` убирается `/api/v1/chat`.
+- 13 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
+- При пересечении путей решает `Order`: `site-settings-admin-route` (-1) раньше публичного GET настроек; `catalog-wizard-route` (-1) раньше публичного GET каталога, поэтому гость на `/catalog/manage/**` получает 401; `chat-hub-route` (0) раньше `chat-route` (1); маршруты `media/files` и `media/manage` (0) раньше общего `media-route` (100).
+- Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `site-settings-public-route` путь становится `/identity/site-settings`; у `site-settings-admin-route` путь становится `/identity/site-settings/manage…`; у `chat-hub-route` убирается `/api/v1/chat`.
 - Кластеры: `identity-cluster`, `catalog-cluster`, `booking-cluster`, `chat-cluster`, `media-cluster`. В Docker адреса `http://<имя>-service:8080`, в Development `http://localhost:5010` ... `5050`.
 
 ## Политики доступа

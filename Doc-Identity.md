@@ -1,6 +1,6 @@
 # Identity
 
-`src/Services/Identity/`. Отвечает за пользователей: регистрация, вход, выпуск и обновление токенов, выход, профиль и роли. Единственный сервис, который хранит пароли (только хеш BCrypt). База `travel_identity`.
+`src/Services/Identity/`. Отвечает за пользователей: регистрация, вход, выпуск и обновление токенов, выход, профиль и роли, а также за глобальные настройки сайта (singleton `SiteSettings` и журнал `SiteSettingsAudit`). Единственный сервис, который хранит пароли (только хеш BCrypt). База `travel_identity`.
 
 ## Простой пример
 
@@ -17,7 +17,7 @@ POST /identity/login
 
 ## API сервиса
 
-Внутренний префикс `/identity`, снаружи `/api/v1/auth`.
+Внутренний префикс `/identity`. Вход и профиль снаружи `/api/v1/auth`; настройки сайта снаружи `/api/v1/site-settings`.
 
 | Метод | Путь | Доступ | Запрос | Ответ |
 |---|---|---|---|---|
@@ -28,6 +28,11 @@ POST /identity/login
 | GET | `/identity/me` | вошедший | | `UserProfileDto(id, email, firstName, lastName, phone?, role, createdAt)` |
 | PATCH | `/identity/me` | вошедший | `UpdateProfileRequest(firstName?, lastName?, phone?)` | `UserProfileDto` |
 
+| GET | `/identity/site-settings` | все | | `SiteSettingsPublicDto` (название, контакты, ссылки, баннер). Заголовок `Cache-Control: public, max-age=60` |
+| GET | `/identity/site-settings/manage` | Admin | | `SiteSettingsAdminDto` плюс `updatedAt`, `updatedByUserId`; `Cache-Control: no-store` |
+| PUT | `/identity/site-settings/manage` | Admin | `UpdateSiteSettingsRequest` | обновлённый `SiteSettingsAdminDto` и `message` с текстом тоста; 400 при ошибке проверки |
+| GET | `/identity/site-settings/manage/audit` | Admin | | до 50 записей `SiteSettingsAuditItemDto` (поле, старое и новое значение, кто, когда) |
+
 Лимит `auth`: скользящее окно 60 секунд (6 сегментов), 5 запросов с одного IP (`RateLimit:PermitLimit`). Работает в дополнение к лимиту Gateway. В `docker/docker-compose.yml` задано `RateLimit__PermitLimit=10000`, то есть локально и на dev лимит фактически выключен (задача #32).
 
 ## Модель
@@ -35,6 +40,11 @@ POST /identity/login
 - **User**: `Id`, `Email`, `PasswordHash`, `FirstName`, `LastName`, `Phone`, `Role`, `CreatedAt`, `UpdatedAt`. Новый пользователь всегда получает роль `Client`; роли `Manager` и `Admin` через API не выдаются (на dev они есть у демо-аккаунтов сидера).
 - **RefreshToken**: `UserId`, `ExpiresAt`, `RevokedAt`. `Token` и `ReplacedByToken` хранят SHA-256 (hex, 64 символа) от значения токена, не само значение. Активен, если не отозван и не истёк.
 - **UserRole**: `Client`, `Manager`, `Admin`. Иерархия: Client, затем Manager, затем Admin. Политики `RequireManager` и `RequireManagerOrAdmin` требуют роль не ниже Manager, поэтому Admin проходит. `RequireAdmin` требует Admin. Списки ролей собирает `RoleHierarchy`, сервисы и шлюз подключают их одним методом `AddRoleHierarchyPolicies`.
+
+- **SiteSettings**: одна строка с публичными полями сайта (`SiteName`, `SupportPhone`, `ContactEmail`, `OfficeAddress`, `WorkingHours`, `SocialLinksJson`, `BannerText`, `BannerEnabled`, `UpdatedAt`, `UpdatedByUserId`). Секреты (SMTP и ключи) в эту таблицу не пишутся.
+- **SiteSettingsAudit**: журнал смены поля (`FieldName`, `OldValue`, `NewValue`, `ChangedByUserId`, `ChangedAt`). На странице админа отдаются последние 50 записей.
+
+Публичный ответ кэшируется ключом `site-settings:public` на 60 с (`IDistributedCache`, без Redis в памяти процесса). `PUT` сбрасывает кэш. Проверки записи: телефон E.164, email по формату, ссылки только `https://`, не больше 10 ссылок, ограничение длины полей.
 
 ## Токены
 

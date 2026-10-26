@@ -72,6 +72,8 @@ Gateway выбирает маршрут по пути и методу; при п
 | Маршрут | Внешний путь | Методы | Доступ на Gateway | Сервис и путь внутри |
 |---|---|---|---|---|
 | `auth-route` | `/api/v1/auth/**` | GET, POST, PATCH | все | Identity `/identity/**` |
+| `site-settings-admin-route` (Order -1) | `/api/v1/site-settings/manage/{**catch-all}` | GET, PUT | Admin | Identity `/identity/site-settings/manage…` |
+| `site-settings-public-route` | `/api/v1/site-settings` | GET | все | Identity `/identity/site-settings` |
 | `catalog-wizard-route` (Order -1) | `/api/v1/catalog/manage/**` | все | Manager, Admin | Catalog `/catalog/manage/**` |
 | `catalog-public-route` | `/api/v1/catalog/**` | GET | все | Catalog `/catalog/**` |
 | `catalog-manage-route` | `/api/v1/catalog/**` | POST, PUT, PATCH, DELETE | Manager, Admin | Catalog (эндпоинтов записи вне `manage` нет, запрос до действия не доходит; ответ 404 или 405) |
@@ -98,6 +100,17 @@ Gateway выбирает маршрут по пути и методу; при п
 | PATCH | `/api/v1/auth/me` | вошедший | `{ firstName?, lastName?, phone? }` | обновлённый профиль |
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
+
+## Настройки сайта (Identity)
+
+| Метод | Путь | Доступ | Тело | Ответ |
+|---|---|---|---|---|
+| GET | `/api/v1/site-settings` | все | | `SiteSettingsPublicDto`; `Cache-Control: public, max-age=60` |
+| GET | `/api/v1/site-settings/manage` | Admin | | `SiteSettingsAdminDto`; гость 401, manager и client 403 |
+| PUT | `/api/v1/site-settings/manage` | Admin | `{ siteName?, supportPhone?, contactEmail?, officeAddress?, workingHours?, socialLinks?, bannerText?, bannerEnabled }` | обновлённые настройки и `message`; 400 при ошибке проверки |
+| GET | `/api/v1/site-settings/manage/audit` | Admin | | до 50 записей журнала |
+
+Публичный DTO без `updatedByUserId`. Секреты в тело и в таблицу не принимаются. Подпись писем из этих полей пока не берётся (задача #169).
 
 ## Каталог: публичная часть (Catalog)
 
