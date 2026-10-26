@@ -28,10 +28,12 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 | 6 | CORS | политика `GatewayPolicy` |
 | 7 | Лимиты запросов | 429 при превышении |
 | 8 | `CookieToAuthHeaderMiddleware` | cookie `access_token` → заголовок `Authorization: Bearer`; для хаба чата также параметр `access_token` в строке запроса |
-| 9 | Authentication, Authorization | проверка JWT и политики маршрута |
-| 10 | `AuthRequestMiddleware` | для пустого `POST /auth/refresh` и `/auth/logout` подставляет тело `{ refreshToken }` из cookie |
-| 11 | Health checks | `/health/live`, `/health/ready` |
-| 12 | Заглушка `presign` и YARP | `/api/v1/media/presign` отвечает 404; остальное проксируется |
+| 9 | Authentication | проверка JWT |
+| 10 | `SessionRevocationMiddleware` | 401, если Redis сообщает более новую версию сессии, чем claim `sv`, или что пользователь заблокирован. Пути login, register, refresh и logout не проверяются. Нет Redis или Redis не ответил: запрос проходит |
+| 11 | Authorization | политика маршрута |
+| 12 | `AuthRequestMiddleware` | для пустого `POST /auth/refresh` и `/auth/logout` подставляет тело `{ refreshToken }` из cookie |
+| 13 | Health checks | `/health/live`, `/health/ready` |
+| 14 | Заглушка `presign` и YARP | `/api/v1/media/presign` отвечает 404; остальное проксируется |
 
 Ответы маршрута auth дополнительно проходят через `AuthResponseTransformProvider`. На `login`, `register` и `refresh` токены из ответа Identity переносятся в cookie, клиент получает `{ "success": true }`. Gateway проверяет ответ Identity: если в ответе 200 или 201 на этих путях нет обоих токенов и сроков в будущем, или токен пришёл в 2xx на другом пути маршрута auth, клиент получает 502 без `Set-Cookie`, и тело Identity в JS не уходит. Подробно: [Вход и сессия](Doc-How-Auth#защита-ответов-identity).
 
@@ -39,9 +41,9 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 
 Полная таблица маршрутов, методов и прав: [Публичный API](Doc-Public-API#маршруты-gateway). Коротко:
 
-- 13 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
+- 14 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
 - При пересечении путей решает `Order`: `site-settings-admin-route` (-1) раньше публичного GET настроек; `catalog-wizard-route` (-1) раньше публичного GET каталога, поэтому гость на `/catalog/manage/**` получает 401; `chat-hub-route` (0) раньше `chat-route` (1); маршруты `media/files` и `media/manage` (0) раньше общего `media-route` (100).
-- Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `site-settings-public-route` путь становится `/identity/site-settings`; у `site-settings-admin-route` путь становится `/identity/site-settings/manage…`; у `chat-hub-route` убирается `/api/v1/chat`.
+- Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `site-settings-public-route` путь становится `/identity/site-settings`; у `site-settings-admin-route` путь становится `/identity/site-settings/manage…`; у `admin-users-route` путь `/api/v1/admin/users/**` становится `/identity/admin/users/**`; у `chat-hub-route` убирается `/api/v1/chat`.
 - Кластеры: `identity-cluster`, `catalog-cluster`, `booking-cluster`, `chat-cluster`, `media-cluster`. В Docker адреса `http://<имя>-service:8080`, в Development `http://localhost:5010` ... `5050`.
 
 ## Политики доступа

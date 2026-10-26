@@ -74,6 +74,7 @@ Gateway выбирает маршрут по пути и методу; при п
 | `auth-route` | `/api/v1/auth/**` | GET, POST, PATCH | все | Identity `/identity/**` |
 | `site-settings-admin-route` (Order -1) | `/api/v1/site-settings/manage/{**catch-all}` | GET, PUT | Admin | Identity `/identity/site-settings/manage…` |
 | `site-settings-public-route` | `/api/v1/site-settings` | GET | все | Identity `/identity/site-settings` |
+| `admin-users-route` | `/api/v1/admin/users/**` | GET, POST, PUT | Admin | Identity `/identity/admin/users/**` |
 | `catalog-wizard-route` (Order -1) | `/api/v1/catalog/manage/**` | все | Manager, Admin | Catalog `/catalog/manage/**` |
 | `catalog-public-route` | `/api/v1/catalog/**` | GET | все | Catalog `/catalog/**` |
 | `catalog-manage-route` | `/api/v1/catalog/**` | POST, PUT, PATCH, DELETE | Manager, Admin | Catalog (эндпоинтов записи вне `manage` нет, запрос до действия не доходит; ответ 404 или 405) |
@@ -111,6 +112,20 @@ Gateway выбирает маршрут по пути и методу; при п
 | GET | `/api/v1/site-settings/manage/audit` | Admin | | до 50 записей журнала |
 
 Публичный DTO без `updatedByUserId`. Секреты в тело и в таблицу не принимаются. Подпись писем из этих полей пока не берётся (задача #169).
+
+## Пользователи (Identity)
+
+Список, карточка, смена роли и блокировка. Создать, пригласить, удалить или выгрузить пользователя здесь нельзя. Срок блокировки не задаётся. Заявки и переписка заблокированного пользователя остаются на месте.
+
+| Метод | Путь | Доступ | Тело | Ответ |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/users` | Admin | query: `q`, `role`, `status`, `page` | страница по 20; пустой поиск даёт пустой список, а не всех; гость 401, manager и client 403 |
+| GET | `/api/v1/admin/users/{id}` | Admin | | карточка без пароля и токенов и до 50 записей журнала |
+| PUT | `/api/v1/admin/users/{id}/role` | Admin | `{ role: "Client" \| "Manager" \| "Admin" }` | новая роль; та же роль: 200 «Роль не изменилась» без журнала |
+| POST | `/api/v1/admin/users/{id}/block` | Admin | `{ reason }` | блокировка; пустая причина 400; повтор 409 |
+| POST | `/api/v1/admin/users/{id}/unblock` | Admin | | снятие блокировки |
+
+Собственную роль понизить нельзя («Нельзя понизить собственную роль»). Заблокировать себя нельзя («Нельзя заблокировать собственный аккаунт»). Эти проверки идут раньше правила «Нельзя: в системе должен остаться хотя бы один администратор». Активный администратор: роль Admin и пустой `BlockedAt`. Понижение и блокировка гасят refresh-токены и делают текущий access-токен недействительным на ближайшем запросе. Повышение роли сессию не рвёт. Задача [#170](https://github.com/PlutoGr/TravelAgency/issues/170).
 
 ## Каталог: публичная часть (Catalog)
 
