@@ -27,7 +27,7 @@ Booking → Chat               { has_access: true, can_write: true }
 |---|---|---|---|
 | Booking | Catalog | `GetTourSnapshot` | создание заявки, добавление в избранное |
 | Booking | Catalog | `GetTourSnapshotForExistingBooking` | создание предложения по заявке |
-| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
+| Booking | Identity | `GetUserSummary (ответ: user_id, email, first_name, last_name, role, avatar_url, display_name)` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
 | Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба (`has_access`), отправка сообщения (`can_write`) |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |

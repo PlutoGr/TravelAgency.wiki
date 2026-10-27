@@ -17,7 +17,7 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 ## Модель
 
-`MediaFile`: `Id`, `OriginalFileName`, `ContentType`, `SizeBytes`, `StorageKey`, `OwnerId`, `Status` (`Active`, `Deleted`), `UploadedAt`, `IsPublic`, `Width`, `Height`, `Purpose` (`general` или `tour-image`).
+`MediaFile`: `Id`, `OriginalFileName`, `ContentType`, `SizeBytes`, `StorageKey`, `OwnerId`, `Status` (`Active`, `Deleted`), `UploadedAt`, `IsPublic`, `Width`, `Height`, `Purpose` (`general`, `tour-image` или `avatar`).
 
 `MediaFileThumbnail`: `StorageKey`, `Width`, `Height`, `SizeCode` (`w200`, `w800`, `w1600` у фото туров; пусто у превью общих файлов).
 
@@ -31,6 +31,8 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 | типы | jpeg, png, webp, gif, pdf | jpeg, png, webp |
 | размер | до 10 МБ | до 10 МБ |
 | превью | ширина 200 и 800, только если оригинал шире | w200, w800, w1600, вписываются в ширину без увеличения |
+
+Аватар (`purpose=avatar`): любой вошедший; jpeg/png/webp до 5 МБ; сервер делает квадрат 256×256, снимает EXIF; превью `a256`; файл сразу публичный; адрес `/api/v1/media/files/{id}/a256`. Загрузка идёт через Identity `POST /auth/me/avatar`.
 
 Содержимое файла проверяется: заявленный тип должен совпадать с настоящим, картинка должна читаться (ImageSharp). Превью сохраняются в формате оригинала. nginx пропускает тело до 12 МБ, больше получает 413.
 
