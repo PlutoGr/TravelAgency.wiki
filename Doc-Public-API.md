@@ -71,7 +71,7 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Маршрут | Внешний путь | Методы | Доступ на Gateway | Сервис и путь внутри |
 |---|---|---|---|---|
-| `auth-route` | `/api/v1/auth/**` | GET, POST, PATCH | все | Identity `/identity/**` |
+| `auth-route` | `/api/v1/auth/**` | GET, POST, PATCH, DELETE | все | Identity `/identity/**` |
 | `site-settings-admin-route` (Order -1) | `/api/v1/site-settings/manage/{**catch-all}` | GET, PUT | Admin | Identity `/identity/site-settings/manage…` |
 | `site-settings-public-route` | `/api/v1/site-settings` | GET | все | Identity `/identity/site-settings` |
 | `admin-users-route` | `/api/v1/admin/users/**` | GET, POST, PUT | Admin | Identity `/identity/admin/users/**` |
