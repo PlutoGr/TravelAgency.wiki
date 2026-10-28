@@ -41,9 +41,9 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 
 Полная таблица маршрутов, методов и прав: [Публичный API](Doc-Public-API#маршруты-gateway). Коротко:
 
-- 14 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
+- 15 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
 - При пересечении путей решает `Order`: `site-settings-admin-route` (-1) раньше публичного GET настроек; `catalog-wizard-route` (-1) раньше публичного GET каталога, поэтому гость на `/catalog/manage/**` получает 401; `chat-hub-route` (0) раньше `chat-route` (1); маршруты `media/files` и `media/manage` (0) раньше общего `media-route` (100).
-- Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `site-settings-public-route` путь становится `/identity/site-settings`; у `site-settings-admin-route` путь становится `/identity/site-settings/manage…`; у `admin-users-route` путь `/api/v1/admin/users/**` становится `/identity/admin/users/**`; у `chat-hub-route` убирается `/api/v1/chat`.
+- Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `site-settings-public-route` путь становится `/identity/site-settings`; у `site-settings-admin-route` путь становится `/identity/site-settings/manage…`; у `admin-users-route` путь `/api/v1/admin/users/**` становится `/identity/admin/users/**`; у `manager-card-route` убирается `/api/v1` и добавляется `/identity` (`GET /api/v1/users/{id}/manager-card` → `/identity/users/{id}/manager-card`, политика `RequireAuthenticated`); у `chat-hub-route` убирается `/api/v1/chat`.
 - Кластеры: `identity-cluster`, `catalog-cluster`, `booking-cluster`, `chat-cluster`, `media-cluster`. В Docker адреса `http://<имя>-service:8080`, в Development `http://localhost:5010` ... `5050`.
 
 ## Политики доступа

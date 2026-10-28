@@ -29,6 +29,7 @@ POST /identity/login
 | PATCH | `/identity/me` | вошедший | `UpdateProfileRequest` (имена, phone E.164/пусто, city; у staff — about, tourismSince, languages, specialization). Неизвестные поля и email/role → 400 | `UserProfileDto` |
 | POST | `/identity/me/avatar` | вошедший | multipart `file` (jpeg/png/webp ≤5 МБ) | `UserProfileDto` с `avatarUrl` |
 | DELETE | `/identity/me/avatar` | вошедший | | `UserProfileDto` без аватара |
+| GET | `/identity/users/{id}/manager-card` | вошедший | | `ManagerPublicCardDto`: `id`, `displayName`; при наличии `avatarUrl`, `about`, `tourismSince`, `languages`. 200 для Manager и Admin (в том числе заблокированных). Неизвестный id и Client (включая свой id): 404 `detail` «User not found.». `Cache-Control: no-store`. Тело ответа в журнал не пишется. Почта, телефон, город, специализация и роль в DTO отсутствуют |
 
 | GET | `/identity/site-settings` | все | | `SiteSettingsPublicDto` (название, контакты, ссылки, баннер). Заголовок `Cache-Control: public, max-age=60` |
 | GET | `/identity/site-settings/manage` | Admin | | `SiteSettingsAdminDto` плюс `updatedAt`, `updatedByUserId`; `Cache-Control: no-store` |
