@@ -1,6 +1,6 @@
 # Identity
 
-`src/Services/Identity/`. Отвечает за пользователей: регистрация, вход, выпуск и обновление токенов, выход, профиль и роли, управление пользователями администратором, а также за глобальные настройки сайта (singleton `SiteSettings` и журнал `SiteSettingsAudit`). Единственный сервис, который хранит пароли (только хеш BCrypt). База `travel_identity`. Профиль на `Users`: имя, фамилия, телефон и `AvatarMediaFileId`. Аватар лежит в Media (`purpose=avatar`), наружу отдаётся `/api/v1/media/files/{id}/a256`. Миграция `20261102140000_DropNarrowedProfileColumns` (следом за `20261027060000_AddUserProfileAndAvatar`) в `Up` удаляет столбцы `City`, `About`, `TourismSince`, `LanguagesJson` и `Specialization`. `Down` возвращает пять пустых необязательных столбцов и прежние значения не восстанавливает. `AvatarMediaFileId` миграция не трогает. Задача #104, PR #347.
+`src/Services/Identity/`. Отвечает за пользователей: регистрация, вход, выпуск и обновление токенов, выход, профиль и роли, управление пользователями администратором, а также за глобальные настройки сайта (singleton `SiteSettings` и журнал `SiteSettingsAudit`). Единственный сервис, который хранит пароли (только хеш BCrypt). База `travel_identity`. Профиль на `Users`: имя, фамилия, телефон и `AvatarMediaFileId`. Аватар лежит в Media (`purpose=avatar`), наружу отдаётся `/api/v1/media/files/{id}/a256`. Миграция `20261102140000_DropNarrowedProfileColumns` (следом за `20261027060000_AddUserProfileAndAvatar`) в `Up` удаляет столбцы `City`, `About`, `TourismSince`, `LanguagesJson` и `Specialization`. `Down` возвращает пять пустых необязательных столбцов и прежние значения не восстанавливает. `AvatarMediaFileId` миграция не трогает. Задача #104, PR #347. Смена пароля в настройках, запрос восстановления и запрос смены почты: [Ссылки аккаунта](#ссылки-аккаунта). Задача #169, PR #350.
 
 ## Простой пример
 
@@ -29,7 +29,16 @@ POST /identity/login
 | PATCH | `/identity/me` | вошедший | `UpdateProfileRequest`: необязательные `firstName`, `lastName`, `phone` (E.164 или `""`). Нет ключа или `null` оставляет прежнее значение. `phone` `""` записывает `null`. Незнакомое имя, включая `email`, `role`, `city`, `about`, `tourismSince`, `languages`, `specialization`, даёт 400, профиль не меняется (`JsonUnmappedMemberHandling.Disallow`) | тот же `UserProfileDto` |
 | POST | `/identity/me/avatar` | вошедший | multipart `file` (jpeg/png/webp ≤5 МБ) | `UserProfileDto` с `avatarUrl` |
 | DELETE | `/identity/me/avatar` | вошедший | | `UserProfileDto` без аватара |
+| POST | `/identity/password-resets/request` | все, лимит `auth` | `{ email }` | 200 `{ message }` с фразой «Если такой адрес зарегистрирован, мы отправили на него письмо со ссылкой. Проверьте почту и папку «Спам»». Тот же 200, если сработал лимит `auth`. 400 `code=InvalidEmail`, письма нет |
+| POST | `/identity/password-resets/inspect` | все, лимит `auth` | `{ token }` | 200 `{ outcome: "ready" \| "invalid" }`. Осмотр ссылку не гасит |
+| POST | `/identity/password-resets` | все, лимит `auth` | `{ token, password, passwordConfirm }` | 200 `{ outcome: "changed", session: "current" \| "other" \| "none" }` или `{ outcome: "invalid" }`. 400 `PasswordMismatch` или `PasswordRule`, ссылка жива |
+| POST | `/identity/me/password` | вошедший, лимит `auth` | `{ currentPassword, newPassword, passwordConfirm }` | 200 `AuthTokensDto`. 400, сессии прежние. Устаревшая сессия: 401 с пустым телом |
+| POST | `/identity/me/email` | вошедший, лимит `auth` | `{ email, currentPassword }` | 200 `{ message }` «Мы отправили письмо на новый адрес. Пока вы не подтвердите его, вход остаётся по прежнему адресу.» 400, писем нет и пара ссылок не гасится |
+| POST | `/identity/email-confirmations` | все, лимит `auth` | `{ token, refreshToken? }` | 200 `{ outcome: "changed" \| "taken" \| "invalid", session? }` |
+| POST | `/identity/email-cancellations` | все, лимит `auth` | `{ token }` | 200 `{ outcome: "cancelled" \| "invalid" }` |
 | GET | `/identity/users/{id}/manager-card` | вошедший | | `ManagerPublicCardDto`: `id`, `displayName`. `avatarUrl` пишется только при сохранённом фото, иначе ключа нет. 200 для Manager и Admin (в том числе заблокированных). Неизвестный id и Client (включая свой id): 404 `detail` «User not found.». `Cache-Control: no-store`. Тело ответа в журнал не пишется. Почты, телефона, `city`, `about`, `tourismSince`, `languages`, `specialization` и роли в DTO нет |
+
+Лишние поля этих тел дают 400 (`JsonUnmappedMemberHandling.Disallow`). На этих действиях контроллер ставит `Cache-Control: no-store` до вызова обработчика.
 
 | GET | `/identity/site-settings` | все | | `SiteSettingsPublicDto` (название, контакты, ссылки, баннер). Заголовок `Cache-Control: public, max-age=60` |
 | GET | `/identity/site-settings/manage` | Admin | | `SiteSettingsAdminDto` плюс `updatedAt`, `updatedByUserId`; `Cache-Control: no-store` |
@@ -45,13 +54,17 @@ POST /identity/login
 
 ## Модель
 
-- **User**: `Id`, `Email`, `PasswordHash`, `FirstName`, `LastName`, `Phone`, `Role`, `CreatedAt`, `UpdatedAt`, `LastLoginAt`, `BlockedAt`, `BlockReason`, `BlockedByUserId`, `SessionVersion`. Регистрация по-прежнему создаёт только `Client`. Роль `Manager` или `Admin` назначает администратор. `SessionVersion` начинается с 0 и растёт при блокировке и при понижении роли. Повышение роли версию не меняет.
+- **User**: `Id`, `Email`, `PasswordHash`, `FirstName`, `LastName`, `Phone`, `Role`, `CreatedAt`, `UpdatedAt`, `LastLoginAt`, `BlockedAt`, `BlockReason`, `BlockedByUserId`, `SessionVersion`. Регистрация по-прежнему создаёт только `Client`. Роль `Manager` или `Admin` назначает администратор. `SessionVersion` начинается с 0 и растёт при блокировке, при понижении роли, при установке пароля по ссылке и при смене пароля в настройках. Повышение роли и подтверждение почты версию оставляют прежней.
 - **RefreshToken**: `UserId`, `ExpiresAt`, `RevokedAt`. `Token` и `ReplacedByToken` хранят SHA-256 (hex, 64 символа) от значения токена, не само значение. Активен, если не отозван и не истёк.
 - **UserRole**: `Client`, `Manager`, `Admin`. Иерархия: Client, затем Manager, затем Admin. Политики `RequireManager` и `RequireManagerOrAdmin` требуют роль не ниже Manager, поэтому Admin проходит. `RequireAdmin` требует Admin. Списки ролей собирает `RoleHierarchy`, сервисы и шлюз подключают их одним методом `AddRoleHierarchyPolicies`.
 
 - **SiteSettings**: одна строка с публичными полями сайта (`SiteName`, `SupportPhone`, `ContactEmail`, `OfficeAddress`, `WorkingHours`, `SocialLinksJson`, `BannerText`, `BannerEnabled`, `UpdatedAt`, `UpdatedByUserId`). Секреты (SMTP и ключи) в эту таблицу не пишутся.
 - **SiteSettingsAudit**: журнал смены поля (`FieldName`, `OldValue`, `NewValue`, `ChangedByUserId`, `ChangedAt`). На странице админа отдаются последние 50 записей.
 - **UserAdminAudit**: журнал действий с пользователем (`TargetUserId`, `ActorUserId`, `Action` = `RoleChanged` / `Blocked` / `Unblocked`, `OldRole`, `NewRole`, `Reason`, `CreatedAt`). На карточке последние 50 записей, имя автора подставляется при чтении. Повторная блокировка уже заблокированного и смена роли на ту же самую запись не создают.
+- **PasswordResetToken**: `Id`, `UserId`, `TokenHash` (уникальный SHA-256), `ExpiresAt`, `ConsumedAt`, `CreatedAt`. Срок `AccountLinks:PasswordResetLifetime`, по умолчанию 1 час. Частичный уникальный индекс `IX_PasswordResetTokens_OneActive` оставляет одну непогашенную строку на пользователя.
+- **EmailChangeRequest**: `Id`, `UserId`, `NewEmail` (до 256, уже в нижнем регистре), `ConfirmTokenHash`, `CancelTokenHash` (оба уникальны), `ExpiresAt`, `ConsumedAt`, `CreatedAt`. Срок `AccountLinks:EmailChangeLifetime`, по умолчанию 24 часа. Индекс `IX_EmailChangeRequests_OneActive` такой же: одна непогашенная строка на пользователя. Столбца ожидающей почты у `Users` нет.
+
+Миграции `20261102185813_AddAccountLinks` и `20261102192551_OneActiveAccountLink`. `Down` второй возвращает обычные индексы по `UserId`, `Down` первой удаляет обе таблицы.
 
 Публичный ответ кэшируется ключом `site-settings:public` на 60 с (`IDistributedCache`, без Redis в памяти процесса). `PUT` сбрасывает кэш. Проверки записи: телефон E.164, email по формату, ссылки только `https://`, не больше 10 ссылок, ограничение длины полей.
 
@@ -62,7 +75,7 @@ POST /identity/login
 | access (JWT) | 15 минут (`JwtSettings:AccessTokenExpirationMinutes`) | id пользователя, email, роль, версия сессии `sv`; `Issuer = TravelAgency.Identity`, `Audience = TravelAgency` |
 | refresh | 7 дней (`JwtSettings:RefreshTokenExpirationDays`) | случайная строка (64 байта). Клиенту возвращается само значение, в базе только его SHA-256 |
 
-Блокировка и понижение роли увеличивают `SessionVersion`, отзывают все refresh-токены пользователя и публикуют в Redis ключ `identity:session:{userId}` (`версия|0` или `версия|1`, TTL на 2 минуты дольше срока access-токена) и сообщение в канал `identity:session-revoked`. Повышение роли токены не гасит: новая роль приходит со следующим refresh, не позже 15 минут. Разблокировка причину и дату блокировки стирает, версию не увеличивает и публикует `blocked=false`, чтобы новый вход с текущей версией снова проходил. Пока Redis недоступен, Identity всё равно отвергает устаревший access-токен по базе (`ActiveSessionMiddleware`). Gateway и Chat при ошибке Redis запрос пропускают. Пути входа, регистрации, refresh и logout эта проверка не трогает, чтобы заблокированный пользователь получил текст поддержки.
+Блокировка и понижение роли увеличивают `SessionVersion`, отзывают все refresh-токены пользователя и публикуют в Redis ключ `identity:session:{userId}` (`версия|0` или `версия|1`, TTL на 2 минуты дольше срока access-токена) и сообщение в канал `identity:session-revoked`. Повышение роли токены не гасит: новая роль приходит со следующим refresh, не позже 15 минут. Установка пароля по ссылке и смена пароля в настройках делают то же с `blocked=false`: версия растёт, все refresh отзываются, в Redis уходит новая версия. Подтверждение почты версию оставляет прежней, чужие refresh этой учётки отзывает, а активный refresh текущей cookie сохраняет, если он принадлежит ей. Чужой access доживает до своих 15 минут. Разблокировка причину и дату блокировки стирает, версию не увеличивает и публикует `blocked=false`, чтобы новый вход с текущей версией снова проходил. Пока Redis недоступен, Identity всё равно отвергает устаревший access-токен по базе (`ActiveSessionMiddleware`). Gateway и Chat при ошибке Redis запрос пропускают. `ActiveSessionMiddleware` не проверяет вход, регистрацию, refresh, logout, `/identity/password-resets`, `/identity/email-confirmations` и `/identity/email-cancellations` (`SessionRevocationPaths`). На `/identity/me/email` заблокированная учётка проходит дальше, а незаблокированная с устаревшей версией получает 401. Смена пароля в настройках из этого исключения вынута.
 
 При обновлении старый refresh-токен отзывается одним условным `UPDATE`, который проходит только пока `RevokedAt` пуст. В `ReplacedByToken` записывается SHA-256 нового значения. Два параллельных запроса с одним и тем же токеном: ровно один получает новую пару, второй получает 401 и новую сессию не гасит. Повтор уже отозванного токена отвечает 401 и отзывает все активные refresh-токены этого пользователя. В лог пишутся идентификатор пользователя и идентификатор строки, без значения токена. Уже сохранённые строки миграция хеширует на месте, поэтому старая сессия по-прежнему находится по хешу предъявленного значения (задача [#218](https://github.com/PlutoGr/TravelAgency/issues/218)).
 
@@ -72,13 +85,52 @@ POST /identity/login
 - Счётчик хранится в Redis (`RedisLockoutService`), если задана `ConnectionStrings__Redis`; иначе в памяти процесса (`InMemoryLockoutService`).
 - Успешный вход сбрасывает счётчик.
 
+## Ссылки аккаунта
+
+Простой пример. Вошедший меняет пароль в настройках:
+
+```http
+POST /identity/me/password
+{ "currentPassword": "CHANGE_ME", "newPassword": "ChangeMe1", "passwordConfirm": "ChangeMe1" }
+```
+
+Ответ 200, `AuthTokensDto`. Через Gateway это cookie и `{ "success": true }` ([Вход и сессия](Doc-How-Auth)).
+
+Запрос восстановления для любого адреса верного вида отвечает одним и тем же 200 и одной фразой `AccountLinkMessages.PasswordResetRequested`. Письмо при этом не уходит. В `appsettings.json` `AccountLinks:PublicBaseUrl` пустой, compose эту переменную не задаёт: `AccountMailComposer.CanLink` ложен, и ссылка не собирается. Реализация порта одна: `NoOpAccountMailSender`. Она всегда возвращает отказ. Пока порт отвечает отказом, строка ссылки не записывается, прежние ссылки не гасятся, секрет на экран не попадает. Запрос всё равно вызывает порт: для ветки без письма это `AccountMail.Decline` (`Deliver=false`).
+
+Тексты, которые собирает `AccountMailComposer`, когда `PublicBaseUrl` задан:
+
+| Письмо | Кому | Тема и текст | Ссылка |
+|---|---|---|---|
+| Восстановление | существующий незаблокированный адрес, слот писем есть, порт принял | «Восстановление пароля». «Чтобы задать новый пароль, перейдите по ссылке. Она действует 1 час и только один раз. Если вы не запрашивали восстановление, ничего делать не нужно.» Подпись «Задать новый пароль» | `{PublicBaseUrl}/account/password/new?token={секрет}` |
+| Пароль изменён | тот же адрес после установки по ссылке. С вкладки «Настройки» не собирается | «Пароль изменён». «Пароль вашего аккаунта изменён. Если это были не вы, восстановите доступ.» Подпись «Восстановить доступ» | `{PublicBaseUrl}/?auth=forgot` |
+| Подтвердите новый адрес | новый свободный адрес | «Подтвердите новый адрес». «Подтвердите этот адрес для входа. Ссылка действует 24 часа и только один раз. Если вы не запрашивали смену, ничего делать не нужно.» Старого адреса в тексте нет. Подпись «Подтвердить адрес» | `{PublicBaseUrl}/account/email/confirm?token={секрет}` |
+| Запрошена смена адреса | текущий адрес, вместе с письмом подтверждения | «Запрошена смена адреса». «Запрошена смена адреса входа на {новый адрес}. Пока новый адрес не подтверждён, вход остаётся прежним. Если это были не вы, отмените запрос.» Подпись «Это был не я» | `{PublicBaseUrl}/account/email/cancel?token={секрет}` |
+| Адрес занят | ящик, которому адрес уже принадлежит | «Попытка привязать ваш адрес». «Кто-то пытался привязать этот адрес к другому аккаунту.» | ссылки нет |
+
+Секрет: 32 байта, base64url без `=`, в базе только SHA-256 тем же `RefreshToken.Hash`. Пара подтверждения пишется после приёма обоих писем. Письмо о занятом адресе гасит прежнюю пару и новую не создаёт. Письмо «Пароль изменён» уходит уже после зафиксированной смены: отказ порта смену не откатывает. При конфликте уникального индекса запись повторяется один раз.
+
+Счётчик писем: не больше 3 на нормализованный адрес за скользящий час, ключи `account-mail:password-reset:` и `account-mail:email-change:`. Redis, если задан `ConnectionStrings__Redis`, иначе память процесса. В предел смены входят письмо подтверждения и письмо о занятом адресе. Письмо на старый адрес в предел не входит. Отказ хранилища счётчика обрабатывается как исчерпанный предел. Неизвестный адрес ключ восстановления не заводит. При отказе порта слот освобождается.
+
+Установка по ссылке. `invalid` (нет строки, просрочка, погашена, нет пользователя, учётка заблокирована) пароль не меняет и строку не гасит. При живой ссылке сначала `PasswordMismatch`, затем `PasswordRule`. Успех в одной транзакции: новый хеш BCrypt, ссылка погашена, `ResetFailedAttempts`, `SessionVersion` увеличен, все refresh отозваны. `session`: `current`, если bearer этой учётки, `other`, если вошла другая, `none`, если входа нет. Отдельного запрета «новый пароль должен отличаться» нет.
+
+Смена пароля в настройках проверяет сначала `PasswordRule`, затем `PasswordMismatch`. Неверный текущий пароль: 400 `CurrentPasswordInvalid`, хеш и сессии прежние. Успех увеличивает версию, гасит прежние refresh и выпускает новую пару уже на новую версию. Счётчик неудачных входов этот путь не трогает. Письма нет. 502 шлюза хеш не откатывает.
+
+Смена почты. Заблокированная учётка сразу получает нейтральный 200, пароль не проверяется. Дальше `InvalidEmail`, затем `EmailUnchanged` (тот же адрес без учёта регистра), затем `CurrentPasswordInvalid`. Занятость чужого адреса читается только после верного пароля. Свободный адрес, занятый адрес и исчерпанный предел дают один и тот же нейтральный 200. До подтверждения `Users.Email` прежний.
+
+Подтверждение. `taken`: адрес уже у другой учётки или уникальный индекс `Users.Email` не дал записать. Пара гасится, сессии не отзываются. `changed`: почта становится `NewEmail`, пара гасится, версия сессии прежняя. `invalid` строку не гасит. Отмена `cancelled` гасит пару и адрес не меняет. Уже подтверждённый адрес отмена не возвращает.
+
+Свой 429 Identity на `/identity/password-resets/request` тот же обработчик превращает в 200 с общей фразой и `Cache-Control: no-store`. На остальных путях 429 остаётся 429.
+
+Решение по сессиям: [ADR-004](Doc-ADR-004-Account-Sessions).
+
 ## gRPC
 
 Сервер `IdentityGrpc` на порту 8081. `GetUserSummary(user_id)` → `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name`. Телефона в этом ответе нет. `GetUserPhone(user_id)` → `user_id`, `phone`: номер как в `Users.Phone`, пустая строка, если номера нет; неизвестный id - gRPC `NotFound`. Оба вызова делает Booking. `GetUserPhone` Booking вызывает после правила телефона карточки. См. [Межсервисные контракты](Doc-gRPC-Contracts). Задача #105, PR #349.
 
 ## Прочее
 
-- Персональные данные в логах маскируются (`PiiMaskingDestructuringPolicy`).
+- Персональные данные в логах маскируются (`PiiMaskingDestructuringPolicy`). Новые тела и команды ссылок маскирует `PiiMaskingDestructuringPolicy` (пароль и секрет как пароль, адрес как email).
 - Ошибки в формате ProblemDetails. Как они пишутся в лог: [Логирование ошибок](#логирование-ошибок).
 - Демо-аккаунты создаёт `IdentityDataSeeder` (см. [Локальный запуск](Doc-Local-Development#демо-данные)).
 
@@ -88,11 +140,12 @@ POST /identity/login
 
 - `LoginCommandHandler` бросает `UnauthorizedException("Invalid credentials.")` в трёх случаях: email не найден, пароль не совпал, временная блокировка перебора. Если пароль верный, а `BlockedAt` заполнен, ответ `AccountBlockedException`: 401, `code=AccountBlocked`, текст «Доступ к аккаунту ограничен. Свяжитесь с поддержкой: {телефон}» (телефон из настроек сайта; без телефона фраза заканчивается точкой). Refresh заблокированного пользователя отзыв refresh-токенов подтверждает и отвечает обычным 401, без телефона поддержки.
 - `IdentityExceptionMapper` переводит `AppException` в его код: `UnauthorizedException` и `AccountBlockedException` 401, `NotFoundException` 404, `ConflictException` 409, `BadRequestException` и `AppValidationException` 400, `ForbiddenException` 403. Для `AccountBlocked` в ProblemDetails есть поле `code`. Все эти ответы пишутся как Warning без стектрейса, непредвиденное исключение как 500 и Error со стектрейсом.
+- `CodedBadRequestException` даёт 400 и поле `code`: `InvalidEmail`, `EmailUnchanged`, `CurrentPasswordInvalid`, `PasswordMismatch`, `PasswordRule`. `RegisterCommandValidator` ставит тот же `PasswordRule` (`PasswordRules`: 8…128 символов, `[A-Z]`, `[a-z]`, `[0-9]`). Общий обработчик отдаёт этот код наружу: он есть в `OwnedValidationCodes`, рядом с `InvalidEmail`.
 - Общее правило для всех сервисов: [Архитектура](Doc-Architecture#логирование-ошибок).
 
 ## Настройки
 
-`ConnectionStrings__IdentityDb`, `ConnectionStrings__Redis` (необязательно), `JwtSettings__*`, `LockoutSettings__*`, `GrpcSettings__InternalServiceToken`, `Seeding__TestUserPassword`. Значения только в окружении.
+`ConnectionStrings__IdentityDb`, `ConnectionStrings__Redis` (необязательно), `JwtSettings__*`, `LockoutSettings__*`, `GrpcSettings__InternalServiceToken`, `Seeding__TestUserPassword`, `AccountLinks__PasswordResetLifetime`, `AccountLinks__EmailChangeLifetime`, `AccountLinks__PublicBaseUrl`. Значения только в окружении.
 
 ## Здоровье
 

@@ -29,19 +29,19 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 | 7 | Лимиты запросов | 429 при превышении |
 | 8 | `CookieToAuthHeaderMiddleware` | cookie `access_token` → заголовок `Authorization: Bearer`; для хаба чата также параметр `access_token` в строке запроса |
 | 9 | Authentication | проверка JWT |
-| 10 | `SessionRevocationMiddleware` | 401, если Redis сообщает более новую версию сессии, чем claim `sv`, или что пользователь заблокирован. Пути login, register, refresh и logout не проверяются. Нет Redis или Redis не ответил: запрос проходит |
+| 10 | `SessionRevocationMiddleware` | 401, если Redis сообщает более новую версию сессии, чем claim `sv`, или что пользователь заблокирован. Не проверяются login, register, refresh, logout, `/api/v1/auth/password-resets`, `/api/v1/auth/email-confirmations`, `/api/v1/auth/email-cancellations`. `POST /api/v1/auth/me/email` пропускается и при отозванной, и при заблокированной сессии. Нет Redis или Redis не ответил: запрос проходит |
 | 11 | Authorization | политика маршрута |
-| 12 | `AuthRequestMiddleware` | для пустого `POST /auth/refresh` и `/auth/logout` подставляет тело `{ refreshToken }` из cookie |
+| 12 | `AuthRequestMiddleware` | для пустого `POST /auth/refresh` и `/auth/logout` подставляет тело `{ refreshToken }` из cookie. Подстановку на подтверждении почты делает преобразователь запроса, не этот middleware |
 | 13 | Health checks | `/health/live`, `/health/ready` |
 | 14 | Заглушка `presign` и YARP | `/api/v1/media/presign` отвечает 404; остальное проксируется |
 
-Ответы маршрута auth дополнительно проходят через `AuthResponseTransformProvider`. На `login`, `register` и `refresh` токены из ответа Identity переносятся в cookie, клиент получает `{ "success": true }`. Gateway проверяет ответ Identity: если в ответе 200 или 201 на этих путях нет обоих токенов и сроков в будущем, или токен пришёл в 2xx на другом пути маршрута auth, клиент получает 502 без `Set-Cookie`, и тело Identity в JS не уходит. Подробно: [Вход и сессия](Doc-How-Auth#защита-ответов-identity).
+Ответы маршрута auth дополнительно проходят через `AuthResponseTransformProvider`. На `login`, `register`, `refresh` и `POST /api/v1/auth/me/password` токены из ответа Identity переносятся в cookie, клиент получает `{ "success": true }`. Если в ответе 200 или 201 на этих путях нет обоих токенов и сроков в будущем, или токен пришёл в 2xx на другом пути маршрута auth, клиент получает 502 без `Set-Cookie`. Подробно: [Вход и сессия](Doc-How-Auth#защита-ответов-identity). `POST /api/v1/auth/email-confirmations` в `TokenResponsePaths` не входит. `AuthRequestTransformProvider` дописывает в его тело `refreshToken` из cookie. Ответ 429 Identity на `POST /api/v1/auth/password-resets/request` заменяется на 200 с фразой `AccountLinkMessages.PasswordResetRequested` и `Cache-Control: no-store`.
 
 ## Маршруты
 
 Полная таблица маршрутов, методов и прав: [Публичный API](Doc-Public-API#маршруты-gateway). Коротко:
 
-- 17 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
+- 17 маршрутов YARP в `appsettings.json` (секция `ReverseProxy:Routes`). Нового маршрута для путей ссылок аккаунта нет: их забирает `auth-route`. Политика доступа задаётся полем `AuthorizationPolicy` у каждого маршрута.
 - При пересечении путей решает `Order`: `client-cards-list-route` и `client-cards-route` (-1) раньше `bookings-route`, поэтому `/api/v1/bookings/clients` и `/api/v1/bookings/clients/**` идут с политикой `RequireManagerOrAdmin`, а не `RequireAuthenticated`; `site-settings-admin-route` (-1) раньше публичного GET настроек; `catalog-wizard-route` (-1) раньше публичного GET каталога, поэтому гость на `/catalog/manage/**` получает 401; `chat-hub-route` (0) раньше `chat-route` (1); маршруты `media/files` и `media/manage` (0) раньше общего `media-route` (100).
 - Преобразование пути: у большинства маршрутов убирается `/api/v1`; у `client-cards-list-route` и `client-cards-route` убирается `/api/v1` (`GET /api/v1/bookings/clients` → `/bookings/clients`, кластер `booking-cluster`); у `auth-route` убирается `/api/v1/auth` и добавляется `/identity`; у `site-settings-public-route` путь становится `/identity/site-settings`; у `site-settings-admin-route` путь становится `/identity/site-settings/manage…`; у `admin-users-route` путь `/api/v1/admin/users/**` становится `/identity/admin/users/**`; у `manager-card-route` убирается `/api/v1` и добавляется `/identity` (`GET /api/v1/users/{id}/manager-card` → `/identity/users/{id}/manager-card`, политика `RequireAuthenticated`); у `chat-hub-route` убирается `/api/v1/chat`.
 - Кластеры: `identity-cluster`, `catalog-cluster`, `booking-cluster`, `chat-cluster`, `media-cluster`. В Docker адреса `http://<имя>-service:8080`, в Development `http://localhost:5010` ... `5050`.
@@ -68,12 +68,14 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 
 | Группа | Лимит | Окно |
 |---|---|---|
-| `login`, `register`, `refresh`, `logout` | 5 запросов (`RateLimiting:Auth:Limit`) | 1 секунда |
+| `login`, `register`, `refresh`, `logout`, а также `password-resets`, `me/password`, `me/email`, `email-confirmations` и `email-cancellations` (`AuthRouteSettings.IsAuthRateLimited`) | 5 запросов (`RateLimiting:Auth:Limit`) | 1 секунда |
 | всё остальное | 200 запросов (`RateLimiting:Global:Limit`) | 1 минута |
 
 Если задана строка `ConnectionStrings__Redis` (на dev задана), счётчики хранятся в Redis (`RedisFixedWindowRateLimiter`) и общие для всех экземпляров Gateway. Если Redis недоступен и `RateLimiting:FailOpen = true` (по умолчанию), запросы пропускаются. Без Redis счётчики в памяти процесса.
 
 Лимит на вход задаётся только `RateLimiting:Auth:Limit` (по умолчанию 5) и `RateLimiting:Auth:PeriodSeconds` (по умолчанию 1). В `appsettings.json` явно заданы 5 запросов и окно в 1 секунду, поэтому так же работает dev и локальный Docker. Шестой `POST /api/v1/auth/login` в этом окне получает 429.
+
+Отказ этого предела на `POST /api/v1/auth/password-resets/request` шлюз сам превращает в 200 с той же фразой и `Cache-Control: no-store` (`RateLimitingExtensions`). Фразы «Слишком много попыток входа…» на этом пути нет. На остальных новых путях 429 остаётся 429.
 
 Фронтенд при 429 показывает под формой входа «Слишком много попыток входа. Подождите немного и попробуйте снова.». Введённая почта остаётся, пароль очищается, кнопка «Войти» снова доступна, следующая попытка уходит обычным запросом. Неверный пароль и недоступность сервиса показываются как раньше. Сужение доверенных прокси для `X-Forwarded-For` (сейчас доверены все частные сети): задача #32.
 
@@ -91,7 +93,7 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 | Секция | Что задаёт |
 |---|---|
 | `ReverseProxy` | маршруты и кластеры YARP |
-| `AuthRoute` | пути `login`, `register`, `refresh`, `logout` для cookie-преобразований |
+| `AuthRoute` | пути login, register, refresh, logout, `TokenResponsePaths` включая `/api/v1/auth/me/password`, путь подтверждения почты, путь запроса восстановления и префиксы предела `auth` |
 | `Cookie` | имена cookie, `Secure`, `SameSite=Lax`, `Path=/`, необязательный `Domain` |
 | `JwtSettings` | Issuer, Audience, ключ подписи (ключ только из окружения) |
 | `RateLimiting` | лимиты и `FailOpen` |

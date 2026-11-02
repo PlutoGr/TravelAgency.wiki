@@ -47,7 +47,7 @@ GET /api/v1/catalog/tours?country=Турция&sortBy=Price&sortDirection=Asc&pa
 | Формат | JSON, имена полей в camelCase |
 | Ошибки | ProblemDetails: `type`, `title`, `status`, `detail`; у некоторых ошибок есть расширения (например, `missing`) |
 | Перечисления | статус заявки (`status`, `newStatus`) передаётся числом: `0` New, `1` InProgress, `2` ProposalSent, `3` Confirmed, `4` Closed, `5` Cancelled |
-| Лимиты | на IP: вход, регистрация, обновление токена и выход 5 запросов в секунду, остальное 200 в минуту; сверх лимита 429. Identity добавляет свой лимит 5 попыток за 60 секунд (скользящее окно) на `register`, `login`, `refresh` |
+| Лимиты | на IP: вход, регистрация, обновление токена, выход, восстановление пароля, смена пароля, смена почты, подтверждение и отмена адреса делят 5 запросов в секунду (`RateLimiting:Auth`), остальное 200 в минуту. Сверх лимита 429. `POST /api/v1/auth/password-resets/request` при отказе этого предела отвечает 200 с фразой про проверку почты и `Cache-Control: no-store`. Identity добавляет лимит `auth` (скользящее окно 60 секунд) на те же пути. На dev `RateLimit__PermitLimit=10000`. Свой 429 Identity на запросе восстановления тоже становится этим 200 |
 | Версии | ломающие изменения только в `/api/v2`; новые необязательные поля добавляются в `/api/v1` |
 
 ### Коды ответов
@@ -104,9 +104,18 @@ Gateway выбирает маршрут по пути и методу; при п
 | PATCH | `/api/v1/auth/me` | вошедший | необязательные `firstName`, `lastName`, `phone`. Нет ключа или `null` оставляет прежнее значение. `phone` `""` очищает номер. Незнакомое имя, включая `email`, `role`, `city`, `about`, `tourismSince`, `languages`, `specialization`, даёт 400, профиль не меняется | тот же `UserProfileDto` |
 | POST | `/api/v1/auth/me/avatar` | вошедший | multipart file | тот же `UserProfileDto` с `avatarUrl` |
 | DELETE | `/api/v1/auth/me/avatar` | вошедший | | тот же `UserProfileDto`, `avatarUrl` равен `null` |
+| POST | `/api/v1/auth/password-resets/request` | все | `{ email }` | 200 `{ message }`, фраза про проверку почты и папку «Спам». Тот же ответ, если адрес неизвестен, учётка заблокирована или сработал предел `auth` |
+| POST | `/api/v1/auth/password-resets/inspect` | все | `{ token }` | 200 `{ outcome }` |
+| POST | `/api/v1/auth/password-resets` | все | `{ token, password, passwordConfirm }` | 200 `{ outcome, session? }` или 400 |
+| POST | `/api/v1/auth/me/password` | вошедший | `{ currentPassword, newPassword, passwordConfirm }` | 200, новые cookie и `{ "success": true }` |
+| POST | `/api/v1/auth/me/email` | вошедший | `{ email, currentPassword }` | 200 `{ message }`, фраза про письмо на новый адрес |
+| POST | `/api/v1/auth/email-confirmations` | все | `{ token }`. Шлюз дописывает `refreshToken` из cookie | 200 `{ outcome, session? }`. Поля токенов в ответе нет |
+| POST | `/api/v1/auth/email-cancellations` | все | `{ token }` | 200 `{ outcome }` |
 | GET | `/api/v1/users/{id}/manager-card` | вошедший | | `id`, `displayName`. `avatarUrl` есть только при сохранённом фото, иначе ключа нет. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почты, телефона, `city`, `about`, `tourismSince`, `languages`, `specialization` и роли в ответе нет |
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
+
+Нового маршрута YARP нет: эти пути забирает `auth-route`. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты в `TokenResponsePaths` не входит.
 
 ## Настройки сайта (Identity)
 
@@ -117,7 +126,7 @@ Gateway выбирает маршрут по пути и методу; при п
 | PUT | `/api/v1/site-settings/manage` | Admin | `{ siteName?, supportPhone?, contactEmail?, officeAddress?, workingHours?, socialLinks?, bannerText?, bannerEnabled }` | обновлённые настройки и `message`; 400 при ошибке проверки |
 | GET | `/api/v1/site-settings/manage/audit` | Admin | | до 50 записей журнала |
 
-Публичный DTO без `updatedByUserId`. Секреты в тело и в таблицу не принимаются. Подпись писем из этих полей пока не берётся (задача #169).
+Публичный DTO без `updatedByUserId`. Секреты в тело и в таблицу не принимаются. Подпись писем восстановления и смены адреса из этих полей не берётся. Темы и тексты заданы в `AccountMailComposer` (#169, PR #350). Доставки нет, пока порт отвечает отказом.
 
 ## Пользователи (Identity)
 

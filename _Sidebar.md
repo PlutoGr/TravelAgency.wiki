@@ -32,6 +32,7 @@
 - [Предметная область](Doc-Domain)
 - [ADR-001. Модель тура](Doc-ADR-001-Tour-Model)
 - [ADR-003. Часовой пояс фильтра дат](Doc-ADR-003-Tour-Date-Timezone)
+- [ADR-004. Сессии при смене пароля и почты](Doc-ADR-004-Account-Sessions)
 
 ### Фичи
 - [Эпик: модель туров под импорт](Epic-Tour-Import)

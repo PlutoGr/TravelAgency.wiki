@@ -17,7 +17,7 @@
 |---|---|---|
 | Identity | `AuthController`, `LoginCommandHandler`, `RefreshTokenCommandHandler`, `JwtTokenService` | проверка пароля, выпуск и ротация токенов; `AuthTokensDto` несёт `ExpiresAt` (access) и `RefreshExpiresAt` (refresh) |
 | Gateway | `AuthResponseTransformProvider` | токены из ответа Identity → cookie со своими сроками и путями; проверка всех 2xx ответов маршрута auth на токены; при `logout` cookie удаляются (`Max-Age=0`) |
-| Gateway | `AuthRouteSettings` | префикс `BasePath`, пути `RefreshPath` и `LogoutPath`, список `TokenResponsePaths` (login, register, refresh) |
+| Gateway | `AuthRouteSettings` | `BasePath`, `RefreshPath`, `LogoutPath`, `EmailConfirmationPath`, `PasswordResetRequestPath`, `AuthLimitPaths`, `TokenResponsePaths` (login, register, refresh, `/api/v1/auth/me/password`) |
 | Gateway | `CookieToAuthHeaderMiddleware` | cookie `access_token` → `Authorization: Bearer`, если заголовка ещё нет |
 | Gateway | `AuthRequestMiddleware`, `AuthRequestTransformProvider` | `POST /auth/refresh` и `/auth/logout`: `refreshToken` из cookie попадает в тело запроса к Identity |
 | Gateway | `CookieHeaderReader` | читает cookie из сырого заголовка `Cookie` и берёт первое значение с нужным именем |
@@ -55,9 +55,9 @@
 
 ## Защита ответов Identity
 
-### Ответ с токенами на login, register и refresh
+### Ответ с токенами на login, register, refresh и `/api/v1/auth/me/password`
 
-Ответ 200 или 201 на эти пути становится cookie только если в нём есть оба токена и оба срока. Иначе Gateway отвечает 502, тело Identity в JS не уходит, `Set-Cookie` нет. В лог пишется только причина, без токенов.
+Ответ 200 или 201 на эти пути (login, register, refresh и `/api/v1/auth/me/password`) становится cookie только если в нём есть оба токена и оба срока. Иначе Gateway отвечает 502, тело Identity в JS не уходит, `Set-Cookie` нет. В лог пишется только причина, без токенов.
 
 | Ответ Identity | Ответ клиенту |
 |---|---|
@@ -71,7 +71,7 @@
 
 Главная защита не зависит от пути. Любой 2xx с маршрута `/api/v1/auth/...` с непустым телом Gateway читает целиком и ищет поле `accessToken` или `refreshToken` в любом регистре, со знаками `_` (snake_case), на любой глубине JSON, включая массивы.
 
-- На login, register и refresh (ответ 200 или 201) такой ответ обрабатывается как ответ с токенами (см. выше).
+- На login, register, refresh и `/api/v1/auth/me/password` (ответ 200 или 201) такой ответ обрабатывается как ответ с токенами (см. выше).
 - На любом другом пути маршрута auth или с другим 2xx статусом ответ с полем токена заменяется на 502 с телом `auth_upstream_invalid`, без `Set-Cookie`.
 - Ответ без полей токена передаётся клиенту как есть.
 
@@ -80,6 +80,8 @@
 Путь сравнивается с `TokenResponsePaths` и `LogoutPath` по `HttpContext.Request.Path`. ASP.NET кладёт туда уже раскодированный путь: запрос на `/api/v1/auth/%6Cogin` приходит с `Path` `/api/v1/auth/login`. Сырая строка запроса не читается. Перед сравнением Gateway убирает сегменты `.` и закрывающий слэш, регистр не учитывается. Поэтому `/api/v1/auth/./login`, `/api/v1/auth/Login/` и `/api/v1/auth/%6Cogin` считаются входом.
 
 Подстановка `refreshToken` из cookie в запрос (`AuthRequestMiddleware`, `AuthRequestTransformProvider`) срабатывает на точном пути `RefreshPath` или `LogoutPath` без учёта регистра, без удаления `.` и слэша.
+
+Подстановка `refreshToken` в `POST /api/v1/auth/email-confirmations` идёт тем же `AuthRequestTransformProvider` и `CookieHeaderReader`, что у refresh и logout: точный путь без учёта регистра, без удаления `.` и слэша. В ответе клиенту этого поля нет. В журнал пишется факт подстановки, без значения.
 
 ## Обновление токена
 
@@ -92,6 +94,18 @@ Access-токен живёт 15 минут.
 5. Если сам `refresh` вернул 401 или 502, фронтенд без тоста отмечает посетителя гостем (`markSessionExpired`) и больше не повторяет.
 
 При старте приложения `checkAuth` запрашивает `GET /auth/me`. Если access-cookie уже истекла, это 401, и перехватчик делает один `refresh`, затем повторяет `auth/me`. Так после возвращения на сайт сессия восстанавливается одним вызовом `refresh`. 401 или 502 на `GET /auth/me` не вызывает переход на вход, это обычный способ узнать, что пользователь не вошёл.
+
+## Смена пароля и подтверждение почты
+
+`POST /api/v1/auth/me/password` входит в `TokenResponsePaths`. Успех Identity с парой токенов становится теми же httpOnly cookie и телом `{ "success": true }`. Фронтенд помечает сессию живой: `grantsSession` в `src/api/client.ts` включает этот путь. Пароль к этому моменту уже записан. Если шлюз ответил 502, хеш не откатывается. Экран берёт `message` из тела, поэтому 502 `{ "code": "auth_upstream_invalid", "message": "Authentication is temporarily unavailable." }` показывает эту английскую фразу.
+
+Подтверждение почты токены не возвращает. Тело с полем токена на этом пути по-прежнему становится 502. Версия сессии при подтверждении не растёт: чужой access доживает до 15 минут, текущая cookie остаётся. При `session=current` страница заново читает `GET /api/v1/auth/me`.
+
+Установка пароля по ссылке новую пару не выдаёт. При `session=current` страница вызывает уже существующий `POST /api/v1/auth/logout`. И 204, и 401 снимают cookie. При `session=other` logout не вызывается.
+
+Пути `/api/v1/auth/password-resets`, `/api/v1/auth/email-confirmations` и `/api/v1/auth/email-cancellations` добавлены в `SessionRevocationPaths`. `POST /api/v1/auth/me/email` шлюз пропускает и при отозванной, и при заблокированной сессии. Дальше решает Identity.
+
+Решение: [ADR-004](Doc-ADR-004-Account-Sessions).
 
 ## Ошибки входа, регистрации и профиля
 
@@ -106,7 +120,7 @@ Access-токен живёт 15 минут.
 - Вход, 502: поле пароля очищается, тост «Не удалось войти. Попробуйте ещё раз через минуту».
 - Вход, другие ошибки: под формой «Не удалось выполнить запрос. Попробуйте ещё раз.»
 - Регистрация, 409 или 400 с `code: "DuplicateEmail"`: под формой «Пользователь с таким email уже зарегистрирован. Войдите в аккаунт.»
-- Регистрация, 400 с кодом правила пароля Identity (`PasswordTooShort`, `PasswordRequiresDigit`, `PasswordRequiresUpper` и другие `PasswordRequires…`): одна фраза про пароль под полем пароля, введённый пароль остаётся в поле.
+- Регистрация, 400 с `code=PasswordRule`: одна фраза про пароль под полем пароля, введённый пароль остаётся в поле. Этот код отдаёт `RegisterCommandValidator`. Форма по-прежнему принимает `PasswordTooShort`, `PasswordRequiresDigit`, `PasswordRequiresUpper` и остальные `PasswordRequires…`.
 - Регистрация, 502: под формой «Не удалось зарегистрироваться. Попробуйте ещё раз через минуту» (#215).
 - Регистрация, другие ошибки: под формой «Ошибка регистрации. Попробуйте ещё раз.» Сейчас Identity отдаёт для ошибок проверки `code: "validation"`, поэтому такие ответы получают эту фразу.
 - Ошибки регистрации показываются под формой, а не тостом. Email, имя, фамилия и телефон остаются, поле пароля после ответа сервера с ошибкой очищается, кроме ошибки правила пароля.
@@ -140,4 +154,4 @@ SignalR открывает WebSocket к `/api/v1/chat/hubs/chat` с `withCredent
 
 Gateway записывал refresh-cookie через `Response.Cookies.Append`, то есть в URL-кодировке, а читал сырой заголовок `Cookie` без раскодирования. Токен с `+`, `/` или `=` уходил в Identity как `ab%2Bcd%2Fef%3D%3D`, Identity его не узнавал, и `refresh` и `logout` отвечали 401 сразу после входа. Вывод: если cookie читается в обход `Request.Cookies`, раскодирование должно быть тем же, что при записи (`Uri.EscapeDataString` и `Uri.UnescapeDataString`). Проверка нужна полным кругом: токен со спецсимволами записывается в cookie, читается обратно и сравнивается с исходным (задача [#219](https://github.com/PlutoGr/TravelAgency/issues/219), PR #223).
 
-См. также: [Identity](Doc-Identity) · [Gateway](Doc-Gateway)
+См. также: [Identity](Doc-Identity) · [Gateway](Doc-Gateway) · [ADR-004](Doc-ADR-004-Account-Sessions)
