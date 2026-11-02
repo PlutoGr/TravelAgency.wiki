@@ -1,6 +1,6 @@
 # Фича: сужение профиля и краткой карточки менеджера
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: #104.
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Identity](Doc-Identity), [Публичное API](Doc-Public-API), [Фронтенд](Doc-Frontend). Задача: [#104](https://github.com/PlutoGr/TravelAgency/issues/104). PR: [#347](https://github.com/PlutoGr/TravelAgency/pull/347).
 
 ## Бизнес и сценарии
 

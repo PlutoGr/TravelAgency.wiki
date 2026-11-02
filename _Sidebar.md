@@ -56,6 +56,7 @@
 - [Фича: витрина туров на главной](Feature-Home-Tour-Showcase)
 - [Фича: раздел администрирования](Feature-Admin-Section)
 - [Фича: карточки собеседника в чате](Feature-Chat-Profile-Cards)
+- [Фича: карточка клиента для сотрудника](Feature-Client-Card)
 - [Фича: профиль клиента](Feature-Client-Profile)
 - [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
 - [Фича: профиль менеджера](Feature-Manager-Profile)
