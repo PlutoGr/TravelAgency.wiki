@@ -79,9 +79,61 @@ Dev-среда сайта работает на одном сервере в Doc
 | `ci.yml` («CI») | каждый pull request | сборка и тесты .NET; `npm ci`, сборка и тесты vitest фронтенда; проверка сопоставления PR в скрипте чипа closedBy. Ничего не публикует |
 | `deploy.yml` («Deploy to dev») | push в `main`, ручной запуск | тесты, сборка образов, деплой, проверка здоровья, смоук gRPC |
 | `gitleaks.yml` («Secret scan») | push в `main`, pull request | поиск секретов по всей истории git: стандартные правила gitleaks и своё правило для паролей в строках подключения (`Password=`, `Pwd=`), настройки в `.gitleaks.toml` |
-| `notify.yml` («Notify orchestrator») | `workflow_run` после завершения «CI», «Secret scan» или «Deploy to dev» | Шлёт POST JSON на webhook routine «TravelAgency CI/CD». Для PR этого репозитория: одно событие `pr-checks`, когда все обязательные проверки текущего открытого head завершены (сборка и тесты .NET, фронтенд, скрипт чипа PR, gitleaks и проверки из правил ветки); в теле `result` (`green` или `red`), номер PR, sha, ветка, автор, список упавших проверок. Отправляет только запуск, чей suite держит самую позднюю обязательную проверку, поэтому событие одно; устаревший head, `main` и форки не шлют. Для `main`: одно событие `deploy`, когда завершился «Deploy to dev» как push этого репозитория в `main`; в теле `result`, исходный `conclusion`, sha запуска и `deployed_sha` из артефакта `deployed-sha` (только при успехе). Ручной запуск «Deploy to dev» и запуски из pull request событие не шлют. Решение об отправке принимает `.github/scripts/notify_guard.py`. Заголовок `Authorization` равен значению секрета `GROK_BOT_CICD_WEBHOOK_KEY` целиком (схема может уже входить в значение), адрес в `GROK_BOT_CICD_WEBHOOK_URL`. Нет секрета в момент отправки: job завершается с ошибкой. Ответ не 2xx завершает job с ошибкой. Схема тела описана в `.cursor/lifecycle/events.md` |
+| `notify.yml` («Notify orchestrator») | `workflow_run` `completed` по «CI», «Secret scan» и «Deploy to dev» | Один POST JSON на webhook «TravelAgency CI/CD»: событие `pr-checks` или `deploy`, как ниже. В `ci.yml`, `gitleaks.yml` и `deploy.yml` шага отправки нет. Секреты `GROK_BOT_CICD_WEBHOOK_URL` и `GROK_BOT_CICD_WEBHOOK_KEY`, новых имён нет (#351, PR #352) |
 | `link-closed-by.yml` («Link PR on issue close») | закрытие issue | Ищет смерженный PR задачи: номер отдельным сегментом имени ветки и/или `#NN` в заголовке или тексте, без обязательного `closes`. Вызов `addCloseIssueReferences` ставит чип PR в Projects. Уже стоящий closedBy, Dependabot и отсутствие подходящего PR пропускаются без ошибки. Токен `GITHUB_TOKEN` (`contents: read`, `issues: write`, `pull-requests: read`). Projects API не вызывается |
 | Dependabot | раз в неделю | PR с обновлениями зависимостей |
+
+### События webhook
+
+`notify.yml` слушает только завершение трёх workflow выше. Права: `contents: read`, `actions: read`, `checks: read`, `pull-requests: read`. Запуски «CI» и «Secret scan» одного head стоят в группе `notify-pr-<head_sha>`, каждый запуск «Deploy to dev» в группе `notify-deploy-<id запуска>`. Текущий запуск не отменяется.
+
+Простой пример. На открытом PR этого репозитория завершились «CI» и «Secret scan», все обязательные проверки в `success`. Уходит один POST: `"event": "pr-checks"`, `"result": "green"`, `"failed_checks": []`. Затем push в `main` завершил «Deploy to dev» с `conclusion` `success`, и артефакт `deployed-sha` содержит sha этого push. Уходит один POST: `"event": "deploy"`, `"result": "green"`, `"deployed_sha"` равен этому sha.
+
+Job «Проверки PR» стартует, когда завершился «CI» или «Secret scan» и `head_repository` запуска совпадает с этим репозиторием. Номер PR берётся из `workflow_run.pull_requests[0].number`. Если его нет, берётся `number` первого элемента ответа `GET /repos/<repo>/commits/<sha>/pulls`. POST уходит только если этот PR открыт, его `head.sha` равен `head_sha` запуска и `head.repo.full_name` равен этому репозиторию. Закрытый PR, другой head, push в `main`, PR из форка и пустой `check_suite_id` заканчиваются без POST и без ошибки.
+
+Обязательные имена: `.NET сборка и тесты`, `Фронтенд сборка и тесты`, `Скрипт чипа PR`, `gitleaks`. К ним добавляются контексты `required_status_checks` из ruleset базовой ветки PR и `contexts` классической защиты ветки, если эти запросы ответили. Пока хотя бы одного такого прогона нет или его `status` не `completed`, POST не уходит.
+
+На одно такое завершение уходит один POST. Если «CI» и «Secret scan» это разные suite, шлёт suite, в котором лежит самая поздняя обязательная проверка (`completed_at`, при равенстве больший id прогона). Повторное завершение того же head даёт одно новое событие. Решение принимает `.github/scripts/notify_guard.py` с аргументом `pr`.
+
+`result` равен `green`, только если у каждой обязательной проверки последний `conclusion` равен `success`. Иначе `red`, а в `failed_checks` попадают имена, у которых `conclusion` не `success`, включая `cancelled`.
+
+Форма тела. Числа и адреса показывают поля, не конкретный запуск.
+
+```json
+{
+  "source": "github-actions",
+  "event": "pr-checks",
+  "result": "green",
+  "pr": 120,
+  "sha": "<40 hex, head PR>",
+  "branch": "<head.ref>",
+  "author": "<login автора PR>",
+  "failed_checks": [],
+  "html_url": "<url pull request>"
+}
+```
+
+`pr` это число. `sha` это head PR. `html_url` это адрес PR.
+
+Job «Деплой main» стартует, только когда завершился «Deploy to dev», событие запуска `push`, ветка `main` и `head_repository` совпадает с этим репозиторием. Ручной запуск и откат (`workflow_dispatch`, в том числе с `rollback_sha`), запуск `pull_request` и чужой репозиторий job не стартуют, даже если ветка называется `main`. На каждый такой запуск уходит один POST. Скрипт с аргументом `deploy` всегда собирает тело и возвращает отправку. Отбор запуска задаёт условие job.
+
+`result` равен `green` только при `conclusion` `success`, иначе `red`. `conclusion` передаётся как есть (`success`, `failure`, `cancelled` и остальные значения запуска). `sha` это `head_sha` запуска. `deployed_sha` заполняется только при `success`: файл `deployed-sha.txt` из артефакта `deployed-sha` этого запуска, из строки удаляются все пробельные символы, и остаётся она только если это 40 символов `0-9a-f`. Иначе поле пустое. Успешный запуск без годного артефакта всё равно шлёт POST с `result` `green` и пустым `deployed_sha`. Артефакт пишет `deploy.yml` после деплоя, проверки здоровья и смоука: в файле `IMAGE_TAG` (для push это sha этого коммита). Срок хранения артефакта 90 дней. `run_id` в теле это строка. `html_url` это адрес запуска.
+
+```json
+{
+  "source": "github-actions",
+  "event": "deploy",
+  "result": "green",
+  "conclusion": "success",
+  "sha": "<head_sha запуска>",
+  "deployed_sha": "<40 hex или пустая строка>",
+  "branch": "main",
+  "run_id": "<id запуска>",
+  "html_url": "<url запуска>"
+}
+```
+
+POST идёт с `Content-Type: application/json`. Заголовок `Authorization` равен значению `GROK_BOT_CICD_WEBHOOK_KEY` целиком: схема может уже входить в значение, символы CR и LF из значения удаляются. Адрес берётся из `GROK_BOT_CICD_WEBHOOK_URL`. Значения секретов в репозиторий и вики не записываются. Если в момент отправки любой секрет пуст, job завершается с ошибкой. Для `pr-checks` эта проверка стоит после решения отправить: пропуск выходит успешно и секрет не нужен. Ответ не 2xx завершает job с ошибкой.
 
 ### Шаги деплоя
 
