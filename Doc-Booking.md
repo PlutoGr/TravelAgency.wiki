@@ -24,6 +24,7 @@ Booking сначала спрашивает у Catalog по gRPC, опублик
 | `Proposal` | `BookingId`, `ManagerId`, `TourSnapshot`, `Notes`, `IsConfirmed`, `CreatedAt` |
 | `TourSnapshot` | `TourId`, `Title`, `Description`, `Price`, `Currency`, `DurationDays`, `SnapshotTakenAt`: копия тура на момент предложения |
 | `Favorite` | `UserId`, `TourId`, `AddedAt`; пара уникальна |
+| `ClientNote` | `Id`, `ClientId`, `AuthorId`, `Text` (до 500 символов), `CreatedAt`. Имени автора в строке нет |
 | `OutboxMessage` | `EventType`, `Payload`, `Status` (`Pending`, `Processed`, `Failed`), `CreatedAt`, `ProcessedAt` |
 
 Статус заявки в JSON передаётся числом:
@@ -66,7 +67,33 @@ Booking сначала спрашивает у Catalog по gRPC, опублик
 | назначить менеджера `PUT …/assigned-manager` | нет (403) | да, кроме `Closed` и `Cancelled` |
 | список `GET /bookings?assigned=me\|queue\|all` | нет (403) | да |
 
-`PATCH` с `Confirmed` отвечает 400: подтверждение идёт только через `confirm` с `proposalId`. Неверный `proposalId`: 422. Поле `clientPhone` в ответе всегда `null`: телефон хранится в Identity, но gRPC `GetUserSummary` его не передаёт.
+`PATCH` с `Confirmed` отвечает 400: подтверждение идёт только через `confirm` с `proposalId`. Неверный `proposalId`: 422. Поле `clientPhone` в ответе всегда `null`: `BookingDto` собирается без номера. `GetUserSummary` телефон не передаёт, `GetUserPhone` в заявку не подставляется.
+
+## Карточка клиента
+
+Простой пример. Менеджер, чей id стоит в `AssignedManagerId` заявки этого клиента, открывает карточку:
+
+```http
+GET /api/v1/bookings/clients/{id}
+→ 200
+{ "id": "…", "displayName": "…", "email": "client@example.com", "phone": "+79991234567", "bookings": [ { "id": "…", "tourId": "…", "status": 0, "createdAt": "…" } ], "notes": [] }
+```
+
+Заголовок `Cache-Control: no-store`. Ключ `phone` есть только у непустого номера, который этому зрителю разрешён. Внешний контракт: [Публичный API](Doc-Public-API#заявки-и-избранное-booking).
+
+`ClientCardsController` слушает `bookings/clients` с политикой `RequireManager`. Админ проходит по иерархии ролей. Гость на шлюзе получает 401, роль Client - 403.
+
+Сборка одной карточки. Сначала заявки клиента. Нет ни одной - 404, `detail` равен `Client card was not found.`, Identity не вызывается. Затем `GetUserSummary`. NotFound, роль не Client, id не guid и пустой guid - тот же 404. Другой сбой gRPC - 503, `detail` равен `Upstream service unavailable`. Если круг телефона разрешает, Booking вызывает `GetUserPhone`. NotFound этого вызова - тот же 404. Пустая строка номера в JSON не пишется. Заметки читаются из `ClientNotes`, свежие сверху, при равном `CreatedAt` - по `Id` по убыванию. Заявки в том же порядке. `status` - число `0`…`5`.
+
+Список `GET /bookings/clients` группирует заявки по `ClientId`. В массив входит учётка с ролью Client. NotFound сводки и другая роль строку пропускают. Сбой сводки, кроме NotFound, роняет весь список в 503. `bookingCount` равен числу заявок группы. Порядок строк - по дате создания последней заявки, свежие сверху, затем по `id` клиента по убыванию.
+
+Правило телефона одно для карточки и для каждой строки списка. Админ вызывает `GetUserPhone` всегда. Менеджер вызывает его, пока его id равен `AssignedManagerId` хотя бы одной заявки, включая закрытую и отменённую. Круг задаёт этот столбец. `NotFound` телефона на списке тоже отдаёт 404 всего списка, а не строку без ключа.
+
+`POST /bookings/clients/{id}/notes` дописывает `ClientNote` и отвечает 201 одной записью `id`, `text`, `authorName`, `createdAt`, с тем же `Cache-Control: no-store`. Текст перед записью обрезается по краям. Пустая строка и длина больше 500 дают 400 раньше проверки клиента: `title` равен `Validation Error`, `errors.text` - «Напишите текст заметки.» или «Заметка не длиннее 500 символов.» Назначение для записи не требуется. Сбой `GetUserSummary` по автору даёт 503, строка не сохраняется. NotFound автора и пустой `display_name` пишут `authorName` «Сотрудник». Имя берётся при отдаче, не из столбца.
+
+`GET` заметок и лишние методы списка и карточки отвечают 405 без тела. Заметка не меняет имя, телефон, почту и фото, не пишет сообщение чата и не пишет outbox.
+
+Миграция `20261102165250_AddClientNotes` создаёт таблицу `ClientNotes`: `Id`, `ClientId`, `AuthorId`, `Text` (`character varying(500)`), `CreatedAt` (`timestamp with time zone`), индекс `IX_ClientNotes_ClientId`. Внешнего ключа, столбца имени, правки и удаления нет. `Down` удаляет таблицу. Задача #105, PR #349.
 
 ## Ответственный менеджер
 
@@ -102,7 +129,8 @@ POST /api/v1/bookings/b7c1…/take
 |---|---|
 | Catalog `GetTourSnapshot` | создание заявки и добавление в избранное; тур должен быть опубликован |
 | Catalog `GetTourSnapshotForExistingBooking` | создание предложения; подходит и снятый с публикации тур |
-| Identity `GetUserSummary` | `GET /bookings/{id}` для менеджера и админа (имя и email клиента); имя ответственного менеджера; роль пользователя в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `assigned-manager` |
+| Identity `GetUserSummary` | `GET /bookings/{id}` для менеджера и админа (имя и email клиента); имя ответственного менеджера; роль в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `assigned-manager`; карточка и список клиентов (имя, почта, роль, `avatar_url`, `display_name`); имя автора заметки. Телефона в ответе нет |
+| Identity `GetUserPhone` | номер для карточки и списка клиентов, только после правила телефона |
 | сервер `ValidateBookingAccess` | Chat проверяет, может ли пользователь читать (`has_access`) и писать (`can_write`) |
 | сервер `GetBookingAssignment` | клиент, ответственный и прежние менеджеры заявки |
 

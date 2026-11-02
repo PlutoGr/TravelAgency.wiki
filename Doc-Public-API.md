@@ -79,6 +79,8 @@ Gateway выбирает маршрут по пути и методу; при п
 | `catalog-wizard-route` (Order -1) | `/api/v1/catalog/manage/**` | все | Manager, Admin | Catalog `/catalog/manage/**` |
 | `catalog-public-route` | `/api/v1/catalog/**` | GET | все | Catalog `/catalog/**` |
 | `catalog-manage-route` | `/api/v1/catalog/**` | POST, PUT, PATCH, DELETE | Manager, Admin | Catalog (эндпоинтов записи вне `manage` нет, запрос до действия не доходит; ответ 404 или 405) |
+| `client-cards-list-route` (Order -1) | `/api/v1/bookings/clients` | GET, POST, PUT, PATCH, DELETE | Manager, Admin | Booking `/bookings/clients` |
+| `client-cards-route` (Order -1) | `/api/v1/bookings/clients/**` | GET, POST, PUT, PATCH, DELETE | Manager, Admin | Booking `/bookings/clients/**` |
 | `bookings-route` | `/api/v1/bookings/**` | GET, POST, PUT, PATCH, DELETE | вошедший | Booking `/bookings/**` |
 | `favorites-route` | `/api/v1/favorites/**` | GET, POST, DELETE | вошедший | Booking `/favorites/**` |
 | `chat-hub-route` (Order 0) | `/api/v1/chat/hubs/**` | все | вошедший | Chat `/hubs/**` |
@@ -184,11 +186,30 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/bookings/{id}/confirm` | клиент свою заявку; Manager и Admin тоже могут | `{ proposalId }` | заявка в статусе Confirmed |
 | POST | `/api/v1/bookings/{id}/take` | Manager, Admin (клиент: 403) | `{ expectedManagerId? }` | 200 `BookingDto`, ответственный: текущий пользователь; 404; 409 «Заявку уже взял другой менеджер»; 422, если заявка `Closed` или `Cancelled` |
 | PUT | `/api/v1/bookings/{id}/assigned-manager` | Manager, Admin (клиент: 403) | `{ managerId, expectedManagerId?, comment? }` (`comment` до 500 символов) | 200 `BookingDto`; 400 «Указанный пользователь не менеджер.», если Identity пользователя не нашёл или роль не Manager; 404; 409; 422; 503 при другой ошибке вызова Identity |
+| GET | `/api/v1/bookings/clients` | Manager, Admin (гость 401, Client 403 на Gateway) | | учётки с ролью Client и хотя бы одной заявкой: `id`, `displayName`, `email`, `bookingCount`; `avatarUrl` и `phone` только при значении; `Cache-Control: no-store`. Неизвестная учётка и другая роль в массив не входят. Сбой Identity, кроме NotFound сводки такой строки: 503 |
+| GET | `/api/v1/bookings/clients/{id}` | Manager, Admin (гость 401, Client 403 на Gateway) | | `id`, `displayName`, `email`, `bookings` (`id`, `tourId`, `status`, `createdAt`), `notes` (`id`, `text`, `authorName`, `createdAt`); `avatarUrl` и `phone` только при значении; `Cache-Control: no-store`. 404, `detail` равен `Client card was not found.` Сбой Identity, кроме NotFound: 503 |
+| POST | `/api/v1/bookings/clients/{id}/notes` | Manager, Admin (гость 401, Client 403 на Gateway) | `{ text }` | 201, одна заметка `id`, `text`, `authorName`, `createdAt`; `Cache-Control: no-store`. Пустой `text`: 400, `title` равен `Validation Error`, `errors.text` - «Напишите текст заметки.» Длиннее 500 символов после обрезки: 400, `errors.text` - «Заметка не длиннее 500 символов.» Тот же 404, если карточки нет, строка не пишется |
 | GET | `/api/v1/favorites` | вошедший | | избранное текущего пользователя |
 | POST | `/api/v1/favorites/{tourId}` | вошедший | | 201; 409, если тур уже в избранном |
 | DELETE | `/api/v1/favorites/{tourId}` | вошедший | | 204 |
 
 В `BookingDto` есть `assignedManagerId`, `assignedAt` и `assignedManagerName`. `assignmentHistory` (`id`, `previousManagerId`, `newManagerId`, `changedByUserId`, `changedAt`, `comment`) заполнен только для Manager и Admin. Подробно: [Booking](Doc-Booking#ответственный-менеджер).
+
+В `BookingDto` поле `clientPhone` по-прежнему `null`. `GetUserSummary` телефон не передаёт, `GetUserPhone` в заявку не подставляется. Подробно: [Booking](Doc-Booking#ответственный-менеджер).
+
+Карточка клиента (#105, PR #349). Оба маршрута с `Order` -1 и политикой `RequireManagerOrAdmin` выбираются раньше `bookings-route`. Префикс `/api/v1` снимается. В Booking политика `RequireManager`, админ проходит по иерархии ролей.
+
+`GET /api/v1/bookings/clients` упорядочен по дате создания последней заявки, свежие сверху; при равной дате - по `id` по убыванию. `bookingCount` считает все заявки, включая закрытые и отменённые. Заметок и строк заявок в элементе нет.
+
+`GET /api/v1/bookings/clients/{id}`: заявки и заметки свежие сверху, при равной дате - по `id` по убыванию. `status` - то же число, что у заявки (`0` New … `5` Cancelled). Названия тура в ответе нет. `authorName` - текущий `display_name` из `GetUserSummary`. Пустое имя и NotFound автора дают «Сотрудник».
+
+Ключ `phone` пишется только для непустой строки. Правило считается в Booking до вызова Identity. Админ вызывает `GetUserPhone` всегда. Менеджер вызывает его, пока его id стоит в `AssignedManagerId` хотя бы одной заявки этого клиента, включая закрытую и отменённую. Иначе вызова нет и ключа `phone` нет. Круг задаёт текущий `AssignedManagerId`. `NotFound` у `GetUserPhone` даёт 404 с тем же `detail`: и карточка, и весь список. Это не пустой номер.
+
+404 с `detail` `Client card was not found.` также при id не guid, пустом guid, отсутствующей учётке, роли не Client и при нуле заявок. Нуль заявок Identity не вызывает. Любой другой сбой gRPC Identity даёт 503, `detail` равен `Upstream service unavailable`. Список в этом случае не отдаёт часть строк. На `POST` сбой сводки автора даёт 503 до записи.
+
+Проверка `text` идёт раньше проверки клиента. Крайние пробелы снимаются. Пустое поле, `null` и строка из пробелов - одна фраза «Напишите текст заметки.» Назначение для записи не требуется. `GET` заметок, `PUT`, `PATCH` и `DELETE` списка, карточки и заметки, а также `POST` списка и карточки без `/notes` отвечают 405 без тела.
+
+Заметки нет в `BookingDto`, в `GET /api/v1/bookings/my`, в сообщении чата, в `GET` и `PATCH /api/v1/auth/me` и в `GetUserSummary`.
 
 Переходы статусов и снимок тура: [Заявки и чат](Doc-How-Booking-Chat).
 

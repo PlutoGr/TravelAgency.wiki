@@ -74,7 +74,7 @@ POST /identity/login
 
 ## gRPC
 
-Сервер `IdentityGrpc` на порту 8081: `GetUserSummary(user_id)` → `user_id`, `email`, `first_name`, `last_name`, `role`. Вызывает Booking. См. [Межсервисные контракты](Doc-gRPC-Contracts).
+Сервер `IdentityGrpc` на порту 8081. `GetUserSummary(user_id)` → `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name`. Телефона в этом ответе нет. `GetUserPhone(user_id)` → `user_id`, `phone`: номер как в `Users.Phone`, пустая строка, если номера нет; неизвестный id - gRPC `NotFound`. Оба вызова делает Booking. `GetUserPhone` Booking вызывает после правила телефона карточки. См. [Межсервисные контракты](Doc-gRPC-Contracts). Задача #105, PR #349.
 
 ## Прочее
 
