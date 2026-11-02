@@ -25,19 +25,19 @@
 
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
-| Профили и настройки | [#92](https://github.com/PlutoGr/TravelAgency/issues/92) | [Epic-Profiles](Epic-Profiles) | в очереди |
-| Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | - | в очереди |
+| Профили и настройки | [#92](https://github.com/PlutoGr/TravelAgency/issues/92) | [Epic-Profiles](Epic-Profiles) | в работе (бизнес-анализ) |
+| Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в очереди |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | в очереди |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | в очереди |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | в очереди |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
 | Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | в очереди |
-| Агрегация: Supplier и данные | [#118](https://github.com/PlutoGr/TravelAgency/issues/118) | - | в очереди |
-| Агрегация: поиск и карточка предложения | [#119](https://github.com/PlutoGr/TravelAgency/issues/119) | - | в очереди |
-| Агрегация: заявка на предложение оператора | [#120](https://github.com/PlutoGr/TravelAgency/issues/120) | - | в очереди |
-| Агрегация: источники, операторы, цена | [#121](https://github.com/PlutoGr/TravelAgency/issues/121) | - | в очереди |
-| Агрегация: подборки и витрина | [#122](https://github.com/PlutoGr/TravelAgency/issues/122) | - | в очереди |
-| Агрегация: первый реальный источник | [#123](https://github.com/PlutoGr/TravelAgency/issues/123) | - | в очереди |
+| Агрегация: Supplier и данные | [#118](https://github.com/PlutoGr/TravelAgency/issues/118) | [Epic-Supplier-Service](Epic-Supplier-Service) | в очереди |
+| Агрегация: поиск и карточка предложения | [#119](https://github.com/PlutoGr/TravelAgency/issues/119) | [Epic-Offer-Search](Epic-Offer-Search) | в очереди |
+| Агрегация: заявка на предложение оператора | [#120](https://github.com/PlutoGr/TravelAgency/issues/120) | [Epic-Offer-Booking](Epic-Offer-Booking) | в очереди |
+| Агрегация: источники, операторы, цена | [#121](https://github.com/PlutoGr/TravelAgency/issues/121) | [Epic-Sources-Pricing](Epic-Sources-Pricing) | в очереди |
+| Агрегация: подборки и витрина | [#122](https://github.com/PlutoGr/TravelAgency/issues/122) | [Epic-Hotel-Collections](Epic-Hotel-Collections) | в очереди |
+| Агрегация: первый реальный источник | [#123](https://github.com/PlutoGr/TravelAgency/issues/123) | [Epic-First-Operator-Source](Epic-First-Operator-Source) | в очереди |
 | Полный цикл бронирования до показа | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) | [Epic-Booking-Cycle](Epic-Booking-Cycle) | в очереди |
 | Подключение туроператоров (цель: 10) | [#290](https://github.com/PlutoGr/TravelAgency/issues/290) | [Epic-Tour-Operators](Epic-Tour-Operators) | в очереди |
 | Мелкие доработки | [#8](https://github.com/PlutoGr/TravelAgency/issues/8) | [Epic-Backlog](Epic-Backlog) | в очереди |
@@ -53,11 +53,11 @@
 |---|---|---|
 | Гость видит каталог и поиск; CTA к регистрации / входу | сделано (базово) | [Auth](Doc-How-Auth), [Frontend](Doc-Frontend); доработки профилей [#92](https://github.com/PlutoGr/TravelAgency/issues/92) |
 | Клиент и менеджер: кабинеты | сделано (базово) | [Frontend](Doc-Frontend), [#92](https://github.com/PlutoGr/TravelAgency/issues/92) |
-| Заявка на тур | сделано (авторский тур); предложение оператора в очереди | [Booking](Doc-Booking), [#142](https://github.com/PlutoGr/TravelAgency/issues/142), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
+| Заявка на тур | сделано (авторский тур); предложение оператора в очереди | [Booking](Doc-Booking), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
 | Чат клиент ↔ менеджер | сделано (чат по заявке); расширение в очереди | [Chat](Doc-Chat), [#91](https://github.com/PlutoGr/TravelAgency/issues/91) |
-| Данные туриста (паспорт, телефон, контакты) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289), [#84](https://github.com/PlutoGr/TravelAgency/issues/84) |
-| Действия менеджера по брони (номер у оператора, договор) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289), [#145](https://github.com/PlutoGr/TravelAgency/issues/145) |
-| Оплата | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289), [#145](https://github.com/PlutoGr/TravelAgency/issues/145) |
+| Данные туриста (паспорт, телефон, контакты) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
+| Действия менеджера по брони (номер у оператора, договор) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
+| Оплата | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
 | Подтверждение и выдача документов / билетов | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
 | Туры от операторов в поиске (не только авторские) | в очереди | [#254](https://github.com/PlutoGr/TravelAgency/issues/254), [#118](https://github.com/PlutoGr/TravelAgency/issues/118)–[#123](https://github.com/PlutoGr/TravelAgency/issues/123), [#290](https://github.com/PlutoGr/TravelAgency/issues/290) |
 
@@ -68,7 +68,7 @@
 На показе допустимо и ожидаемо:
 
 - **нет встроенной платёжной системы** - менеджер передаёт способы оплаты / QR в чате или карточке заявки; факт оплаты фиксируется вручную;
-- **нет автоброни у оператора по API** - менеджер бронирует в кабинете оператора и вносит номер брони / статус на сайт (#145);
+- **нет автоброни у оператора по API** - менеджер бронирует в кабинете оператора и вносит номер брони / статус на сайт (#120 / #289);
 - **паспортные данные** собираются полями или через чат; сканы паспортов на сайте не обязательны до отдельной проработки безопасности;
 - **договор** - шаблон / ссылка / файл, без электронной подписи;
 - **документы и билеты** - загрузка файла или ссылка менеджером, без автоматической выгрузки от оператора;
@@ -77,7 +77,7 @@
 
 ## Интеграции с туроператорами
 
-Цель: автоматический приём туров. Сводка: [#290](https://github.com/PlutoGr/TravelAgency/issues/290), [Epic-Tour-Operators](Epic-Tour-Operators). Первый источник: [#123](https://github.com/PlutoGr/TravelAgency/issues/123), решение [#153](https://github.com/PlutoGr/TravelAgency/issues/153). Модель: [#254](https://github.com/PlutoGr/TravelAgency/issues/254).
+Цель: автоматический приём туров. Сводка: [#290](https://github.com/PlutoGr/TravelAgency/issues/290), [Epic-Tour-Operators](Epic-Tour-Operators). Первый источник: [#123](https://github.com/PlutoGr/TravelAgency/issues/123). Модель: [#254](https://github.com/PlutoGr/TravelAgency/issues/254).
 
 Имена с [?] из расшифровки встречи 2026-10-16, подлежат уточнению.
 
