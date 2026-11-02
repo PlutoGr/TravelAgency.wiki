@@ -1,6 +1,6 @@
 # Фича: карточка клиента для сотрудника
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: [#105](https://github.com/PlutoGr/TravelAgency/issues/105).
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Публичное API](Doc-Public-API), [Gateway](Doc-Gateway), [Booking](Doc-Booking), [Identity](Doc-Identity), [Межсервисные контракты](Doc-gRPC-Contracts), [Фронтенд](Doc-Frontend), [Архитектура](Doc-Architecture). Задача: [#105](https://github.com/PlutoGr/TravelAgency/issues/105). PR: [#349](https://github.com/PlutoGr/TravelAgency/pull/349).
 
 ## Бизнес и сценарии
 
