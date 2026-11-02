@@ -1,5 +1,7 @@
 # Фича: аккаунт и сервер профиля
 
+Сделано (#169): документация [Identity](Doc-Identity), [Публичное API](Doc-Public-API), [Вход и сессия](Doc-How-Auth), [Фронтенд](Doc-Frontend), [Gateway](Doc-Gateway), [Инфраструктура](Doc-Infrastructure); решение [ADR-004](Doc-ADR-004-Account-Sessions). Задача: [#169](https://github.com/PlutoGr/TravelAgency/issues/169). PR: [#350](https://github.com/PlutoGr/TravelAgency/pull/350).
+
 Эпик: [Epic-Profiles](Epic-Profiles). Задачи: #168, #169, #170.
 
 ## Бизнес и сценарии
