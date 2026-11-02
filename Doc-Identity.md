@@ -1,6 +1,6 @@
 # Identity
 
-`src/Services/Identity/`. Отвечает за пользователей: регистрация, вход, выпуск и обновление токенов, выход, профиль и роли, управление пользователями администратором, а также за глобальные настройки сайта (singleton `SiteSettings` и журнал `SiteSettingsAudit`). Единственный сервис, который хранит пароли (только хеш BCrypt). База `travel_identity`. Профиль: город и поля менеджера на `Users`; аватар — `AvatarMediaFileId` в Media (`purpose=avatar`), наружу отдаётся `/api/v1/media/files/{id}/a256`.
+`src/Services/Identity/`. Отвечает за пользователей: регистрация, вход, выпуск и обновление токенов, выход, профиль и роли, управление пользователями администратором, а также за глобальные настройки сайта (singleton `SiteSettings` и журнал `SiteSettingsAudit`). Единственный сервис, который хранит пароли (только хеш BCrypt). База `travel_identity`. Профиль на `Users`: имя, фамилия, телефон и `AvatarMediaFileId`. Аватар лежит в Media (`purpose=avatar`), наружу отдаётся `/api/v1/media/files/{id}/a256`. Миграция `20261102140000_DropNarrowedProfileColumns` (следом за `20261027060000_AddUserProfileAndAvatar`) в `Up` удаляет столбцы `City`, `About`, `TourismSince`, `LanguagesJson` и `Specialization`. `Down` возвращает пять пустых необязательных столбцов и прежние значения не восстанавливает. `AvatarMediaFileId` миграция не трогает. Задача #104, PR #347.
 
 ## Простой пример
 
@@ -25,11 +25,11 @@ POST /identity/login
 | POST | `/identity/login` | все, лимит `auth` | `LoginRequest(email, password)` | `AuthTokensDto`; 401 «Invalid credentials.» при неверном пароле или временной блокировке перебора; 401 `code=AccountBlocked` после верного пароля, если аккаунт заблокирован |
 | POST | `/identity/refresh` | все, лимит `auth` | `RefreshTokenRequest(refreshToken)` | новая пара токенов; 401, если токен неизвестен, отозван или истёк. Повтор отозванного гасит активные refresh-токены этого пользователя |
 | POST | `/identity/logout` | вошедший | `RefreshTokenRequest` | 204 |
-| GET | `/identity/me` | вошедший | | `UserProfileDto` (+ city, avatarUrl; у Manager/Admin — about, tourismSince, languages, specialization) |
-| PATCH | `/identity/me` | вошедший | `UpdateProfileRequest` (имена, phone E.164/пусто, city; у staff — about, tourismSince, languages, specialization). Неизвестные поля и email/role → 400 | `UserProfileDto` |
+| GET | `/identity/me` | вошедший | | `UserProfileDto`: `id`, `email`, `firstName`, `lastName`, `phone`, `role` (`Client`, `Manager`, `Admin`), `createdAt`, `avatarUrl`. Пустые `phone` и `avatarUrl` остаются в JSON как `null`. Ключей `city`, `about`, `tourismSince`, `languages`, `specialization` нет |
+| PATCH | `/identity/me` | вошедший | `UpdateProfileRequest`: необязательные `firstName`, `lastName`, `phone` (E.164 или `""`). Нет ключа или `null` оставляет прежнее значение. `phone` `""` записывает `null`. Незнакомое имя, включая `email`, `role`, `city`, `about`, `tourismSince`, `languages`, `specialization`, даёт 400, профиль не меняется (`JsonUnmappedMemberHandling.Disallow`) | тот же `UserProfileDto` |
 | POST | `/identity/me/avatar` | вошедший | multipart `file` (jpeg/png/webp ≤5 МБ) | `UserProfileDto` с `avatarUrl` |
 | DELETE | `/identity/me/avatar` | вошедший | | `UserProfileDto` без аватара |
-| GET | `/identity/users/{id}/manager-card` | вошедший | | `ManagerPublicCardDto`: `id`, `displayName`; при наличии `avatarUrl`, `about`, `tourismSince`, `languages`. 200 для Manager и Admin (в том числе заблокированных). Неизвестный id и Client (включая свой id): 404 `detail` «User not found.». `Cache-Control: no-store`. Тело ответа в журнал не пишется. Почта, телефон, город, специализация и роль в DTO отсутствуют |
+| GET | `/identity/users/{id}/manager-card` | вошедший | | `ManagerPublicCardDto`: `id`, `displayName`. `avatarUrl` пишется только при сохранённом фото, иначе ключа нет. 200 для Manager и Admin (в том числе заблокированных). Неизвестный id и Client (включая свой id): 404 `detail` «User not found.». `Cache-Control: no-store`. Тело ответа в журнал не пишется. Почты, телефона, `city`, `about`, `tourismSince`, `languages`, `specialization` и роли в DTO нет |
 
 | GET | `/identity/site-settings` | все | | `SiteSettingsPublicDto` (название, контакты, ссылки, баннер). Заголовок `Cache-Control: public, max-age=60` |
 | GET | `/identity/site-settings/manage` | Admin | | `SiteSettingsAdminDto` плюс `updatedAt`, `updatedByUserId`; `Cache-Control: no-store` |

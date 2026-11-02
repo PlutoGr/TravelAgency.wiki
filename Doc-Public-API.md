@@ -98,11 +98,11 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/auth/login` | все | `{ email, password }` | 200, cookie + `{ "success": true }` |
 | POST | `/api/v1/auth/refresh` | все | пусто (refresh-токен берётся из cookie) или `{ refreshToken }` | 200, новые cookie |
 | POST | `/api/v1/auth/logout` | вошедший | пусто или `{ refreshToken }` | 204, cookie удаляются |
-| GET | `/api/v1/auth/me` | вошедший | | профиль: имена, phone, city, avatarUrl; у Manager/Admin — about, tourismSince, languages, specialization |
-| PATCH | `/api/v1/auth/me` | вошедший | поля профиля (без email/role); менеджерские поля клиенту запрещены (400) | обновлённый профиль |
-| POST | `/api/v1/auth/me/avatar` | вошедший | multipart file | профиль с avatarUrl |
-| DELETE | `/api/v1/auth/me/avatar` | вошедший | | профиль без аватара |
-| GET | `/api/v1/users/{id}/manager-card` | вошедший | | краткая карточка менеджера или администратора: `id`, `displayName`; при наличии `avatarUrl`, `about`, `tourismSince`, `languages`. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почта, телефон, город, специализация и роль в ответе отсутствуют |
+| GET | `/api/v1/auth/me` | вошедший | | `UserProfileDto`: `id`, `email`, `firstName`, `lastName`, `phone`, `role` (`Client`, `Manager`, `Admin`), `createdAt`, `avatarUrl`. Пустые `phone` и `avatarUrl` остаются `null`. Ключей `city`, `about`, `tourismSince`, `languages`, `specialization` нет |
+| PATCH | `/api/v1/auth/me` | вошедший | необязательные `firstName`, `lastName`, `phone`. Нет ключа или `null` оставляет прежнее значение. `phone` `""` очищает номер. Незнакомое имя, включая `email`, `role`, `city`, `about`, `tourismSince`, `languages`, `specialization`, даёт 400, профиль не меняется | тот же `UserProfileDto` |
+| POST | `/api/v1/auth/me/avatar` | вошедший | multipart file | тот же `UserProfileDto` с `avatarUrl` |
+| DELETE | `/api/v1/auth/me/avatar` | вошедший | | тот же `UserProfileDto`, `avatarUrl` равен `null` |
+| GET | `/api/v1/users/{id}/manager-card` | вошедший | | `id`, `displayName`. `avatarUrl` есть только при сохранённом фото, иначе ключа нет. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почты, телефона, `city`, `about`, `tourismSince`, `languages`, `specialization` и роли в ответе нет |
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
 
