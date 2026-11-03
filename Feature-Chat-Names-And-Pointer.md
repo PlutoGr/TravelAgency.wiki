@@ -1,6 +1,6 @@
 # Фича: имя в чате и курсор на кликабельных
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: #357. Размер: Малая. Фича-источник: [Feature-Chat-Profile-Cards](Feature-Chat-Profile-Cards), #104.
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Фронтенд](Doc-Frontend). Задача: [#357](https://github.com/PlutoGr/TravelAgency/issues/357). PR: [#358](https://github.com/PlutoGr/TravelAgency/pull/358). Размер: Малая. Фича-источник: [Feature-Chat-Profile-Cards](Feature-Chat-Profile-Cards), [#104](https://github.com/PlutoGr/TravelAgency/issues/104).
 
 ## Бизнес и сценарии
 
