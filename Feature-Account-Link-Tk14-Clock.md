@@ -1,6 +1,6 @@
 # Фича: стабильность Tk14/Tk15 ConfirmAndCancel по часам
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: #365. Размер: Малая. Фича-источник: [Feature-Profile-Account](Feature-Profile-Account), #169.
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: вики не затронута (кроме этой страницы). Задача: [#365](https://github.com/PlutoGr/TravelAgency/issues/365). PR: [#366](https://github.com/PlutoGr/TravelAgency/pull/366). Размер: Малая. Фича-источник: [Feature-Profile-Account](Feature-Profile-Account), [#169](https://github.com/PlutoGr/TravelAgency/issues/169).
 
 ## Бизнес и сценарии
 Простой пример: подтверждение смены почты при активной сессии должно оставлять текущий refresh (keep session), unit-тест Tk14/Tk15 это фиксирует и не должен краснеть от настенных часов CI.
