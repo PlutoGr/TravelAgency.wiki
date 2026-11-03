@@ -1,5 +1,7 @@
 # Эпик: профили и настройки
 
+Сделано: документация [Фронтенд](Doc-Frontend), [Identity](Doc-Identity), [Публичное API](Doc-Public-API), [Booking](Doc-Booking), [Межсервисные контракты](Doc-gRPC-Contracts), [Картинки](Doc-How-Images), [ADR-004](Doc-ADR-004-Account-Sessions); PR [#308](https://github.com/PlutoGr/TravelAgency/pull/308), [#310](https://github.com/PlutoGr/TravelAgency/pull/310), [#317](https://github.com/PlutoGr/TravelAgency/pull/317), [#321](https://github.com/PlutoGr/TravelAgency/pull/321), [#330](https://github.com/PlutoGr/TravelAgency/pull/330), [#331](https://github.com/PlutoGr/TravelAgency/pull/331), [#347](https://github.com/PlutoGr/TravelAgency/pull/347), [#349](https://github.com/PlutoGr/TravelAgency/pull/349), [#350](https://github.com/PlutoGr/TravelAgency/pull/350), [#354](https://github.com/PlutoGr/TravelAgency/pull/354), [#356](https://github.com/PlutoGr/TravelAgency/pull/356), [#358](https://github.com/PlutoGr/TravelAgency/pull/358), [#362](https://github.com/PlutoGr/TravelAgency/pull/362), [#363](https://github.com/PlutoGr/TravelAgency/pull/363), [#364](https://github.com/PlutoGr/TravelAgency/pull/364), [#366](https://github.com/PlutoGr/TravelAgency/pull/366). Эпик закрыт по решению владельца 2026-11-03; доработка страниц менеджера и клиента и профилей вынесена в [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) (#368).
+
 Задача: #92.
 
 ## Связи с другими эпиками
