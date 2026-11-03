@@ -1,6 +1,6 @@
 # Фича: обрезка аватара и проверка файла
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: [#355](https://github.com/PlutoGr/TravelAgency/issues/355). Размер: Малая.
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Фронтенд](Doc-Frontend), [Как работают картинки](Doc-How-Images). Задача: [#355](https://github.com/PlutoGr/TravelAgency/issues/355). PR: [#356](https://github.com/PlutoGr/TravelAgency/pull/356). Размер: Малая.
 
 ## Бизнес и сценарии
 
