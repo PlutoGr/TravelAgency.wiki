@@ -1,6 +1,6 @@
 # Фича: фото в кружках сообщений чата заявки
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: [#353](https://github.com/PlutoGr/TravelAgency/issues/353). Размер: Малая. Фича-источник: [Feature-Chat-Profile-Cards](Feature-Chat-Profile-Cards), [#104](https://github.com/PlutoGr/TravelAgency/issues/104). Связано: [Feature-Client-Card](Feature-Client-Card), [#105](https://github.com/PlutoGr/TravelAgency/issues/105).
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Фронтенд](Doc-Frontend). Задача: [#353](https://github.com/PlutoGr/TravelAgency/issues/353). PR: [#354](https://github.com/PlutoGr/TravelAgency/pull/354). Размер: Малая. Фича-источник: [Feature-Chat-Profile-Cards](Feature-Chat-Profile-Cards), [#104](https://github.com/PlutoGr/TravelAgency/issues/104). Связано: [Feature-Client-Card](Feature-Client-Card), [#105](https://github.com/PlutoGr/TravelAgency/issues/105).
 
 ## Бизнес и сценарии
 
