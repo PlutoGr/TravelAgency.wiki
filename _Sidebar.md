@@ -56,6 +56,7 @@
 - [Фича: почему выбирают нас](Feature-Home-Why-Us)
 - [Фича: витрина туров на главной](Feature-Home-Tour-Showcase)
 - [Фича: раздел администрирования](Feature-Admin-Section)
+- [Фича: обрезка аватара и проверка файла](Feature-Avatar-Crop)
 - [Фича: карточки собеседника в чате](Feature-Chat-Profile-Cards)
 - [Фича: фото в кружках сообщений чата заявки](Feature-Chat-Message-Avatars)
 - [Фича: карточка клиента для сотрудника](Feature-Client-Card)
