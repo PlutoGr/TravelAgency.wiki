@@ -1,6 +1,6 @@
 # Фича: полировка обрезки аватара и перекадрирование
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: #359. Размер: Малая. Фича-источник: [Feature-Avatar-Crop](Feature-Avatar-Crop), #355.
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Фронтенд](Doc-Frontend). Задача: [#359](https://github.com/PlutoGr/TravelAgency/issues/359). PR: [#362](https://github.com/PlutoGr/TravelAgency/pull/362), [#364](https://github.com/PlutoGr/TravelAgency/pull/364). Размер: Малая. Фича-источник: [Feature-Avatar-Crop](Feature-Avatar-Crop), #355.
 
 ## Бизнес и сценарии
 
