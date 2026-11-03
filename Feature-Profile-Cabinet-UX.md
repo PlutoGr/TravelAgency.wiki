@@ -1,6 +1,6 @@
 # Фича: экран профиля и личного кабинета
 
-Эпик: [Epic-Profiles](Epic-Profiles). Задача: #360. Размер: Малая.
+Статус: сделано. Эпик: [Epic-Profiles](Epic-Profiles). Документация: [Фронтенд](Doc-Frontend). Задача: [#360](https://github.com/PlutoGr/TravelAgency/issues/360). PR: [#363](https://github.com/PlutoGr/TravelAgency/pull/363). Размер: Малая.
 
 ## Бизнес и сценарии
 
