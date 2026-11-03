@@ -57,6 +57,7 @@
 - [Фича: витрина туров на главной](Feature-Home-Tour-Showcase)
 - [Фича: раздел администрирования](Feature-Admin-Section)
 - [Фича: обрезка аватара и проверка файла](Feature-Avatar-Crop)
+- [Фича: полировка обрезки аватара и перекадрирование](Feature-Avatar-Crop-Polish)
 - [Фича: карточки собеседника в чате](Feature-Chat-Profile-Cards)
 - [Фича: фото в кружках сообщений чата заявки](Feature-Chat-Message-Avatars)
 - [Фича: имя в чате и курсор на кликабельных](Feature-Chat-Names-And-Pointer)
