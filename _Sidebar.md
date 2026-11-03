@@ -66,6 +66,7 @@
 - [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
 - [Фича: профиль менеджера](Feature-Manager-Profile)
 - [Фича: аккаунт и сервер профиля](Feature-Profile-Account)
+- [Фича: экран профиля и личного кабинета](Feature-Profile-Cabinet-UX)
 - [Фича: видимость полей группами](Feature-Profile-Field-Visibility)
 - [Фича: явные неготовые элементы](Feature-Stubs-Clarity)
 - [Фича: галерея на странице тура](Feature-Tour-Gallery)
