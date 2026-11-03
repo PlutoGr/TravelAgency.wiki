@@ -59,6 +59,7 @@
 - [Фича: обрезка аватара и проверка файла](Feature-Avatar-Crop)
 - [Фича: карточки собеседника в чате](Feature-Chat-Profile-Cards)
 - [Фича: фото в кружках сообщений чата заявки](Feature-Chat-Message-Avatars)
+- [Фича: имя в чате и курсор на кликабельных](Feature-Chat-Names-And-Pointer)
 - [Фича: карточка клиента для сотрудника](Feature-Client-Card)
 - [Фича: профиль клиента](Feature-Client-Profile)
 - [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
