@@ -1,6 +1,6 @@
 # Фича: поля визитки менеджера
 
-Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Задача: #371. Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
+Статус: сделано. Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Документация: [Identity](Doc-Identity), [Публичный API](Doc-Public-API). Задача: [#371](https://github.com/PlutoGr/TravelAgency/issues/371). PR: [#373](https://github.com/PlutoGr/TravelAgency/pull/373). Размер: Крупная. Вид: бэк.
 
 Эталон: нет (серверный срез; вид экранов - [Feature-Profile-Screens-Firefly](Feature-Profile-Screens-Firefly)).
 
