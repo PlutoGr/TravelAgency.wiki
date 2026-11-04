@@ -100,8 +100,8 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/auth/login` | все | `{ email, password }` | 200, cookie + `{ "success": true }` |
 | POST | `/api/v1/auth/refresh` | все | пусто (refresh-токен берётся из cookie) или `{ refreshToken }` | 200, новые cookie |
 | POST | `/api/v1/auth/logout` | вошедший | пусто или `{ refreshToken }` | 204, cookie удаляются |
-| GET | `/api/v1/auth/me` | вошедший | | `UserProfileDto`: `id`, `email`, `firstName`, `lastName`, `phone`, `role` (`Client`, `Manager`, `Admin`), `createdAt`, `avatarUrl`. Пустые `phone` и `avatarUrl` остаются `null`. Ключей `city`, `about`, `tourismSince`, `languages`, `specialization` нет |
-| PATCH | `/api/v1/auth/me` | вошедший | необязательные `firstName`, `lastName`, `phone`. Нет ключа или `null` оставляет прежнее значение. `phone` `""` очищает номер. Незнакомое имя, включая `email`, `role`, `city`, `about`, `tourismSince`, `languages`, `specialization`, даёт 400, профиль не меняется | тот же `UserProfileDto` |
+| GET | `/api/v1/auth/me` | вошедший | | `UserProfileDto`: `id`, `email`, `firstName`, `lastName`, `phone`, `role` (`Client`, `Manager`, `Admin`), `createdAt`, `avatarUrl`. Пустые `phone` и `avatarUrl` остаются `null`. Ключей `position`, `tourismSince`, `about`, `tags`, `city`, `languages`, `specialization` нет |
+| PATCH | `/api/v1/auth/me` | вошедший | необязательные `firstName`, `lastName`, `phone`. Нет ключа или `null` оставляет прежнее значение. `phone` `""` очищает номер. Незнакомое имя, включая `email`, `role`, `position`, `tourismSince`, `about`, `tags`, `city`, `languages`, `specialization`, даёт 400, профиль не меняется | тот же `UserProfileDto` |
 | POST | `/api/v1/auth/me/avatar` | вошедший | multipart file | тот же `UserProfileDto` с `avatarUrl` |
 | DELETE | `/api/v1/auth/me/avatar` | вошедший | | тот же `UserProfileDto`, `avatarUrl` равен `null` |
 | POST | `/api/v1/auth/password-resets/request` | все | `{ email }` | 200 `{ message }`, фраза про проверку почты и папку «Спам». Тот же ответ, если адрес неизвестен, учётка заблокирована или сработал предел `auth` |
@@ -111,11 +111,12 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/auth/me/email` | вошедший | `{ email, currentPassword }` | 200 `{ message }`, фраза про письмо на новый адрес |
 | POST | `/api/v1/auth/email-confirmations` | все | `{ token }`. Шлюз дописывает `refreshToken` из cookie | 200 `{ outcome, session? }`. Поля токенов в ответе нет |
 | POST | `/api/v1/auth/email-cancellations` | все | `{ token }` | 200 `{ outcome }` |
-| GET | `/api/v1/users/{id}/manager-card` | вошедший | | `id`, `displayName`. `avatarUrl` есть только при сохранённом фото, иначе ключа нет. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почты, телефона, `city`, `about`, `tourismSince`, `languages`, `specialization` и роли в ответе нет |
+| GET | `/api/v1/users/{id}/manager-card` | вошедший | | `id`, `displayName`, `position`, `tourismSince`, `about`, `tags`. `avatarUrl` есть только при сохранённом фото, иначе ключа нет. Пустые `position`, `tourismSince` и `about` остаются `null`. `tags` всегда массив: без тегов это `[]`. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почты, телефона, `city`, `languages`, `specialization` и роли в ответе нет |
+| PATCH | `/api/v1/auth/me/manager-card` | Manager, Admin | снимок `position`, `tourismSince`, `about`, `tags` | 200 тот же ответ, что у `GET /api/v1/users/{id}/manager-card` для текущего пользователя. `Cache-Control: no-store`. Client: 403. Гость: 401. Чужой ключ, неверный тип и пропуск любого из четырёх полей: 400, строка не меняется |
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
 
-Нового маршрута YARP нет: эти пути забирает `auth-route`. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты в `TokenResponsePaths` не входит.
+Нового маршрута YARP нет: эти пути забирает `auth-route`. `PATCH /api/v1/auth/me/manager-card` идёт туда же, внутри `/identity/me/manager-card`. `manager-card-route` остаётся только GET. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты и `PATCH /api/v1/auth/me/manager-card` в `TokenResponsePaths` не входят.
 
 ## Настройки сайта (Identity)
 
