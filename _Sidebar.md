@@ -66,6 +66,8 @@
 - [Фича: профиль клиента](Feature-Client-Profile)
 - [Фича: поиск и календарь на главной](Feature-Home-Search-Calendar)
 - [Фича: профиль менеджера](Feature-Manager-Profile)
+- [Фича: поля визитки менеджера](Feature-Manager-Card-Fields)
+- [Фича: экраны профилей по эталону](Feature-Profile-Screens-Firefly)
 - [Фича: аккаунт и сервер профиля](Feature-Profile-Account)
 - [Фича: стабильность Tk14/Tk15 ConfirmAndCancel по часам](Feature-Account-Link-Tk14-Clock)
 - [Фича: экран профиля и личного кабинета](Feature-Profile-Cabinet-UX)
