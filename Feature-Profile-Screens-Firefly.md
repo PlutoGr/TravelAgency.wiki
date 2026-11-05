@@ -1,6 +1,6 @@
 # Фича: экраны профилей по эталону
 
-Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Задача: #372. Размер: Крупная. Вид: фронт. Тесты: без новых.
+Статус: сделано. Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Документация: [Frontend](Doc-Frontend). Задача: [#372](https://github.com/PlutoGr/TravelAgency/issues/372). PR: [#377](https://github.com/PlutoGr/TravelAgency/pull/377). Размер: Крупная. Вид: фронт. Тесты: без новых.
 
 Эталон: мок `mocks/368/index.html` - визитка менеджера (просмотр и правка), аккаунт менеджера, визитка глазами клиента (десктоп и нижний лист), профиль клиента; скрины `mocks/368/shots/`.
 
