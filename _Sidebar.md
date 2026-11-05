@@ -48,6 +48,7 @@
 - [Эпик: мелкие доработки и заметки](Epic-Backlog)
 - [Эпик: профили и настройки](Epic-Profiles)
 - [Эпик: страницы менеджера и клиента, профили](Epic-Manager-Client-Pages)
+- [Эпик: навигация кабинета](Epic-Cabinet-Navigation)
 - [Эпик: UX/UI аудит сайта](Epic-Ux-Audit)
 - [Эпик: отзывы клиентов](Epic-Reviews)
 - [Эпик: визуальный редизайн](Epic-Visual-Redesign)

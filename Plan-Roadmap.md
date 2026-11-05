@@ -26,10 +26,11 @@
 
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
-| Страницы менеджера и клиента, профили | [#368](https://github.com/PlutoGr/TravelAgency/issues/368) | [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) | в работе (бизнес-анализ), следом #282 |
+| Страницы менеджера и клиента, профили | [#368](https://github.com/PlutoGr/TravelAgency/issues/368) | [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) | в работе (пробелы демо: #379 #380); следом навигация #382, затем #282 |
 | Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в очереди |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | в очереди |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | в очереди |
+| Навигация кабинета (меню и сайдбар) | [#382](https://github.com/PlutoGr/TravelAgency/issues/382) | [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation) | в очереди, после добивки #368 |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | в очереди |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
 | Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | в очереди |
