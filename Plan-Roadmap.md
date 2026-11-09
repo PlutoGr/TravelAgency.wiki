@@ -26,7 +26,7 @@
 
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
-| Страницы менеджера и клиента, профили | [#368](https://github.com/PlutoGr/TravelAgency/issues/368) | [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) | в работе (пробелы демо: #379 #380); следом навигация #382, затем #282 |
+| Страницы менеджера и клиента, профили | [#368](https://github.com/PlutoGr/TravelAgency/issues/368) | [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) | в работе (пробелы демо: #383 #379 #380 #381; take на паузе); следом навигация #382, затем #282 |
 | Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в очереди |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | в очереди |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | в очереди |
