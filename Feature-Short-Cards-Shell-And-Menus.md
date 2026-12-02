@@ -1,5 +1,7 @@
 # Фича: одинаковое оформление коротких карточек и меню кабинета
 
+Сделано: PR [#410](https://github.com/PlutoGr/TravelAgency/pull/410); вики не затронута.
+
 Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Задача: [#409](https://github.com/PlutoGr/TravelAgency/issues/409). Размер: Малая. Вид: фронт. Тесты: поправить существующие. Фича-источник: [Feature-Profile-Card-Trip-Photos](Feature-Profile-Card-Trip-Photos), [#381](https://github.com/PlutoGr/TravelAgency/issues/381).
 
 Эталон: мок [`mocks/368/index.html`](https://github.com/PlutoGr/TravelAgency/wiki/mocks/368/index.html) - направление для лица карточки (шапка со светлячками, типографика), не вёрстка для копирования. Снимки демо 2026-12-02 (текущее расхождение, не целевой вид): [короткая карточка клиента, как её видит менеджер](https://github.com/PlutoGr/TravelAgency/wiki/mocks/409/1-client-card-for-manager.png), [короткая карточка менеджера, как её видит клиент](https://github.com/PlutoGr/TravelAgency/wiki/mocks/409/2-manager-card-for-client.png), [меню шапки и левая колонка](https://github.com/PlutoGr/TravelAgency/wiki/mocks/409/3-menus-mismatch.png). Новая оболочка (стекло, одно положение окон) задана списком изменений и строкой «Решения»; в моке 368 её нет.
