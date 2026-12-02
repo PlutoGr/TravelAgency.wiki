@@ -1,5 +1,7 @@
 # Фича: деплой без кода не гоняет тесты; тесты не зависят от часов
 
+Статус: сделано. Задача: [#400](https://github.com/PlutoGr/TravelAgency/issues/400). PR: [#402](https://github.com/PlutoGr/TravelAgency/pull/402).
+
 Эпик: [Epic-Backlog](Epic-Backlog). Задача: #400. Размер: Крупная. Вид: бэк. Тесты: поправить существующие.
 
 Эталон: нет.
