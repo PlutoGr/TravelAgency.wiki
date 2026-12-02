@@ -1,8 +1,10 @@
 # Фича: убрать светлый контур у шапки со светлячками
 
+Сделано: [Doc-Frontend](Doc-Frontend), PR [#414](https://github.com/PlutoGr/TravelAgency/pull/414).
+
 Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Задача: [#413](https://github.com/PlutoGr/TravelAgency/issues/413). Размер: Малая. Вид: фронт. Тесты: без новых. Фича-источник: [Feature-Short-Card-Centered-Modal](Feature-Short-Card-Centered-Modal), [#411](https://github.com/PlutoGr/TravelAgency/issues/411).
 
-Эталон: мок [`mocks/368/index.html`](https://github.com/PlutoGr/TravelAgency/wiki/mocks/368/index.html) - направление для лица карточки (шапка со светлячками), не вёрстка для копирования. Снимки третьего демо 2026-12-02 17:53 (текущий контур, не целевой вид): [короткая карточка менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/413/1-manager-card-desktop-1440.png), [короткая карточка клиента](https://github.com/PlutoGr/TravelAgency/wiki/mocks/413/2-client-card-desktop-1440.png), [помеченный фрагмент верхней кромки](https://github.com/PlutoGr/TravelAgency/wiki/mocks/413/3-outline-marked.png). Целевой вид задан списком изменений и строкой «Решения» от 2026-12-02 17:53.
+Эталон: мок [`mocks/368/index.html`](https://github.com/PlutoGr/TravelAgency/wiki/mocks/368/index.html) - направление для лица карточки (шапка со светлячками), не вёрстка для копирования. Снимки третьего демо 2026-12-02 17:53 (текущий контур, не целевой вид): [короткая карточка менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/413/1-manager-card-desktop-1440.png), [короткая карточка клиента](https://github.com/PlutoGr/TravelAgency/wiki/mocks/413/2-client-card-desktop-1440.png), [помеченный фрагмент верхней кромки](https://github.com/PlutoGr/TravelAgency/wiki/mocks/413/3-outline-marked.png). Целевой вид задан списком изменений и строкой «Решения» от 2026-12-02 17:53. После правки: [короткая карточка менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/414/1-manager-card-desktop-1440.png), [кромка](https://github.com/PlutoGr/TravelAgency/wiki/mocks/414/9-zoom-manager-top.png), [визитка](https://github.com/PlutoGr/TravelAgency/wiki/mocks/414/5-profile-card-desktop-1440.png).
 
 Архитектура: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages)#архитектура.
 
