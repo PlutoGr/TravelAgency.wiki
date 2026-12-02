@@ -74,6 +74,7 @@
 - [Фича: визитка и профили по эталону, фото из поездок](Feature-Profile-Card-Trip-Photos)
 - [Фича: одинаковое оформление коротких карточек и меню кабинета](Feature-Short-Cards-Shell-And-Menus)
 - [Фича: короткая карточка по центру без контейнера](Feature-Short-Card-Centered-Modal)
+- [Фича: убрать светлый контур у шапки со светлячками](Feature-Card-Firefly-Header-Edge)
 - [Фича: аккаунт и сервер профиля](Feature-Profile-Account)
 - [Фича: стабильность Tk14/Tk15 ConfirmAndCancel по часам](Feature-Account-Link-Tk14-Clock)
 - [Фича: деплой без кода не гоняет тесты; тесты не зависят от часов](Feature-Timeless-Tests-And-Docs-Deploy)
