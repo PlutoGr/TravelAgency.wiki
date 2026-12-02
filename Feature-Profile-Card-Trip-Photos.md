@@ -1,5 +1,7 @@
 # Фича: визитка и профили по эталону, фото из поездок
 
+Сделано: [Doc-Media](Doc-Media), [Doc-Identity](Doc-Identity), [Doc-Public-API](Doc-Public-API), [Doc-Frontend](Doc-Frontend); PR [#406](https://github.com/PlutoGr/TravelAgency/pull/406).
+
 Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Задача: [#381](https://github.com/PlutoGr/TravelAgency/issues/381). Размер: Крупная. Вид: фронт (со срезом бэка для фото из поездок). Тесты: сначала сценарии. Фича-источник: [Feature-Profile-Screens-Firefly](Feature-Profile-Screens-Firefly), [#372](https://github.com/PlutoGr/TravelAgency/issues/372).
 
 Объединяет четыре задачи пробелов демо одним PR: [#379](https://github.com/PlutoGr/TravelAgency/issues/379) (шапка и карточка менеджера), [#380](https://github.com/PlutoGr/TravelAgency/issues/380) (профиль клиента), [#383](https://github.com/PlutoGr/TravelAgency/issues/383) (единая заглушка, заменена настоящей галереей) и [#381](https://github.com/PlutoGr/TravelAgency/issues/381) (загрузка фото). Это один связанный фронтовой срез экранов профилей: одна страница, один агент, один PR.
