@@ -1,5 +1,7 @@
 # Фича: короткая карточка по центру без контейнера
 
+Сделано: [Doc-Frontend](Doc-Frontend), PR [#412](https://github.com/PlutoGr/TravelAgency/pull/412).
+
 Эпик: [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages). Задача: [#411](https://github.com/PlutoGr/TravelAgency/issues/411). Размер: Малая. Вид: фронт. Тесты: поправить существующие. Фича-источник: [Feature-Short-Cards-Shell-And-Menus](Feature-Short-Cards-Shell-And-Menus), [#409](https://github.com/PlutoGr/TravelAgency/issues/409).
 
 Эталон: мок [`mocks/368/index.html`](https://github.com/PlutoGr/TravelAgency/wiki/mocks/368/index.html) - направление для лица карточки (шапка со светлячками, типографика), не вёрстка для копирования. Снимки после #410 (текущая оболочка, не целевой вид): [карточка менеджера, десктоп](https://github.com/PlutoGr/TravelAgency/wiki/mocks/411/1-manager-card-desktop-1280.png), [карточка менеджера, телефон](https://github.com/PlutoGr/TravelAgency/wiki/mocks/411/2-manager-card-phone-390.png), [карточка клиента, десктоп](https://github.com/PlutoGr/TravelAgency/wiki/mocks/411/3-client-card-desktop-1280.png), [карточка клиента, телефон](https://github.com/PlutoGr/TravelAgency/wiki/mocks/411/4-client-card-phone-390.png). Целевая оболочка (окно по центру, мутный фон экрана, без внешнего контейнера, крестик внутри карточки) задана списком изменений и строкой «Решения» от 2026-12-02 17:05; в моке 368 и на этих снимках её нет.
