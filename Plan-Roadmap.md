@@ -19,6 +19,7 @@
 | Чат по заявке | сделано: [Chat](Doc-Chat) |
 | Кабинеты клиента и менеджера, вход и роли | сделано: [Frontend](Doc-Frontend), [Вход и сессия](Doc-How-Auth) |
 | Профили и настройки (#92) | сделано: [Frontend](Doc-Frontend), [Identity](Doc-Identity), [Epic-Profiles](Epic-Profiles) |
+| Страницы менеджера и клиента, профили (#368) | сделано: [Frontend](Doc-Frontend), [Identity](Doc-Identity), [Публичное API](Doc-Public-API), [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) |
 | Конструктор и публикация тура, фото | сделано: [Конструктор](Doc-How-Tour-Publishing), [Картинки](Doc-How-Images) |
 | CI, деплой, HTTPS на dev | сделано: [Инфраструктура](Doc-Infrastructure) |
 
@@ -26,11 +27,10 @@
 
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
-| Страницы менеджера и клиента, профили | [#368](https://github.com/PlutoGr/TravelAgency/issues/368) | [Epic-Manager-Client-Pages](Epic-Manager-Client-Pages) | в работе (пробелы демо одной фичей #381 вместе с #379 #380 #383); следом навигация #382, затем #282 |
 | Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в очереди |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | в очереди |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | в очереди |
-| Навигация кабинета (меню и сайдбар) | [#382](https://github.com/PlutoGr/TravelAgency/issues/382) | [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation) | в очереди, после добивки #368 |
+| Навигация кабинета (меню и сайдбар) | [#382](https://github.com/PlutoGr/TravelAgency/issues/382) | [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation) | в очереди |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | в очереди |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
 | Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | в очереди |
@@ -53,8 +53,8 @@
 
 | Шаг маршрута | Статус | Эпик / задача |
 |---|---|---|
-| Гость видит каталог и поиск; CTA к регистрации / входу | сделано (базово) | [Auth](Doc-How-Auth), [Frontend](Doc-Frontend); доработки профилей [#368](https://github.com/PlutoGr/TravelAgency/issues/368) |
-| Клиент и менеджер: кабинеты | сделано (базово) | [Frontend](Doc-Frontend), [#368](https://github.com/PlutoGr/TravelAgency/issues/368) |
+| Гость видит каталог и поиск; CTA к регистрации / входу | сделано (базово) | [Auth](Doc-How-Auth), [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано |
+| Клиент и менеджер: кабинеты | сделано (базово) | [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано; навигация кабинета [#382](https://github.com/PlutoGr/TravelAgency/issues/382) в очереди |
 | Заявка на тур | сделано (авторский тур); предложение оператора в очереди | [Booking](Doc-Booking), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
 | Чат клиент ↔ менеджер | сделано (чат по заявке); расширение в очереди | [Chat](Doc-Chat), [#91](https://github.com/PlutoGr/TravelAgency/issues/91) |
 | Данные туриста (паспорт, телефон, контакты) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
@@ -63,7 +63,7 @@
 | Подтверждение и выдача документов / билетов | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
 | Туры от операторов в поиске (не только авторские) | в очереди | [#254](https://github.com/PlutoGr/TravelAgency/issues/254), [#118](https://github.com/PlutoGr/TravelAgency/issues/118)–[#123](https://github.com/PlutoGr/TravelAgency/issues/123), [#290](https://github.com/PlutoGr/TravelAgency/issues/290) |
 
-Крупные эпики, без которых большой MVP не считается закрытым: **#289** (цикл бронирования), **#290** / **#123** (хотя бы прогресс по операторам и первый источник), **#254** (модель под импорт), плюс доведение уже открытых **#91**, **#368** до состояния, достаточного для показа. Отзывы (#279), визуальный редизайн (#282), ИИ-агенты (#283) - желательны, но не блокируют сквозной маршрут, если помечены как опциональные на показе.
+Крупные эпики, без которых большой MVP не считается закрытым: **#289** (цикл бронирования), **#290** / **#123** (хотя бы прогресс по операторам и первый источник), **#254** (модель под импорт), плюс доведение уже открытого **#91** до состояния, достаточного для показа. Отзывы (#279), визуальный редизайн (#282), ИИ-агенты (#283) - желательны, но не блокируют сквозной маршрут, если помечены как опциональные на показе.
 
 ### Упрощения и оговорки большого MVP
 

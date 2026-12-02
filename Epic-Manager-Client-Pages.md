@@ -1,5 +1,7 @@
 # Эпик: страницы менеджера и клиента, профили
 
+Сделано: [Фронтенд](Doc-Frontend), [Identity](Doc-Identity), [Публичное API](Doc-Public-API); PR [#373](https://github.com/PlutoGr/TravelAgency/pull/373), [#377](https://github.com/PlutoGr/TravelAgency/pull/377), [#406](https://github.com/PlutoGr/TravelAgency/pull/406), [#410](https://github.com/PlutoGr/TravelAgency/pull/410), [#412](https://github.com/PlutoGr/TravelAgency/pull/412), [#414](https://github.com/PlutoGr/TravelAgency/pull/414). Эпик закрыт по решению владельца 2026-12-02 19:35 (четвёртый показ в «Демо»).
+
 Задача: #368.
 
 ## Исходные пожелания
@@ -13,7 +15,7 @@
 ## Связи с другими эпиками
 - Зависит от: нет.
 - Параллельно с: нет.
-- Почему: эпик продолжает закрытый [Epic-Profiles](Epic-Profiles) (#92) на профилях. [Epic-Visual-Redesign](Epic-Visual-Redesign) (#282) по решению владельца идёт после этого эпика. Полный визуальный язык Firefly из #282 здесь применяется только к экранам профилей как эталон этого эпика, без переноса всего редизайна сайта.
+- Почему: эпик продолжает закрытый [Epic-Profiles](Epic-Profiles) (#92) на профилях. Навигация кабинета - отдельный эпик [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation) (#382), после этого. [Epic-Visual-Redesign](Epic-Visual-Redesign) (#282) по решению владельца идёт после этих эпиков. Полный визуальный язык Firefly из #282 здесь применяется только к экранам профилей как эталон этого эпика, без переноса всего редизайна сайта.
 
 ## Ожидания
 ### Результат на выходе
