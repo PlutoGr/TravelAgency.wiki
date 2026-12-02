@@ -79,6 +79,7 @@
 - [Фича: видимость полей группами](Feature-Profile-Field-Visibility)
 - [Фича: явные неготовые элементы](Feature-Stubs-Clarity)
 - [Фича: галерея на странице тура](Feature-Tour-Gallery)
+- [Фича: русский текст ошибки для файла, который не читается как изображение](Feature-Trip-Photo-Decode-Error-Text)
 - [Фича: единые поля дат](Feature-Unified-Date-Pickers)
 - [Шаблон эпика](Epic-Template)
 - [Шаблон фичи](Feature-Template)
