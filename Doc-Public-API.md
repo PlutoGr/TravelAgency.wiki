@@ -111,12 +111,14 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/auth/me/email` | вошедший | `{ email, currentPassword }` | 200 `{ message }`, фраза про письмо на новый адрес |
 | POST | `/api/v1/auth/email-confirmations` | все | `{ token }`. Шлюз дописывает `refreshToken` из cookie | 200 `{ outcome, session? }`. Поля токенов в ответе нет |
 | POST | `/api/v1/auth/email-cancellations` | все | `{ token }` | 200 `{ outcome }` |
-| GET | `/api/v1/users/{id}/manager-card` | вошедший | | `id`, `displayName`, `position`, `tourismSince`, `about`, `tags`. `avatarUrl` есть только при сохранённом фото, иначе ключа нет. Пустые `position`, `tourismSince` и `about` остаются `null`. `tags` всегда массив: без тегов это `[]`. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почты, телефона, `city`, `languages`, `specialization` и роли в ответе нет |
-| PATCH | `/api/v1/auth/me/manager-card` | Manager, Admin | снимок `position`, `tourismSince`, `about`, `tags` | 200 тот же ответ, что у `GET /api/v1/users/{id}/manager-card` для текущего пользователя. `Cache-Control: no-store`. Client: 403. Гость: 401. Чужой ключ, неверный тип и пропуск любого из четырёх полей: 400, строка не меняется |
+| GET | `/api/v1/users/{id}/manager-card` | вошедший | | `id`, `displayName`, `position`, `tourismSince`, `about`, `tags`, `photos`. `avatarUrl` есть только при сохранённом фото, иначе ключа нет. Пустые `position`, `tourismSince` и `about` остаются `null`. `tags` всегда массив: без тегов это `[]`. `photos` всегда массив `{ id, url, fullUrl }` (до 6, в порядке добавления; `url` - превью `w800`, `fullUrl` - `w1600`, оба публичные), без снимков это `[]`. `Cache-Control: no-store`. Гость 401. Неизвестный id и роль Client: 404 `detail` «User not found.» (без 403). Почты, телефона, `city`, `languages`, `specialization` и роли в ответе нет |
+| POST | `/api/v1/auth/me/manager-card/photos` | Manager, Admin | multipart, поле `file` (jpeg, png, webp до 5 МБ) | 200 тот же ответ карточки с новым снимком. `Cache-Control: no-store`. Седьмой снимок: 400 «Можно добавить не больше 6 фото.». Пустое тело или тип вне jpeg, png и webp: 400. Client: 403. Гость: 401 |
+| DELETE | `/api/v1/auth/me/manager-card/photos/{photoId}` | Manager, Admin | | 200 тот же ответ карточки без снимка. Чужой или неизвестный `photoId`: 404 «Снимок не найден.». Client: 403. Гость: 401 |
+| PATCH | `/api/v1/auth/me/manager-card` | Manager, Admin | снимок `position`, `tourismSince`, `about`, `tags` | 200 тот же ответ, что у `GET /api/v1/users/{id}/manager-card` для текущего пользователя; `photos` в запросе нет, галерею PATCH не меняет. `Cache-Control: no-store`. Client: 403. Гость: 401. Чужой ключ, неверный тип и пропуск любого из четырёх полей: 400, строка не меняется |
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
 
-Нового маршрута YARP нет: эти пути забирает `auth-route`. `PATCH /api/v1/auth/me/manager-card` идёт туда же, внутри `/identity/me/manager-card`. `manager-card-route` остаётся только GET. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты и `PATCH /api/v1/auth/me/manager-card` в `TokenResponsePaths` не входят.
+Нового маршрута YARP нет: эти пути забирает `auth-route`. `PATCH /api/v1/auth/me/manager-card`, `POST` и `DELETE /api/v1/auth/me/manager-card/photos…` идут туда же, внутри `/identity/me/manager-card`. `manager-card-route` остаётся только GET. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты и `PATCH /api/v1/auth/me/manager-card` в `TokenResponsePaths` не входят.
 
 ## Настройки сайта (Identity)
 
@@ -236,14 +238,14 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Метод | Путь | Доступ | Ответ |
 |---|---|---|---|
-| POST | `/api/v1/media/upload` | вошедший; с `?purpose=tour-image` только Manager и Admin | multipart, поле `file`. 201: `{ id, fileName, contentType, sizeBytes, thumbnails: [{ id, width, height }], uploadedAt, width?, height?, isPublic? }`. Адресов в ответе нет |
-| GET | `/api/v1/media/files/{id}/{w200\|w800\|w1600}` | все | превью фото тура; только для публичных файлов, иначе 404. `Cache-Control: public, max-age=31536000, immutable` |
+| POST | `/api/v1/media/upload` | вошедший; с `?purpose=tour-image` или `?purpose=trip-photo` только Manager и Admin | multipart, поле `file`. 201: `{ id, fileName, contentType, sizeBytes, thumbnails: [{ id, width, height }], uploadedAt, width?, height?, isPublic? }`. Адресов в ответе нет |
+| GET | `/api/v1/media/files/{id}/{w200\|w800\|w1600}` | все | превью фото тура, аватара и фото из поездок; только для публичных файлов, иначе 404. `Cache-Control: public, max-age=31536000, immutable` |
 | GET | `/api/v1/media/manage/files/{id}/{size}` | Manager и Admin на Gateway; в сервисе владелец файла или Admin, иначе 403 | превью черновика. `Cache-Control: private, no-store` |
 | GET | `/api/v1/media/{id}` | вошедший. Публичный `tour-image`, владелец, Manager или Admin. Публичный файл другого purpose и чужой непубличный файл: 404, как неизвестный id | оригинал потоком. Ответ, кроме публичного фото тура: `Cache-Control: private, no-store`. Аноним: 401 |
 | DELETE | `/api/v1/media/{id}` | только владелец файла, иначе 403 | 204, файл и превью удаляются из хранилища |
 | любой | `/api/v1/media/presign` | закрыт на Gateway | 404 |
 
-Ограничения загрузки: до 10 МБ; общие типы `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `application/pdf`; для фото туров только jpeg, png и webp. Содержимое файла сверяется с заявленным типом. Подробно: [Картинки](Doc-How-Images).
+Ограничения загрузки: до 10 МБ; общие типы `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `application/pdf`; для фото туров только jpeg, png и webp; для фото из поездок jpeg, png и webp до 5 МБ. Содержимое файла сверяется с заявленным типом. Подробно: [Картинки](Doc-How-Images).
 
 ## Служебное
 
