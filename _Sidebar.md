@@ -61,6 +61,7 @@
 - [Фича: обрезка аватара и проверка файла](Feature-Avatar-Crop)
 - [Фича: полировка обрезки аватара и перекадрирование](Feature-Avatar-Crop-Polish)
 - [Фича: тесты рамки кадра аватарки под jsdom 31](Feature-Avatar-Crop-Jsdom31-Tests)
+- [Фича: тест закрытия окна обрезки под jsdom 31 (ТК-4)](Feature-Avatar-Crop-Close-Jsdom31-Tests)
 - [Фича: карточки собеседника в чате](Feature-Chat-Profile-Cards)
 - [Фича: фото в кружках сообщений чата заявки](Feature-Chat-Message-Avatars)
 - [Фича: имя в чате и курсор на кликабельных](Feature-Chat-Names-And-Pointer)
