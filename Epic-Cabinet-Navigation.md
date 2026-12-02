@@ -7,6 +7,8 @@
 
 Связано с профилями [#368](https://github.com/PlutoGr/TravelAgency/issues/368) и визуальным редизайном [#282](https://github.com/PlutoGr/TravelAgency/issues/282).
 
+Уточнение 2026-12-02: совпадение названий и состава пунктов меню по клику на профиль в шапке с левой колонкой кабинета (как на демо [#368](https://github.com/PlutoGr/TravelAgency/issues/368)) делается в фиче [Feature-Short-Cards-Shell-And-Menus](Feature-Short-Cards-Shell-And-Menus) ([#409](https://github.com/PlutoGr/TravelAgency/issues/409)) под эпиком #368. В этом эпике остаются: единые значки, если после той фичи ещё разойдутся; переход в панель менеджера из сайдбара; ясная модель «кабинет или весь сайт».
+
 ## Ожидания
 _заполнить на бизнес-анализе_
 
