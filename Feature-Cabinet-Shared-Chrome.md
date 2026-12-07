@@ -1,6 +1,6 @@
 # Фича: общий хром кабинета
 
-Эпик: [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation). Задача: [#418](https://github.com/PlutoGr/TravelAgency/issues/418). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
+Статус: сделано. Эпик: [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation). Документация: [Frontend](Doc-Frontend). Задача: [#418](https://github.com/PlutoGr/TravelAgency/issues/418). PR: [#419](https://github.com/PlutoGr/TravelAgency/pull/419). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
 
 Эталон: мок [`mocks/382/index.html`](https://github.com/PlutoGr/TravelAgency/wiki/mocks/382/index.html) - направление, не вёрстка для копирования. Экраны: [личный кабинет](https://github.com/PlutoGr/TravelAgency/wiki/mocks/382/client-cabinet.html), [панель менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/382/manager-panel.html), [администрирование](https://github.com/PlutoGr/TravelAgency/wiki/mocks/382/admin.html), [телефон 390 px](https://github.com/PlutoGr/TravelAgency/wiki/mocks/382/phone.html).
 

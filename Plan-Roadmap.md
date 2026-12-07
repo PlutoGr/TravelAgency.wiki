@@ -30,7 +30,7 @@
 | Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в очереди |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | в очереди |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | в очереди |
-| Навигация кабинета (меню и сайдбар) | [#382](https://github.com/PlutoGr/TravelAgency/issues/382) | [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation) | в работе: [#418](https://github.com/PlutoGr/TravelAgency/issues/418) |
+| Навигация кабинета (меню и сайдбар) | [#382](https://github.com/PlutoGr/TravelAgency/issues/382) | [Epic-Cabinet-Navigation](Epic-Cabinet-Navigation) | демо |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | в очереди |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
 | Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | в очереди |
@@ -54,7 +54,7 @@
 | Шаг маршрута | Статус | Эпик / задача |
 |---|---|---|
 | Гость видит каталог и поиск; CTA к регистрации / входу | сделано (базово) | [Auth](Doc-How-Auth), [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано |
-| Клиент и менеджер: кабинеты | сделано (базово) | [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано; навигация кабинета [#382](https://github.com/PlutoGr/TravelAgency/issues/382) в очереди |
+| Клиент и менеджер: кабинеты | сделано (базово) | [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано; навигация кабинета [#382](https://github.com/PlutoGr/TravelAgency/issues/382) демо |
 | Заявка на тур | сделано (авторский тур); предложение оператора в очереди | [Booking](Doc-Booking), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
 | Чат клиент ↔ менеджер | сделано (чат по заявке); расширение в очереди | [Chat](Doc-Chat), [#91](https://github.com/PlutoGr/TravelAgency/issues/91) |
 | Данные туриста (паспорт, телефон, контакты) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
