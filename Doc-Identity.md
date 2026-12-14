@@ -130,7 +130,7 @@ POST /identity/me/password
 
 ## gRPC
 
-Сервер `IdentityGrpc` на порту 8081. `GetUserSummary(user_id)` → `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name`. Телефона в этом ответе нет. `GetUserPhone(user_id)` → `user_id`, `phone`: номер как в `Users.Phone`, пустая строка, если номера нет; неизвестный id - gRPC `NotFound`. Оба вызова делает Booking. `GetUserPhone` Booking вызывает после правила телефона карточки. См. [Межсервисные контракты](Doc-gRPC-Contracts). Задача #105, PR #349.
+Сервер `IdentityGrpc` на порту 8081. `GetUserSummary(user_id)` → `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name`. Телефона в этом ответе нет. `GetUsersSummary(user_ids)` → `users` с теми же полями (до 100 идентификаторов, один запрос к базе, неизвестные пропускаются, повторы схлопываются, неверный идентификатор или больше 100 дают `InvalidArgument`); его вызывает Chat для имён. `GetUserPhone(user_id)` → `user_id`, `phone`: номер как в `Users.Phone`, пустая строка, если номера нет; неизвестный id - gRPC `NotFound`. Оба вызова делает Booking. `GetUserPhone` Booking вызывает после правила телефона карточки. См. [Межсервисные контракты](Doc-gRPC-Contracts). Задача #105, PR #349.
 
 ## Прочее
 

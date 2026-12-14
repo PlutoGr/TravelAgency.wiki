@@ -1,6 +1,6 @@
 # Фича: имя клиента и автора сообщений из Identity вместо адреса почты
 
-Статус: в разработке. Эпик: [Epic-Chat](Epic-Chat). Задача: [#440](https://github.com/PlutoGr/TravelAgency/issues/440). Размер: Крупная. Вид: бэк. Тесты: сначала сценарии. Документация: [Chat](Doc-Chat), [Межсервисные контракты](Doc-gRPC-Contracts), [Архитектура](Doc-Architecture).
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat). Задача: [#440](https://github.com/PlutoGr/TravelAgency/issues/440). Размер: Крупная. Вид: бэк. Тесты: сначала сценарии. Документация: [Chat](Doc-Chat), [Межсервисные контракты](Doc-gRPC-Contracts), [Identity](Doc-Identity), [Архитектура](Doc-Architecture). PR: [#442](https://github.com/PlutoGr/TravelAgency/pull/442).
 
 Эталон: нет (интерфейс не меняется). Пример направления, не вёрстка для копирования.
 

@@ -33,7 +33,7 @@ Booking → Chat               { has_access: true, can_write: true }
 | Chat | Booking | `GetBookingAssignment` | отправка по пути заявки: `client_id`, чтобы найти или создать чат клиента; отправка в чат с `bookingId`: заявка принадлежит клиенту чата |
 | Chat | Booking | `ListManagerClientIds` | вкладка «Мои» и счётчики сотрудника |
 | Chat | Booking | `GetClientBookings` | шапка чата и подписи менеджеров в списке, один вызов на страницу |
-| Chat | Identity | `GetUserSummary` | имя менеджера в шапке, имя клиента для снимка, проверка, что сотрудник пишет первым клиенту |
+| Chat | Identity | `GetUsersSummary` | имена менеджеров и клиентов для списка и шапки, имя автора и снимок имени при отправке, проверка, что сотрудник пишет первым клиенту; один вызов на сообщение и на страницу списка |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 
@@ -44,6 +44,7 @@ Booking → Chat               { has_access: true, can_write: true }
 | RPC | Запрос | Ответ |
 |---|---|---|
 | `GetUserSummary` | `user_id` | `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name` |
+| `GetUsersSummary` | `repeated user_ids` (до 100) | `repeated users`: те же поля, что у `GetUserSummary` |
 | `GetUserPhone` | `user_id` | `user_id`, `phone` |
 
 `GetUserSummary` телефон не возвращает. В `GetUserPhone` поле `phone` - пустая строка, если номера нет. Неизвестный `user_id` - `NotFound`. Вызов делает только Booking и только когда зрителю номер разрешён. Задача #105, PR #349.
@@ -72,7 +73,7 @@ Booking → Chat               { has_access: true, can_write: true }
 | `ListManagerClientIds` | `manager_id` | `repeated client_ids`: клиенты, у которых есть заявка с этим ответственным, в любом статусе, без повторов |
 | `GetClientBookings` | `repeated client_ids` | `repeated bookings`: `booking_id`, `client_id`, `status` (имя статуса), `assigned_manager_id` (пустая строка, если в очереди), `created_at` (UTC, ISO 8601) |
 
-`ListManagerClientIds` и `GetClientBookings`: неверный или пустой идентификатор даёт `InvalidArgument`; пустой список клиентов даёт пустой ответ. Оба читают базу одним запросом. Вызывает только Chat. Если Booking ещё не знает этих методов или недоступен, Chat отвечает 503 на «Мои» и счётчики сотрудника, остальное работает без подписей менеджеров. Задача #427, PR #439.
+`ListManagerClientIds` и `GetClientBookings`: неверный или пустой идентификатор даёт `InvalidArgument`; пустой список клиентов даёт пустой ответ. Оба читают базу одним запросом. У `GetClientBookings` не больше 100 идентификаторов, больше даёт `InvalidArgument` до обращения к базе. `GetUsersSummary`: неизвестные идентификаторы пропускаются, повторы схлопываются, пустой список даёт пустой ответ, неверный идентификатор или больше 100 дают `InvalidArgument`; вызывает только Chat, задача #440. Вызывает только Chat. Если Booking ещё не знает этих методов или недоступен, Chat отвечает 503 на «Мои» и счётчики сотрудника, остальное работает без подписей менеджеров. Задача #427, PR #439.
 
 Логика `ValidateBookingAccess`:
 

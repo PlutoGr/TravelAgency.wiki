@@ -56,7 +56,7 @@ flowchart LR
 | Сервис | Отвечает за | REST (внутри) | gRPC-сервер |
 |---|---|---|---|
 | [Gateway](Doc-Gateway) | Единая точка входа | `/api/v1/*`, `/health/*` | нет |
-| [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary` |
+| [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary`, `GetUsersSummary` |
 | [Catalog](Doc-Catalog) | Туры, направления, конструктор, публикация | `/catalog/*` | `GetTourSnapshot`, `GetTourSnapshotForExistingBooking` |
 | [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings` |
 | [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; живые события через SignalR (сообщения, прочтение, «печатает», «в сети» и время визита), реестр соединений в памяти одного экземпляра. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
@@ -72,7 +72,7 @@ flowchart LR
 | Booking | Identity, gRPC | имя, email и роль пользователя (карточка заявки для менеджера, проверка доступа к чату) |
 | Booking | Identity, gRPC | номер клиента (`GetUserPhone`) для карточки и списка клиентов |
 | Chat | Booking, gRPC | доступ к заявке (`ValidateBookingAccess`); при отправке ещё клиент заявки (`GetBookingAssignment`); клиенты менеджера для «Моих» (`ListManagerClientIds`) и заявки клиентов для шапки (`GetClientBookings`) |
-| Chat | Identity, gRPC | имена менеджера и клиента (`GetUserSummary`); при сбое имена пустые |
+| Chat | Identity, gRPC | имена менеджеров, клиентов и авторов сообщений (`GetUsersSummary`, пакетом): при сбое чтение работает с пустыми именами, новое сообщение отвечает 503 |
 | Catalog | Media, gRPC | проверка владельца и ширины фото, пометка фото публичными при публикации тура |
 
 Внутри каждого контейнера два порта: **8080** для REST и **8081** для gRPC (HTTP/2). Вызовы gRPC сопровождаются заголовком `x-internal-auth` с общим сервисным токеном; без него сервер отвечает отказом. Подробно: [Межсервисные контракты](Doc-gRPC-Contracts).
