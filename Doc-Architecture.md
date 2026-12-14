@@ -59,7 +59,7 @@ flowchart LR
 | [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary` |
 | [Catalog](Doc-Catalog) | Туры, направления, конструктор, публикация | `/catalog/*` | `GetTourSnapshot`, `GetTourSnapshotForExistingBooking` |
 | [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings` |
-| [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; realtime через SignalR. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
+| [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; живые события через SignalR (сообщения, прочтение, «печатает», «в сети» и время визита), реестр соединений в памяти одного экземпляра. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
 | [Media](Doc-Media) | Загрузка файлов, превью, отдача картинок | `/media/*` | `GetMediaFiles`, `MarkMediaFilesPublic` |
 | [Фронтенд](Doc-Frontend) | SPA, раздаётся nginx | нет | нет |
 
