@@ -27,6 +27,7 @@ flowchart LR
     BKG -- gRPC --> CAT
     BKG -- gRPC --> ID
     CH -- gRPC --> BKG
+    CH -- gRPC --> ID
     CAT -- gRPC --> MED
 
     ID --> PG[(PostgreSQL)]
@@ -57,8 +58,8 @@ flowchart LR
 | [Gateway](Doc-Gateway) | Единая точка входа | `/api/v1/*`, `/health/*` | нет |
 | [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary` |
 | [Catalog](Doc-Catalog) | Туры, направления, конструктор, публикация | `/catalog/*` | `GetTourSnapshot`, `GetTourSnapshotForExistingBooking` |
-| [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess` |
-| [Chat](Doc-Chat) | Переписка клиента с агентством, realtime через SignalR. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
+| [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings` |
+| [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; realtime через SignalR. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
 | [Media](Doc-Media) | Загрузка файлов, превью, отдача картинок | `/media/*` | `GetMediaFiles`, `MarkMediaFilesPublic` |
 | [Фронтенд](Doc-Frontend) | SPA, раздаётся nginx | нет | нет |
 
@@ -70,7 +71,8 @@ flowchart LR
 | Booking | Catalog, gRPC | снимок тура при создании заявки, избранного и предложения |
 | Booking | Identity, gRPC | имя, email и роль пользователя (карточка заявки для менеджера, проверка доступа к чату) |
 | Booking | Identity, gRPC | номер клиента (`GetUserPhone`) для карточки и списка клиентов |
-| Chat | Booking, gRPC | доступ к заявке (`ValidateBookingAccess`); при отправке ещё клиент заявки (`GetBookingAssignment`) |
+| Chat | Booking, gRPC | доступ к заявке (`ValidateBookingAccess`); при отправке ещё клиент заявки (`GetBookingAssignment`); клиенты менеджера для «Моих» (`ListManagerClientIds`) и заявки клиентов для шапки (`GetClientBookings`) |
+| Chat | Identity, gRPC | имена менеджера и клиента (`GetUserSummary`); при сбое имена пустые |
 | Catalog | Media, gRPC | проверка владельца и ширины фото, пометка фото публичными при публикации тура |
 
 Внутри каждого контейнера два порта: **8080** для REST и **8081** для gRPC (HTTP/2). Вызовы gRPC сопровождаются заголовком `x-internal-auth` с общим сервисным токеном; без него сервер отвечает отказом. Подробно: [Межсервисные контракты](Doc-gRPC-Contracts).

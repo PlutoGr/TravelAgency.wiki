@@ -30,7 +30,10 @@ Booking → Chat               { has_access: true, can_write: true }
 | Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
 | Booking | Identity | `GetUserPhone` | номер для карточки и списка клиентов, после правила телефона в Booking |
 | Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба (`has_access`), отправка сообщения (`can_write`) |
-| Chat | Booking | `GetBookingAssignment` | отправка по пути заявки: `client_id`, чтобы найти или создать чат клиента |
+| Chat | Booking | `GetBookingAssignment` | отправка по пути заявки: `client_id`, чтобы найти или создать чат клиента; отправка в чат с `bookingId`: заявка принадлежит клиенту чата |
+| Chat | Booking | `ListManagerClientIds` | вкладка «Мои» и счётчики сотрудника |
+| Chat | Booking | `GetClientBookings` | шапка чата и подписи менеджеров в списке, один вызов на страницу |
+| Chat | Identity | `GetUserSummary` | имя менеджера в шапке, имя клиента для снимка, проверка, что сотрудник пишет первым клиенту |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 
@@ -66,6 +69,10 @@ Booking → Chat               { has_access: true, can_write: true }
 |---|---|---|
 | `ValidateBookingAccess` | `booking_id`, `user_id` | `has_access`, `optional bool can_write = 2` |
 | `GetBookingAssignment` | `booking_id` | `client_id`, `assigned_manager_id` (пустая строка, если заявка в очереди), `repeated previous_manager_ids` |
+| `ListManagerClientIds` | `manager_id` | `repeated client_ids`: клиенты, у которых есть заявка с этим ответственным, в любом статусе, без повторов |
+| `GetClientBookings` | `repeated client_ids` | `repeated bookings`: `booking_id`, `client_id`, `status` (имя статуса), `assigned_manager_id` (пустая строка, если в очереди), `created_at` (UTC, ISO 8601) |
+
+`ListManagerClientIds` и `GetClientBookings`: неверный или пустой идентификатор даёт `InvalidArgument`; пустой список клиентов даёт пустой ответ. Оба читают базу одним запросом. Вызывает только Chat. Если Booking ещё не знает этих методов или недоступен, Chat отвечает 503 на «Мои» и счётчики сотрудника, остальное работает без подписей менеджеров. Задача #427, PR #439.
 
 Логика `ValidateBookingAccess`:
 

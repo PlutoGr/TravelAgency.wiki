@@ -1,6 +1,6 @@
 # Фича: API чатов, вкладки «Мои» и «Общие», отправка и прочтение
 
-Эпик: [Epic-Chat](Epic-Chat). Задача: [#427](https://github.com/PlutoGr/TravelAgency/issues/427). Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat). Задача: [#427](https://github.com/PlutoGr/TravelAgency/issues/427). Размер: Крупная. Вид: бэк. Тесты: сначала сценарии. Документация: [Chat](Doc-Chat), [Межсервисные контракты](Doc-gRPC-Contracts), [Архитектура](Doc-Architecture). PR: [#439](https://github.com/PlutoGr/TravelAgency/pull/439).
 
 Эталон: нет (интерфейс не меняется). Пример направления, не вёрстка для копирования.
 
