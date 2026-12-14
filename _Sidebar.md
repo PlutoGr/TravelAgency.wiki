@@ -91,6 +91,7 @@
 - [Фича: поиск по чатам и сообщениям](Feature-Chat-Search-Backend)
 - [Фича: поиск в разделе «Сообщения»](Feature-Chat-Search-Ui)
 - [Фича: удаление старого кода чата по заявке](Feature-Chat-Legacy-Cleanup)
+- [Фича: администратору в «Сообщениях» по умолчанию вкладка «Общие»](Feature-Chat-Admin-Default-Tab)
 - [Фича: каркас сервиса Supplier](Feature-Supplier-Service-Skeleton)
 - [Фича: контракт переходника и хост источников](Feature-Supplier-Adapter-Host)
 - [Фича: демонстрационный источник в формате агрегатора](Feature-Supplier-Demo-Aggregator)
