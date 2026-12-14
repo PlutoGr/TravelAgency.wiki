@@ -28,7 +28,7 @@
 
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
-| Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в очереди |
+| Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | бизнес-анализ |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | в очереди |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | в очереди |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | в очереди |
@@ -56,7 +56,7 @@
 | Гость видит каталог и поиск; CTA к регистрации / входу | сделано (базово) | [Auth](Doc-How-Auth), [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано |
 | Клиент и менеджер: кабинеты | сделано (базово) | [Frontend](Doc-Frontend); профили [#368](https://github.com/PlutoGr/TravelAgency/issues/368) сделано; навигация кабинета [#382](https://github.com/PlutoGr/TravelAgency/issues/382) сделано |
 | Заявка на тур | сделано (авторский тур); предложение оператора в очереди | [Booking](Doc-Booking), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
-| Чат клиент ↔ менеджер | сделано (чат по заявке); расширение в очереди | [Chat](Doc-Chat), [#91](https://github.com/PlutoGr/TravelAgency/issues/91) |
+| Чат клиент ↔ менеджер | сделано (чат по заявке); расширение: бизнес-анализ | [Chat](Doc-Chat), [#91](https://github.com/PlutoGr/TravelAgency/issues/91) |
 | Данные туриста (паспорт, телефон, контакты) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
 | Действия менеджера по брони (номер у оператора, договор) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
 | Оплата | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
