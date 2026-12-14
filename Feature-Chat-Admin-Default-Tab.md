@@ -1,5 +1,5 @@
 # Фича: администратору в «Сообщениях» по умолчанию вкладка «Общие»
-nСделано: [Frontend](Doc-Frontend), [PR #480](https://github.com/PlutoGr/TravelAgency/pull/480).
+Сделано: [Frontend](Doc-Frontend), [PR #480](https://github.com/PlutoGr/TravelAgency/pull/480).
 
 Эпик: [Epic-Chat](Epic-Chat). Задача: [#479](https://github.com/PlutoGr/TravelAgency/issues/479). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
 
