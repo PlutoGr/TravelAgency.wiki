@@ -19,7 +19,7 @@
 - одно соединение на вкладку, своё сообщение сводится по `clientMessageId` (исправление сопоставления по автору и тексту), догрузка после обрыва
 - кнопка скрепки и поиск не показываются до своих фич
 
-Зависит от: #427, #428.
+Зависит от: #427, #428, #440.
 
 Соседние фичи: [Feature-Chat-Conversations-Api](Feature-Chat-Conversations-Api) (#427), [Feature-Chat-Realtime](Feature-Chat-Realtime) (#428), [Feature-Chat-Booking-Events](Feature-Chat-Booking-Events) (#430), [Feature-Chat-Attachments-Ui](Feature-Chat-Attachments-Ui) (#433), [Feature-Chat-Search-Ui](Feature-Chat-Search-Ui) (#435), [Feature-Chat-Legacy-Cleanup](Feature-Chat-Legacy-Cleanup) (#436).
 

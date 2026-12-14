@@ -14,7 +14,7 @@
 - поиск в списке (`q`) в области вкладки или роли
 - `GET .../search` с номерами совпадений для перехода через `aroundSeq`
 
-Зависит от: #427, #432.
+Зависит от: #427, #432, #440.
 
 Соседние фичи: [Feature-Chat-Conversations-Api](Feature-Chat-Conversations-Api) (#427), [Feature-Chat-Attachments-Backend](Feature-Chat-Attachments-Backend) (#432), [Feature-Chat-Search-Ui](Feature-Chat-Search-Ui) (#435).
 
