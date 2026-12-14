@@ -34,7 +34,7 @@
 Простой пример: на тестовом сервере работает сервис источников с демонстрационным источником в формате выбранного агрегатора. Раз в сутки он обновляет справочники и отели, каждые несколько часов обновляет слепки «цена от» в пределах суточного бюджета запросов. Запрос к программному интерфейсу «отели Турции из Москвы с ценой от» отвечает из слепков за доли секунды. Запуск поиска по отелю и датам возвращает предложения разных операторов без дублей; актуализация выбранного предложения отдаёт итоговую цену и рейсы; заявка на предложение хранит снимок. Клиентский ответ не содержит ни источника, ни ссылки на него; служебный ответ для менеджера содержит источник, оператора и ссылку. Второй демонстрационный источник в формате оператора с прямой выгрузкой цен показывает, что склейка не дублирует отели и предложения.
 
 - **Исследование на странице.** Как отдают данные крупные операторы и агрегаторы (проверено по открытым источникам, непроверенное помечено), сравнение путей, путь «самим стать агрегатором».
-- **Целевая архитектура.** Слой источников с единым контрактом переходника, нормализация и склейка, слепки и онлайн-поиск, снимок в заявке, видимость источника, сервисы и методы, метрики, объёмы, нагрузка, лимиты и бюджет памяти. Эскиз ниже в «Для архитектуры»; колонка «Архитектура» утверждает его и доводит до контрактов.
+- **Целевая архитектура.** Слой источников с единым контрактом переходника, нормализация и склейка, слепки и онлайн-поиск, снимок в заявке, видимость источника, сервисы и методы, метрики, объёмы, нагрузка, лимиты и бюджет памяти. Подробно в разделе «Архитектура».
 - **Основа в коде без экранов.** Сервис источников, контракт переходника, демонстрационные источники, модель хранения, склейка, слепки, онлайн-поиск и актуализация, снимок предложения в заявке. Проверка: автоматические тесты и сценарий через шлюз на тестовом сервере.
 - **Замена источника.** Смена демонстрационного источника на реальный агрегатор или добавление оператора напрямую не меняет модель, программный интерфейс и будущие экраны: только новый переходник и сопоставление справочников.
 
@@ -112,114 +112,8 @@ flowchart LR
 ```
 На каждом шаге меняется только набор переходников и приоритет источников; модель, программный интерфейс и экраны те же. «Свой агрегатор» по сути: справочник отелей и сопоставление, переходники и склейка, которые строятся уже на шаге 0.
 
-#### Эскиз целевой архитектуры (вход для колонки «Архитектура»)
-```mermaid
-flowchart LR
-    B[Браузер] --> GW[Gateway]
-    GW -->|/api/v1/supply| SUP[Supplier]
-    GW --> BKG[Booking]
-    BKG -- gRPC GetOfferSnapshot, ActualizeOffer --> SUP
-    subgraph SUP_IN[Supplier внутри]
-      REG[Реестр источников] --> HOST[Хост переходников<br/>очередь и лимитер на источник]
-      HOST --> A1[Переходник: демо в формате агрегатора]
-      HOST --> A2[Переходник: демо в формате оператора]
-      HOST -.-> A3[Переходник: Tourvisor, Слетать, Библио Глобус, САМО, Мастер-Тур]
-      HOST --> NORM[Нормализация]
-      NORM --> MATCH[Склейка отелей и предложений]
-      MATCH --> PF[(Слепки «цена от»)]
-      MATCH --> SS[(Сессии поиска)]
-      MATCH --> REF[(Справочники, отели, сопоставления)]
-      HOST --> RUNS[(Журнал запусков и метрики)]
-    end
-    SUP --> PG[(PostgreSQL travel_supplier)]
-```
-
-**Сервис Supplier** (новый, .NET 10, база `travel_supplier`): реестр источников, переходники, наши справочники и отели с сопоставлениями, слепки «цена от», сессии поиска, предложения, актуализация, журнал запусков. Один сервис, а не сервис на оператора (решение 8) и не часть Catalog (решение 10). Catalog остаётся для авторских туров без развития. Booking хранит снимок предложения.
-
-**Контракт переходника** (эскиз):
-```csharp
-public interface ISourceAdapter
-{
-    SourceCapabilities Capabilities { get; }          // OnlineSearch, PriceListExport, Actualize, HotelContent, HotOffers
-    Task<DictionaryPage> GetDictionaryAsync(DictionaryKind kind, string? cursor, CancellationToken ct); // страны, курорты, города вылета, питание, операторы, отели
-    Task<SearchHandle> StartSearchAsync(SourceSearchQuery query, CancellationToken ct);
-    Task<SearchPoll> PollSearchAsync(SearchHandle handle, CancellationToken ct);       // готовность, порция предложений
-    Task<PriceListPage> GetPriceListAsync(PriceListScope scope, string? cursor, CancellationToken ct); // для выгрузки прайс-листов
-    Task<ActualizedOffer> ActualizeAsync(SourceOfferRef offer, CancellationToken ct);  // итоговая цена, рейсы, наличие мест
-    Task<SourceHealth> CheckHealthAsync(CancellationToken ct);
-}
-```
-Переходник только переводит формат источника в общий; лимиты, повторы, расписания, журнал и метрики делает хост. Источник с поиском (агрегатор, САМО) и источник с выгрузкой (Библио Глобус) реализуют разные возможности одного контракта. Набор тестов контракта одинаков для всех переходников.
-
-**Нормализация и склейка.**
-- Справочники: код источника сопоставляется с нашей записью (страна, курорт, город вылета, питание по единой шкале RO, BB, HB, FB, AI, UAI).
-- Отели: через агрегатора отели уже склеены между операторами. Отель из нового источника сопоставляется с нашим по оценке: страна и курорт, нормализованное название, звёзды, координаты в радиусе 300 м. Выше порога склеивается сам, ниже уходит в очередь на подтверждение администратору; спорное никогда не склеивается само.
-- Предложения: ключ склейки = наш отель, оператор, город вылета, дата, ночи, тип номера по нашей шкале, питание, размещение (состав), перелёт включён или нет. Одинаковое предложение одного оператора из двух источников показывается один раз: берётся прямой источник, если его ответ свежее срока годности, иначе агрегатор (решение 11). Одинаковые по сути предложения разных операторов в клиентской выдаче сворачиваются в самое дешёвое; менеджер видит все.
-
-**Слепки «цена от».** Ключ: отель, город вылета, неделя вылета, корзина ночей (6-8, 9-11, 12-14), базовый состав два взрослых; значения: минимальная цена, питание, время получения, срок годности (6 часов). Наполняются: фоновым сбором по расписанию в пределах бюджета; побочно из каждого онлайн-поиска (бесплатно); горящими турами и выгрузкой прайс-листов (не тратят лимит Tourvisor). Просроченный слепок показывается с отметкой времени или скрывается, но цена из него никогда не идёт в заявку.
-
-**Онлайн-поиск.** Клиент опрашивает наш сервис, а не агрегатора. Сессия поиска общая по ключу запроса на 15 минут: тот же запрос от другого посетителя не тратит лимит. Одновременно к источнику не больше 8 активных поисков, остальные ждут в очереди; опрос источника раз в 2 секунды, обрыв через 30 секунд с тем, что успело прийти. Результаты сессий: в памяти с вытеснением и в нежурналируемой таблице PostgreSQL с очисткой по сроку; Redis не обязателен (решение 13).
-
-**Снимок предложения в заявке.**
-```mermaid
-sequenceDiagram
-    participant C as Клиент
-    participant GW as Gateway
-    participant S as Supplier
-    participant SRC as Источник
-    participant BK as Booking
-    participant M as Менеджер
-    C->>GW: POST /supply/searches
-    GW->>S: старт сессии (или общая сессия по ключу)
-    S->>SRC: старт поиска, опрос
-    C->>GW: GET /supply/searches/{id}
-    GW-->>C: предложения без источника
-    C->>GW: POST /booking/requests (offerId, состав)
-    GW->>BK: создать заявку
-    BK->>S: gRPC ActualizeOffer + GetOfferSnapshot
-    S->>SRC: актуализация
-    S-->>BK: снимок: отель, даты, ночи, состав, номер, питание, рейсы, цена, оператор, источник, ссылка
-    BK-->>C: заявка создана (снимок без источника)
-    M->>GW: GET заявки
-    GW-->>M: снимок с источником, оператором и ссылкой
-```
-Снимок хранится навсегда с заявкой; карточка заявки в чате (#430), отзывы (#279) и экраны заявки (#120) читают его, а не каталог. Если актуализация не удалась, заявка создаётся со снимком из поиска и пометкой «цена не подтверждена»: менеджер уточняет сам.
-
-**Видимость источника (решение 9).** Клиентская и служебная проекции разные на уровне сервиса: клиентский ответ не содержит источник, оператора, коды и ссылки; номер предложения непрозрачный; картинки отдаются через наш адрес, без домена источника. Служебная проекция доступна ролям менеджера и администратора и проверяется тестом на каждый клиентский путь.
-
-**Методы (эскиз).**
-| Где | Метод | Кто | Что |
-|---|---|---|---|
-| REST | `GET /supply/dictionaries/{kind}` | все | справочники для формы поиска |
-| REST | `GET /supply/hotels?countryId&resortId&departureCityId&stars&page` | все | отели с «ценой от» из слепков |
-| REST | `GET /supply/hotels/{id}` | все | отель и календарь «цена от» |
-| REST | `POST /supply/searches` | все, с лимитом | старт или присоединение к сессии: отели или направление, город вылета, даты, ночи, взрослые, возраст детей, питание |
-| REST | `GET /supply/searches/{id}?after={cursor}` | все | готовность в процентах и порция предложений, клиентская проекция |
-| REST | `POST /supply/offers/{offerId}/actualize` | вошедший клиент, с лимитом | итоговая цена и рейсы |
-| REST | `GET /supply/staff/offers/{offerId}` | менеджер, администратор | источник, оператор, коды, ссылка |
-| REST | `GET, PUT /supply/admin/sources`, `POST /supply/admin/sources/{id}/runs`, `GET /supply/admin/runs` | администратор | источники, расписания, запуск вручную, журнал |
-| REST | `GET /supply/admin/mappings?state=pending`, `POST /supply/admin/mappings/{id}/confirm` и `/reject` | администратор | очередь спорных сопоставлений |
-| gRPC | `GetOfferSnapshot(offer_id)`, `ActualizeOffer(offer_id)` | Booking | снимок для заявки |
-| gRPC | `GetHotelSummaries(hotel_ids)` | Booking, позже отзывы | название, курорт, звёзды |
-
-**Расписания на источник (по умолчанию):** справочники и отели раз в сутки ночью; слепки по популярным направлениям каждые 6 часов в пределах бюджета; горящие туры каждый час (если источник умеет); проверка состояния раз в 5 минут.
-
-**Метрики** (журнал запусков в базе и структурированные логи; панель в #121):
-- по источнику: запросы в минуту, израсходованный суточный бюджет в процентах, доля ошибок, задержка старта и полного ответа поиска (медиана и 95-й процентиль), доля обрывов по 30 секундам;
-- актуализация: доля успешных, расхождение цены между поиском и актуализацией в процентах;
-- склейка: доля предложений с сопоставленным отелем, длина очереди спорных сопоставлений, доля свёрнутых дублей;
-- слепки: число записей, доля просроченных, возраст самой старой записи по популярным направлениям;
-- поиск: доля попаданий в общую сессию, время до первых результатов, число сессий в очереди;
-- заявки: доля заявок с неподтверждённой ценой.
-
-**Объёмы и нагрузка (оценка, уточняется на реальном источнике).**
-- Справочники: около 100 стран, несколько тысяч курортов, до 100 городов вылета; отелей у агрегатора десятки тысяч (точное число не проверено). Сопоставлений: отели, умноженные на число источников.
-- Слепки: 3000 активно продаваемых отелей, 3 города вылета, 12 недель вперёд, 3 корзины ночей: около 324 тысяч записей, примерно 50 МБ данных и около 100 МБ с индексами на диске.
-- Суточный бюджет Tourvisor 3000 поисковых запросов: около 1800 на поиск посетителей, 750 на фоновые слепки, 450 на актуализации. Фон: 10 стран, 3 города вылета, 6 окон по две недели на 3 месяца вперёд = 180 поисков на полный проход, то есть проход каждые 6 часов. Горящие туры лимит не тратят.
-- Поток: средний поиск идёт около 20 секунд; 8 одновременных поисков дают около 24 поисков в минуту, а опрос раз в 2 секунды даёт не больше 240 запросов в минуту при пределе 300. Средняя дневная нагрузка (около 2 поисков в минуту) далеко ниже потолка; узкое место - суточный бюджет, его закрывает общая сессия по ключу запроса.
-- Цели: список отелей из слепков быстрее 300 мс (95-й процентиль), первые предложения быстрее 5 секунд, полный ответ до 30 секунд, актуализация до 15 секунд.
-
-**Память тестового сервера.** Свободно около 1,7 ГиБ. Предел контейнера Supplier 384 МиБ. Сессии поиска в памяти ограничены: до 30 сессий по 2000 компактных предложений (около 400 байт), около 24 МБ, остальное в нежурналируемой таблице. Очереди внутри процесса, без брокера (решение 12). Запас после Supplier около 1,3 ГиБ; рост базы около 200 МБ на диске без изменения настроек PostgreSQL.
+#### Эскиз целевой архитектуры
+Доведён до раздела [«Архитектура»](#архитектура).
 
 #### Целевая модель на понятийном уровне
 | Понятие | Что это | Живёт |
@@ -250,7 +144,305 @@ sequenceDiagram
 - **Инфраструктура:** новый контейнер и база `travel_supplier` в `docker/init-db.sql`, предел памяти 384 МиБ.
 
 ## Архитектура
-Будет заполнено в колонке «Архитектура» (вход: эскиз в «Для архитектуры»).
+Утверждаемый блок архитектуры эпика. Исследование и обоснование: «Для архитектуры» выше. Решения 16-25 в «Решениях».
+
+### Что меняется: было и станет
+| | Было | Станет |
+|---|---|---|
+| Сервисы | Gateway, Identity, Catalog, Booking, Chat, Media | плюс **Supplier** (слой источников); Catalog без изменений |
+| Базы | пять баз в одном PostgreSQL | плюс `travel_supplier` |
+| Заявка | предмет только авторский тур (`TourId`) | предмет «авторский тур» или «предложение» со снимком |
+| gRPC | Booking → Catalog, Identity | плюс Booking → Supplier (`GetOfferSnapshot`, `GetHotelSummaries`) |
+| Gateway | маршруты пяти сервисов | плюс `/api/v1/supply/*`: публичный, служебный, административный |
+| Фронт | | без изменений |
+
+```mermaid
+flowchart LR
+    B[Браузер] --> NG[nginx] --> GW[Gateway]
+    GW -->|/api/v1/supply/*| SUP[Supplier]
+    GW --> BKG[Booking]
+    GW --> CAT[Catalog]
+    BKG -- gRPC GetOfferSnapshot --> SUP
+    BKG -- gRPC --> CAT
+    SUP --> PG[(PostgreSQL travel_supplier)]
+    BKG --> PG2[(PostgreSQL travel_booking)]
+    subgraph SUPIN[Supplier внутри]
+      API[REST и gRPC] --> Q[Поиск, слепки, справочники]
+      Q --> HOST[Хост переходников<br/>лимитер, бюджет, очередь, расписание]
+      HOST --> AD1[demo-aggregator]
+      HOST --> AD2[demo-pricelist]
+      HOST -.-> ADN[реальные переходники<br/>в #123 и #290]
+      HOST --> J[Журнал запусков и метрики]
+    end
+```
+
+### Устройство сервиса Supplier
+Проекты как у остальных сервисов: `TravelAgency.Supplier.API`, `.Application`, `.Domain`, `.Infrastructure`, `.UnitTests`, `.IntegrationTests`; переходники в `TravelAgency.Supplier.Adapters` (по папке на переходник), общий набор тестов контракта в `TravelAgency.Supplier.Adapters.ContractTests`. REST на порту 8080, gRPC на 8081 с сервисным токеном, как у Booking. Время только через `TimeProvider`. Логи через общий Serilog с идентификатором корреляции. Один экземпляр; фоновые задачи как `BackgroundService` внутри процесса.
+
+### Контракт переходника
+```csharp
+public interface ISourceAdapter
+{
+    string AdapterType { get; }                 // "demo-aggregator", "demo-pricelist", позже "tourvisor", "sletat", "bgoperator"
+    SourceCapabilities Capabilities { get; }    // флаги: Dictionaries, Hotels, OnlineSearch, PriceList, Actualize, HotOffers
+
+    Task<DictionaryPage> GetDictionaryAsync(DictionaryKind kind, string? cursor, CancellationToken ct);
+    Task<HotelPage> GetHotelsAsync(string? countryCode, string? cursor, CancellationToken ct);
+    Task<SearchHandle> StartSearchAsync(SourceSearchQuery query, CancellationToken ct);
+    Task<SearchPoll> PollSearchAsync(SearchHandle handle, CancellationToken ct);
+    Task<PriceListPage> GetPriceListAsync(PriceListScope scope, string? cursor, CancellationToken ct);
+    Task<HotOfferPage> GetHotOffersAsync(HotOfferScope scope, CancellationToken ct);
+    Task<ActualizeResult> ActualizeAsync(SourceOfferRef offer, CancellationToken ct);
+    Task<SourceHealth> CheckHealthAsync(CancellationToken ct);
+}
+
+public enum DictionaryKind { Countries, Resorts, DepartureCities, Meals, Operators, HotelCategories, Currencies }
+
+public sealed record DictionaryItem(string Code, string Name, string? ParentCode, IReadOnlyDictionary<string, string> Extra);
+public sealed record DictionaryPage(IReadOnlyList<DictionaryItem> Items, string? NextCursor);
+
+public sealed record SourceHotel(string Code, string Name, string CountryCode, string ResortCode,
+    int? Stars, double? Latitude, double? Longitude);
+public sealed record HotelPage(IReadOnlyList<SourceHotel> Items, string? NextCursor);
+
+public sealed record SourceSearchQuery(string DepartureCityCode, string CountryCode,
+    IReadOnlyList<string> ResortCodes, IReadOnlyList<string> HotelCodes,
+    DateOnly DateFrom, DateOnly DateTo, int NightsFrom, int NightsTo,
+    int Adults, IReadOnlyList<int> ChildAges, IReadOnlyList<string> MealCodes, int? StarsFrom);
+public sealed record SearchHandle(string SourceSearchId, DateTimeOffset StartedAt);
+public sealed record SearchPoll(int ProgressPercent, bool Completed, IReadOnlyList<SourceOffer> Offers, string? Cursor);
+
+public sealed record SourceOffer(
+    string SourceOfferRef, string OperatorCode, string HotelCode,
+    string DepartureCityCode, DateOnly DepartureDate, int Nights,
+    int Adults, IReadOnlyList<int> ChildAges,
+    string RoomName, string? RoomTypeCode, string? AccommodationCode, string MealCode,
+    bool FlightIncluded, decimal Price, string Currency, decimal? PriceRub,
+    Availability Hotel, Availability FlightThere, Availability FlightBack,
+    bool InstantConfirm, string? SourceTourUrl);
+public enum Availability { Unknown, Available, OnRequest, None }
+
+public sealed record PriceListScope(string DepartureCityCode, string CountryCode, DateOnly DateFrom, DateOnly DateTo);
+public sealed record PriceListPage(IReadOnlyList<SourceOffer> Offers, string? NextCursor);
+public sealed record HotOfferScope(string DepartureCityCode, string? CountryCode);
+public sealed record HotOfferPage(IReadOnlyList<SourceOffer> Offers);
+
+public sealed record SourceOfferRef(string Value);   // непрозрачная строка источника
+public sealed record ActualizeResult(ActualizeStatus Status, SourceOffer? Offer,
+    IReadOnlyList<FlightSegment> Flights, IReadOnlyList<Surcharge> Surcharges, decimal? TotalPrice, string? Currency);
+public enum ActualizeStatus { Confirmed, PriceChanged, NotAvailable, Failed }
+public sealed record FlightSegment(string Direction, string Carrier, string FlightNumber,
+    string FromAirport, string ToAirport, DateTime DepartsAtLocal, DateTime ArrivesAtLocal);
+public sealed record Surcharge(string Name, decimal Amount, string Currency);
+public sealed record SourceHealth(bool Ok, string? Message);
+```
+- Переходник только переводит формат. Не умеющий метод возвращает `NotSupportedException`, хост сверяется с `Capabilities` и не вызывает его.
+- Ошибки переходника три вида: `SourceUnavailableException` (повторить позже), `SourceRateLimitedException` (остановить источник до сброса окна), `SourceContractException` (данные не по контракту, в журнал, без повтора).
+- Ключи и пароли источника переходник получает из настроек окружения (`Sources__<code>__...`), не из базы и не из журнала.
+
+### Хост переходников: лимиты, бюджет, очередь, расписание
+- **На источник:** ограничитель в минуту (скользящее окно, `per_minute_limit`), не больше `max_concurrent_searches` активных поисков (по умолчанию 8), остальное в очереди внутри процесса (`System.Threading.Channels`, ёмкость 100; при переполнении ответ 503 с `Retry-After`).
+- **Суточный бюджет** (`daily_budget`, для Tourvisor 3000) делится на доли: посетители 60 %, фон 25 %, актуализация 15 %. Сутки считаются в часовом поясе источника (`budget_timezone`, по умолчанию Europe/Moscow). Счётчик в базе, атомарное увеличение перед запросом. Порядок отказа: сначала фон, потом поиск посетителей (ответ из общей сессии или слепков с отметкой «поиск временно недоступен»), последней актуализация. Неизрасходованная доля фона после 18:00 отдаётся посетителям.
+- **Расписание** по таблице `source_schedules`: справочники и отели раз в сутки в 03:00, слепки каждые 6 часов, горящие каждый час (если умеет), проверка состояния каждые 5 минут. Ручной запуск: `POST /supply/admin/sources/{id}/runs`.
+- **Повторы:** до 3 попыток с паузой 2, 4, 8 секунд только для `SourceUnavailableException`; три провала подряд выключают источник на 10 минут (размыкатель), запись в журнал.
+- **Таймауты:** вызов переходника 30 секунд, поиск целиком 30 секунд с тем, что успело прийти.
+
+### Нормализация и склейка
+```mermaid
+flowchart TD
+    IN[Отель из источника] --> M1{Есть в hotel_mappings?}
+    M1 -- да --> USE[Наш отель]
+    M1 -- нет --> SC[Оценка кандидатов]
+    SC --> T{Оценка}
+    T -- "0,85 и выше, один кандидат" --> AUTO[Склеить сам, state=auto]
+    T -- "0,60-0,85 или несколько" --> PEND[state=pending, очередь администратору]
+    T -- "ниже 0,60" --> NEW[Новый наш отель, state=auto]
+    PEND --> ADM{Администратор}
+    ADM -- подтвердить --> CONF[state=confirmed]
+    ADM -- отклонить --> NEW2[Новый наш отель, state=rejected для кандидата]
+```
+- **Справочники:** `source_dictionary_map` сводит код источника к нашей записи. Новая страна, курорт или город вылета создаётся сразу; питание сводится к шкале RO, BB, HB, FB, AI, UAI по таблице соответствий переходника; неизвестное питание уходит в очередь администратору и до решения показывается как «другое».
+- **Оценка отеля:** страна обязательна; курорт совпал 0,2; нормализованное название (нижний регистр, без слов hotel, resort, spa, звёзд и знаков) по сходству триграмм 0,5; звёзды совпали 0,1; координаты ближе 300 м 0,2 (если есть у обоих). Пороги в настройках.
+- **Спорное:** пока отель в `pending`, его предложения показываются под отдельной записью отеля источника и не склеиваются; сам не склеивается никогда.
+- **Предложения:** ключ склейки `merge_key` = хеш (наш отель, оператор, город вылета, дата, ночи, тип номера по нашей шкале или нормализованное название номера, питание, взрослые и возраст детей, перелёт включён). Одинаковый ключ из двух источников: берётся источник с меньшим `priority` (прямой оператор 10, агрегатор 50, демо 90), если его ответ не старше срока годности; иначе другой. Клиентская выдача дополнительно сворачивает одинаковые предложения разных операторов (тот же ключ без оператора) в самое дешёвое; служебная показывает все.
+
+### Слепки «цена от»
+- Ключ: отель, город вылета, понедельник недели вылета, корзина ночей (1: 6-8, 2: 9-11, 3: 12-14); состав два взрослых.
+- Значения: минимальная цена в рублях, питание, оператор, источник, `offer_ref`, `received_at`, `expires_at` = `received_at` + 6 часов.
+- Наполнение: (1) фоновый проход по `price_from_scopes` (страна, город вылета, окно две недели) в пределах доли бюджета; (2) из каждого онлайн-поиска с составом два взрослых; (3) из выгрузки прайс-листов и горящих. Запись только если цена ниже текущей или текущая просрочена (`INSERT ... ON CONFLICT DO UPDATE WHERE`).
+- Чтение: список отелей отдаёт только непросроченные слепки; просроченный отель показывается без цены. Цена слепка никогда не идёт в заявку.
+- Очистка: раз в час удаляются слепки с прошедшей неделей вылета.
+
+### Онлайн-поиск и актуализация
+```mermaid
+sequenceDiagram
+    participant C as Клиент
+    participant S as Supplier
+    participant H as Хост
+    participant A as Переходник
+    C->>S: POST /supply/searches (запрос)
+    S->>S: query_key = хеш нормализованного запроса
+    alt есть живая сессия по ключу
+        S-->>C: 200 {searchId} существующей сессии
+    else новая
+        S->>H: поставить в очередь источника (доля «посетители»)
+        S-->>C: 202 {searchId}
+        H->>A: StartSearchAsync
+        loop каждые 2 с, до 30 с
+            H->>A: PollSearchAsync
+            H->>S: нормализация, склейка, запись в search_offers, слепки
+        end
+    end
+    C->>S: GET /supply/searches/{id}?after=cursor (каждые 1-2 с)
+    S-->>C: прогресс и порция предложений (клиентская проекция)
+```
+- Сессия живёт 15 минут (`expires_at`), результаты в нежурналируемых таблицах; горячие сессии в памяти (не больше 30, вытеснение по давности), остальное читается из таблицы.
+- Источники опрашиваются параллельно, каждый со своей очередью; прогресс сессии = среднее по источникам.
+- **Актуализация** (`POST /supply/offers/{offerId}/actualize`, только вошедший, 5 в минуту на пользователя): берёт предложение из сессии, вызывает `ActualizeAsync` (доля «актуализация»), сохраняет результат в `search_offers.actualized` на 10 минут; повторный вызов в эти 10 минут не тратит бюджет.
+
+### Снимок предложения в заявке
+- **Booking:** `CreateBookingRequest` получает необязательное `OfferId` (взаимоисключающее с `TourId`) и `Party` (взрослые, возраст детей). Для предложения Booking вызывает `GetOfferSnapshot(offer_id, actualize: true)` и пишет снимок.
+- **Миграция Booking:** `bookings.tour_id` становится необязательным; новое поле `subject_kind` (`tour` по умолчанию для существующих строк, `offer`); таблица `booking_offer_snapshots` (`booking_id` первичный ключ, `schema_version`, `public_json`, `staff_json`, `price_confirmed`, `actualized_at`, `created_at`). Существующие заявки не меняются (решение 6).
+- **Чтение:** у заявки общий блок предмета `Subject` (вид, название, дата начала, дата окончания, ночи) для обоих видов; его берут страница заявки, карточка в чате (#430) и отзывы (#279). Служебные поля отдаются только менеджеру и администратору.
+- **Неудачная актуализация:** заявка создаётся со снимком из поиска, `price_confirmed = false`. Если предложения уже нет в сессии (прошло 15 минут), ответ 409 «предложение устарело, повторите поиск».
+
+### Видимость источника
+- Две проекции на уровне Application: `OfferPublicDto` и `OfferStaffDto`; клиентский маршрут физически не может вернуть служебную (разные типы, разные контроллеры).
+- В клиентской проекции нет: источника, оператора, `source_offer_ref`, `source_tour_url`, кодов источника, домена картинок. `offerId` - случайный `Guid` нашей сессии.
+- Картинки отеля в этом эпике только условные из демо-источника; реальные (в #123) отдаются через наш адрес.
+- В Booking `staff_json` отдаётся только ролям Manager и Admin; тест на каждый клиентский путь проверяет отсутствие слов и полей источника в ответе.
+
+### Программный интерфейс
+Публичный маршрут Gateway `supply-public-route` (без входа, лимит 30 запросов в минуту с адреса), `supply-client-route` (вошедший), `supply-staff-route` (Manager, Admin), `supply-admin-route` (Admin).
+
+| Метод | Доступ | Вход | Выход |
+|---|---|---|---|
+| `GET /supply/dictionaries/{kind}` | все | `kind`: countries, resorts, departure-cities, meals | `[{id, name, parentId}]` |
+| `GET /supply/hotels` | все | `countryId`, `resortId?`, `departureCityId`, `weekFrom?`, `nightsBucket?`, `stars?`, `page`, `pageSize` (до 50) | `{items:[{hotelId, name, resort, stars, priceFrom:{amountRub, meal, week, nightsBucket, receivedAt}}], total}` |
+| `GET /supply/hotels/{id}` | все | `departureCityId?` | отель и календарь «цена от» по неделям |
+| `POST /supply/searches` | все | `{departureCityId, countryId, resortIds[], hotelIds[], dateFrom, dateTo, nightsFrom, nightsTo, adults, childAges[], meals[], starsFrom?}`; даты не дальше 365 дней, ночи 1-30, взрослые 1-6, дети до 3 | 202 или 200 `{searchId}` |
+| `GET /supply/searches/{id}` | все | `after?` | `{progress, completed, offers:[{offerId, hotelId, hotelName, departureDate, nights, roomName, meal, flightIncluded, priceRub, availability, instantConfirm}], cursor}` |
+| `POST /supply/offers/{offerId}/actualize` | вошедший | | `{status, priceRub, flights[], surcharges[], availability}` |
+| `GET /supply/staff/offers/{offerId}` | Manager, Admin | | клиентские поля плюс `source{code, name}`, `operator{code, name}`, `sourceOfferRef`, `sourceTourUrl`, все свёрнутые варианты |
+| `GET /supply/admin/sources`, `PUT /supply/admin/sources/{id}` | Admin | включение, приоритет, лимиты, доли бюджета, расписания | источники с состоянием и бюджетом |
+| `POST /supply/admin/sources/{id}/runs` | Admin | `{jobKind}` | `{runId}` |
+| `GET /supply/admin/runs` | Admin | `sourceId?`, `status?`, `page` | журнал запусков |
+| `GET /supply/admin/mappings` | Admin | `state=pending`, `kind`: hotel или meal | спорные с кандидатами и оценкой |
+| `POST /supply/admin/mappings/{id}/confirm`, `/reject` | Admin | `{hotelId?}` | |
+| `GET /supply/admin/metrics` | Admin | | сводка метрик за сутки |
+
+gRPC `supplier.proto` (порт 8081, сервисный токен):
+```proto
+service SupplierService {
+  rpc GetOfferSnapshot (GetOfferSnapshotRequest) returns (GetOfferSnapshotResponse);
+  rpc GetHotelSummaries (GetHotelSummariesRequest) returns (GetHotelSummariesResponse);
+}
+message GetOfferSnapshotRequest { string offer_id = 1; bool actualize = 2; int32 adults = 3; repeated int32 child_ages = 4; }
+message GetOfferSnapshotResponse {
+  enum Status { OK = 0; NOT_FOUND = 1; EXPIRED = 2; NOT_AVAILABLE = 3; }
+  Status status = 1;
+  OfferSnapshot snapshot = 2;
+}
+message OfferSnapshot {
+  int32 schema_version = 1;
+  string offer_id = 2;
+  HotelSummary hotel = 3;
+  string departure_city = 4;
+  string departure_date = 5;        // ГГГГ-ММ-ДД
+  string return_date = 6;
+  int32 nights = 7;
+  int32 adults = 8;
+  repeated int32 child_ages = 9;
+  string room_name = 10;
+  string meal_code = 11;
+  string meal_name = 12;
+  bool flight_included = 13;
+  repeated Flight flights = 14;
+  string price_rub = 15;            // десятичное строкой
+  string price_original = 16;
+  string currency_original = 17;
+  repeated Surcharge surcharges = 18;
+  string hotel_availability = 19;   // available, on_request, none, unknown
+  string flight_availability = 20;
+  bool instant_confirm = 21;
+  bool price_confirmed = 22;
+  string received_at = 23;          // ISO 8601 UTC
+  string actualized_at = 24;
+  StaffInfo staff = 25;
+}
+message HotelSummary { string hotel_id = 1; string name = 2; string country = 3; string resort = 4; int32 stars = 5; }
+message Flight { string direction = 1; string carrier = 2; string number = 3; string from_airport = 4; string to_airport = 5; string departs_at_local = 6; string arrives_at_local = 7; }
+message Surcharge { string name = 1; string amount_rub = 2; }
+message StaffInfo { string source_code = 1; string source_name = 2; string operator_code = 3; string operator_name = 4; string source_offer_ref = 5; string source_tour_url = 6; }
+message GetHotelSummariesRequest { repeated string hotel_ids = 1; }   // не больше 100
+message GetHotelSummariesResponse { repeated HotelSummary hotels = 1; }
+```
+
+### Схема базы travel_supplier
+```mermaid
+erDiagram
+    sources ||--o{ source_schedules : ""
+    sources ||--o{ source_budget_days : ""
+    sources ||--o{ runs : ""
+    sources ||--o{ source_dictionary_map : ""
+    sources ||--o{ hotel_mappings : ""
+    countries ||--o{ resorts : ""
+    resorts ||--o{ hotels : ""
+    hotels ||--o{ hotel_mappings : ""
+    hotels ||--o{ price_from : ""
+    departure_cities ||--o{ price_from : ""
+    search_sessions ||--o{ search_offers : ""
+```
+| Таблица | Ключевые поля | Примечание |
+|---|---|---|
+| `sources` | `id`, `code` (уникальный), `kind` (aggregator, operator, demo), `adapter_type`, `name`, `enabled`, `priority`, `per_minute_limit`, `max_concurrent_searches`, `daily_budget`, `budget_shares` (jsonb), `budget_timezone`, `disabled_until` | без ключей и паролей |
+| `source_schedules` | `source_id`, `job_kind` (dictionaries, hotels, price_from, hot_offers, health), `interval_minutes` или `daily_at`, `enabled`, `next_run_at` | |
+| `source_budget_days` | `source_id`, `day`, `share`, `used` | первичный ключ из трёх полей |
+| `runs` | `id`, `source_id`, `job_kind`, `started_at`, `finished_at`, `status`, `items_in`, `items_upserted`, `requests_used`, `error_kind`, `error_message` (до 1000 знаков) | хранится 30 дней |
+| `operators`, `source_operators` | наш оператор; код оператора у источника | |
+| `countries`, `resorts`, `departure_cities`, `meal_types` | наши справочники | `meal_types` заполняется миграцией |
+| `source_dictionary_map` | `source_id`, `kind`, `source_code`, `target_id`, `state` (auto, confirmed, pending, rejected) | уникальный (`source_id`, `kind`, `source_code`) |
+| `hotels` | `id`, `name`, `normalized_name`, `country_id`, `resort_id`, `stars`, `latitude`, `longitude` | индекс триграмм по `normalized_name` (расширение `pg_trgm`) |
+| `hotel_mappings` | `id`, `source_id`, `source_hotel_code`, `hotel_id`, `candidate_hotel_id`, `score`, `state`, `raw` (jsonb), `reviewed_by`, `reviewed_at` | уникальный (`source_id`, `source_hotel_code`) |
+| `price_from_scopes` | `source_id`, `country_id`, `departure_city_id`, `enabled` | что собирать в фоне |
+| `price_from` | первичный ключ (`hotel_id`, `departure_city_id`, `week_start`, `nights_bucket`); `price_rub`, `meal_code`, `operator_id`, `source_id`, `offer_ref`, `received_at`, `expires_at` | индекс (`departure_city_id`, `week_start`), (`expires_at`) |
+| `search_sessions` | `id`, `query_key`, `query` (jsonb), `status`, `progress`, `source_states` (jsonb), `created_at`, `expires_at` | нежурналируемая |
+| `search_offers` | `offer_id`, `session_id`, `merge_key`, `hotel_id`, `source_id`, `operator_id`, `price_rub`, `public_json`, `staff_json`, `actualized_json`, `actualized_until`, `received_at` | нежурналируемая; индекс (`session_id`, `price_rub`) |
+
+Все времена в UTC (`timestamptz`), даты вылета `date`. Миграции EF Core в Supplier, применяются при старте (`ASPNETCORE_RUN_MIGRATIONS=true`), как у остальных сервисов; первая миграция включает `CREATE EXTENSION IF NOT EXISTS pg_trgm`. Нежурналируемые таблицы задаются в миграции вручную (`CREATE UNLOGGED TABLE`).
+
+### Метрики и логи
+- Счётчики через `System.Diagnostics.Metrics` (`Meter` «TravelAgency.Supplier»): `supplier_source_requests_total{source, method, outcome}`, `supplier_source_latency_ms{source, method}`, `supplier_budget_used{source, share}`, `supplier_search_sessions_active`, `supplier_search_shared_hits_total`, `supplier_actualize_total{outcome}`, `supplier_actualize_price_delta_percent`, `supplier_mapping_pending`, `supplier_price_from_expired_ratio`, `supplier_offers_merged_total`.
+- Внешнего сборщика метрик в системе нет: сводка за сутки считается по `runs` и счётчикам в памяти и отдаётся `GET /supply/admin/metrics`; панель в #121.
+- Логи: общий Serilog, идентификатор корреляции; на каждый вызов переходника одна строка (источник, метод, длительность, результат, израсходованный бюджет). В логи не пишутся ключи, пароли, персональные данные состава (только число взрослых и детей).
+
+### Развёртывание на тестовом сервере
+- Новый сервис `supplier-service` в `docker/docker-compose.yml`: порт `5060:8080`, `mem_limit: 384m` и `deploy.resources.limits.memory: 384M`, `DOTNET_gcServer=0`, `DOTNET_GCHeapHardLimitPercent=70`; `ConnectionStrings__SupplierDb` на базу `travel_supplier`, сервисный токен gRPC, настройки JWT; `depends_on: postgres`.
+- База: строка `CREATE DATABASE travel_supplier;` в `docker/init-db.sql` для чистой установки; на существующем сервере базу создаёт первая миграция (у пользователя базы есть право создания).
+- Gateway: кластер `supplier-cluster`, четыре маршрута, проверка состояния `HealthCheckEndpoints__Supplier`. Booking: `GrpcClients__SupplierServiceUrl=http://supplier-service:8081`.
+- Деплой: проверка после выкатки в `deploy.yml` дополняется вызовом `GET /api/v1/supply/dictionaries/countries`.
+- Память: свободно около 1,7 ГиБ; после Supplier около 1,3 ГиБ. Если память кончится, первым уменьшается число сессий в памяти, а не предел контейнера.
+- Демо-источники включены на тестовом сервере настройкой `Sources__demo-aggregator__Enabled=true` и `Sources__demo-pricelist__Enabled=true`; на будущем боевом выключены.
+
+### Тестирование без зависимости от текущего времени
+- Везде `TimeProvider`; в тестах `FakeTimeProvider` с фиксированной точкой отсчёта; сроки годности, сутки бюджета, расписания, срок сессий проверяются продвижением фальшивых часов.
+- Демо-источники детерминированы: данные строятся из зерна и даты «сегодня» из `TimeProvider`; даты вылета считаются от неё (например, «через 14 дней»), а не записаны календарём. Задержки ответа и доля ошибок задаются настройкой, в тестах нулевые.
+- Набор тестов контракта переходника запускается для каждого переходника.
+- Интеграционные тесты на PostgreSQL через Testcontainers, как в Booking и Chat; gRPC через общий тестовый каркас Kestrel.
+- Тест видимости: для каждого клиентского метода ответ не содержит полей и значений источника и оператора.
+- Сценарий на тестовом сервере через шлюз: поиск, актуализация, заявка, служебный просмотр.
+
+### Риски
+| Риск | Что делаем |
+|---|---|
+| Формат реального агрегатора отличается от демо | демо повторяет открытую документацию Tourvisor; контракт уже покрывает поиск с опросом и выгрузку |
+| Суточного бюджета не хватает | общая сессия по ключу, слепки из поиска, доли бюджета, сначала отказывает фон |
+| Неверная автосклейка отелей | высокий порог, спорное в очередь, никогда не склеивается само; отмена через администратора |
+| Источник отвечает медленно или падает | таймаут 30 секунд, повторы, размыкатель, каталог работает на слепках |
+| Утечка источника клиенту | разные типы проекций, тест на каждый клиентский путь, картинки через наш адрес |
+| Память сервера | предел 384 МиБ, ограниченные сессии в памяти, нежурналируемые таблицы |
+| Нежурналируемые таблицы теряются при сбое базы | это кэш на 15 минут; заявка хранит свой снимок в Booking |
+| Изменение заявки ломает старые пути | `TourId` путь не меняется, новое поле с умолчанием, тесты старых сценариев |
 
 ## Решения
 | Вопрос | Варианты | Выбрано | Почему | Дата |
@@ -270,17 +462,29 @@ sequenceDiagram
 | 13. Хранение сессий поиска | А: память с вытеснением и нежурналируемая таблица PostgreSQL; Б: Redis | Ведущий: А | Redis в системе необязателен; таблица переживает перезапуск | 2026-12-14 |
 | 14. Когда разрабатывать основу | А: после #91 по правилу «текущий эпик сначала»; Б: параллельно с #91 | Ведущий (владелец оставил решение за ведущим): А | Один поток проверок и слияний; #91 близок к завершению; #430 уже учитывает снимок | 2026-12-14 |
 | 15. Судьба соседних эпиков | А: #118 закрыть как вошедший в #254; #119-#123 и #290 переформулировать как следующие шаги (см. «Связи»); Б: оставить #118 открытым | Владелец 2026-12-14 17:25: А, при условии, что ничего не потеряется | Предмет #118 целиком в основе #254; сверка тела, комментариев и страницы #118 выполнена, недостающее перенесено в «Перенесено из #118» | 2026-12-14 |
+| 16. Как заявка хранит предложение | А: та же заявка Booking, `tour_id` необязательный, поле `subject_kind` и таблица снимка; Б: отдельная сущность «заявка на предложение» | Ведущий: А. Для записи архитектурного решения после поставки | Чат, отзывы, менеджер и кабинет уже работают с одной заявкой; новая сущность удвоила бы эти пути | 2026-12-14 |
+| 17. Формат снимка в Booking | А: `public_json` и `staff_json` с `schema_version`; Б: отдельные колонки на каждое поле | Ведущий: А. Для записи архитектурного решения после поставки | Снимок читается целиком и не ищется по полям; версия схемы позволяет расширять без миграций; служебная часть физически отделена | 2026-12-14 |
+| 18. Доли суточного бюджета и порядок отказа | А: посетители 60 %, фон 25 %, актуализация 15 %, сначала отказывает фон; Б: общий бюджет без долей | Ведущий: А, доли в настройках источника | Без долей фон или наплыв посетителей съедают актуализации, и заявки уходят с неподтверждённой ценой | 2026-12-14 |
+| 19. Граница суток бюджета | А: часовой пояс источника, по умолчанию Europe/Moscow; Б: UTC | Ведущий: А | Лимит агрегатора считается по его суткам | 2026-12-14 |
+| 20. Метод снимка для Booking | А: один gRPC `GetOfferSnapshot` с флагом актуализации; Б: два метода, актуализация и снимок | Ведущий: А | Один вызов, одна транзакция смысла; меньше гонок между актуализацией и чтением | 2026-12-14 |
+| 21. Метрики | А: `System.Diagnostics.Metrics` и сводка через административный метод; Б: сразу внешний сборщик метрик | Ведущий: А | Сборщика в системе нет, память сервера ограничена; счётчики совместимы с внешним сборщиком позже | 2026-12-14 |
+| 22. Доступ к поиску | А: поиск без входа с лимитом 30 запросов в минуту с адреса, актуализация только вошедшим; Б: поиск только вошедшим | Ведущий: А | Совпадает с «Ожиданиями» (поиск для всех); дорогая актуализация защищена входом и лимитом | 2026-12-14 |
+| 23. Склейка отелей | А: автосклейка от оценки 0,85 при одном кандидате, 0,60-0,85 в очередь администратору; Б: всё через администратора | Ведущий: А, пороги в настройках | Через агрегатора отели уже склеены; ручная проверка всего не выдержит десятков тысяч отелей | 2026-12-14 |
+| 24. Отказоустойчивость источника | А: таймаут 30 секунд, до 3 повторов, размыкатель на 10 минут после 3 провалов; Б: без повторов | Ведущий: А | Не перегружает источник при сбое и не тратит бюджет впустую | 2026-12-14 |
+| 25. Демо-источники | А: включены только на тестовом сервере настройкой; Б: всегда включены | Ведущий: А | Условные цены не должны попасть на боевой сайт | 2026-12-14 |
 
 ## Разбиение
-Будет заполнено в колонке «Разбиение». Предварительный список подготовительных фич (уточняется в колонке «Архитектура»):
+Заполняется в колонке «Разбиение» после утверждения архитектуры: тогда создаются страницы фич, задачи и брифы. Черновик разбиения (порядок, размер, тесты, зависимости):
 
-| Фича | Вид | Зачем |
-|---|---|---|
-| Каркас сервиса Supplier | бэк | сервис, база `travel_supplier`, проверка состояния, маршруты в Gateway, контейнер с пределом 384 МиБ |
-| Контракт переходника и хост | бэк | интерфейс, возможности, очередь, лимитер в минуту и суточный бюджет, расписания, журнал запусков, метрики, общий набор тестов контракта |
-| Демонстрационный источник в формате агрегатора | бэк | справочники, отели, поиск со стартом и опросом, актуализация, задержки и ошибки; данные детерминированы зерном, тесты не зависят от текущего времени |
-| Справочники, отели и сопоставление | бэк | наши справочники и отели, загрузка по расписанию, очередь спорных сопоставлений (только программный интерфейс) |
-| Второй демонстрационный источник и склейка | бэк | источник в формате выгрузки оператора; склейка отелей и предложений без дублей, приоритет источника |
-| Слепки «цена от» | бэк | хранение, фоновый сбор в бюджете, наполнение из поиска, срок годности, список отелей с ценой |
-| Онлайн-поиск и актуализация | бэк | сессии, общая сессия по ключу, клиентская и служебная проекции, лимиты |
-| Снимок предложения в заявке | бэк | предмет «предложение» в Booking, gRPC `GetOfferSnapshot` и `ActualizeOffer`, служебная ссылка на источник |
+| № | Фича | Вид | Размер | Тесты | Зависит от | Что меняем |
+|---|---|---|---|---|---|---|
+| 1 | Каркас сервиса Supplier | бэк | Крупная | поправить существующие | нет | проекты сервиса, база `travel_supplier` и первая миграция со справочником питания, проверка состояния, порты 8080 и 8081, контейнер с пределом 384 МиБ, кластер и маршруты Gateway, проверка в деплое |
+| 2 | Контракт переходника и хост | бэк | Крупная | сначала сценарии | 1 | `ISourceAdapter` и модели, реестр источников и расписания, лимитер, суточный бюджет с долями, очередь, повторы и размыкатель, журнал запусков, метрики, общий набор тестов контракта, административные методы источников и запусков |
+| 3 | Демонстрационный источник в формате агрегатора | бэк | Малая | сначала сценарии | 2 | переходник `demo-aggregator`: справочники, отели, поиск со стартом и опросом, актуализация, горящие; детерминирован зерном и часами |
+| 4 | Справочники, отели и сопоставление | бэк | Крупная | сначала сценарии | 3 | наши справочники и отели, `source_dictionary_map`, `hotel_mappings` с оценкой и очередью, загрузка по расписанию, `GET /supply/dictionaries`, административные методы сопоставлений |
+| 5 | Онлайн-поиск и актуализация | бэк | Крупная | сначала сценарии | 4 | сессии с общим ключом, нежурналируемые таблицы, склейка предложений одного источника и свёртка, клиентская и служебная проекции, методы поиска и актуализации, лимиты Gateway |
+| 6 | Слепки «цена от» | бэк | Крупная | сначала сценарии | 5 | `price_from` и `price_from_scopes`, фоновый проход в доле бюджета, запись из поиска и горящих, очистка, `GET /supply/hotels` и `GET /supply/hotels/{id}` |
+| 7 | Снимок предложения в заявке | бэк | Крупная | сначала сценарии | 5 | `supplier.proto` и `GetOfferSnapshot`, `GetHotelSummaries`; миграция Booking (`subject_kind`, необязательный `tour_id`, `booking_offer_snapshots`), заявка по `OfferId`, блок `Subject`, служебные поля только сотрудникам |
+| 8 | Второй демонстрационный источник и склейка между источниками | бэк | Крупная | сначала сценарии | 4, 5, 6 | переходник `demo-pricelist` в формате выгрузки оператора; склейка отелей двух источников с очередью спорных, склейка предложений по приоритету источника, слепки из прайс-листа |
+
+Порядок поставки: 1, 2, 3, 4, 5, затем 6 и 7 (не пересекаются по файлам, можно подряд в любом порядке), затем 8. Все фичи серверные, экранов нет. Разработка начинается только по просьбе владельца и не раньше завершения #91.
