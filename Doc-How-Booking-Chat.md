@@ -9,7 +9,7 @@
 | 1 | клиент | `POST /bookings { tourId, comment }` | `New` (0) |
 | 2 | менеджер | `POST /bookings/{id}/take { expectedManagerId: null }`: становится ответственным | без изменений |
 | 3 | менеджер | `PATCH /bookings/{id}/status { newStatus: 1 }` | `InProgress` (1) |
-| 4 | клиент и ответственный менеджер | чат: `SendMessage(bookingId, "Можно на неделю позже?")` | без изменений |
+| 4 | клиент и ответственный менеджер | диалог: `POST chat/conversations/me/messages` или `POST chat/conversations/{id}/messages` с `bookingId` и `clientMessageId` | без изменений |
 | 5 | менеджер | `POST /bookings/{id}/proposal { notes }` | без изменений, у заявки появилось предложение |
 | 6 | менеджер | `PATCH …/status { newStatus: 2 }` | `ProposalSent` (2) |
 | 7 | клиент | `POST /bookings/{id}/confirm { proposalId }` | `Confirmed` (3) |
@@ -47,13 +47,13 @@ stateDiagram-v2
 
 ## Чат заявки
 
-Чат один на клиента с агентством. Карточка заявки показывает только сообщения со ссылкой на эту заявку.
+Чат один на клиента с агентством. Карточка заявки показывает тот же диалог, отфильтрованный по этой заявке (`bookingId`), со ссылкой «Весь диалог» на раздел «Сообщения».
 
-1. Фронтенд загружает историю `GET /chat/booking/{bookingId}/messages`.
-2. Открывает соединение SignalR `/chat/hubs/chat` (одно на открытую заявку) и вызывает `JoinBookingGroup`.
-3. Отправка: `SendMessage`. Сервер сохраняет сообщение и шлёт `MessageReceived` группе `booking_{id}`.
+1. Фронтенд открывает чат клиента: `GET chat/conversations/me` у клиента, `GET chat/clients/{clientId}/conversation` у сотрудника.
+2. Загружает ленту `GET chat/conversations/{id}/messages?bookingId=…` и открывает одно соединение SignalR на вкладку (`JoinConversation`).
+3. Отправка: `POST …/messages` с `clientMessageId` и `bookingId`; эхо `MessageCreated` сводится со своим сообщением по `clientMessageId`. Если чата ещё нет, его создаёт первое сообщение.
 
-Каждый вызов Chat проверяет доступ у Booking (`ValidateBookingAccess`): читать может клиент этой заявки или любой Manager и Admin.
+Каждый вызов Chat проверяет доступ: клиент только к своему чату, менеджер и администратор к любому. Подробно: [Chat](Doc-Chat#чаты-клиента-с-агентством). Вызовы `GET chat/booking/{id}/messages`, `JoinBookingGroup` и `SendMessage` по заявке фронтенд больше не использует.
 
 ## Ответственный менеджер
 
@@ -74,8 +74,8 @@ stateDiagram-v2
 
 | Кто | Страница |
 |---|---|
-| клиент | `/dashboard/bookings`, `/dashboard/bookings/:id` |
-| менеджер, админ | `/manager/bookings`, `/manager/bookings/:id` |
+| клиент | `/dashboard/bookings`, `/dashboard/bookings/:id`, `/dashboard/messages` |
+| менеджер, админ | `/manager/bookings`, `/manager/bookings/:id`, `/manager/messages` (админ ещё `/admin/messages`) |
 
 ## Чего пока нет
 
