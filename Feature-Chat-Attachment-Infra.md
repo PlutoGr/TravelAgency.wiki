@@ -1,6 +1,6 @@
 # Фича: инфраструктура файлов чата: антивирус и лимит 26 МБ
 
-Эпик: [Epic-Chat](Epic-Chat). Задача: #431. Размер: Крупная. Вид: бэк. Тесты: без новых.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat). Задача: [#431](https://github.com/PlutoGr/TravelAgency/issues/431). Размер: Крупная. Вид: бэк. Тесты: без новых. Документация: [Инфраструктура](Doc-Infrastructure#антивирус-clamav), [Media](Doc-Media), [Gateway](Doc-Gateway), [Архитектура](Doc-Architecture), [Публичный API](Doc-Public-API). PR: [#437](https://github.com/PlutoGr/TravelAgency/pull/437).
 
 Эталон: нет. Пример направления, не вёрстка для копирования.
 
