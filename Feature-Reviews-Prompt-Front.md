@@ -15,9 +15,11 @@
 - публичная страница `/managers/:id` ([страница менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/279/manager.html))
 - встроенный блок на завершённой заявке ([заявка](https://github.com/PlutoGr/TravelAgency/wiki/mocks/279/booking.html))
 
-Зависит от: #460. Когда: после #91.
 
-Соседние фичи: [Feature-Reviews-Core](Feature-Reviews-Core) (#460), [Feature-Reviews-Thread-Front](Feature-Reviews-Thread-Front) (#463), [Feature-Reviews-Admin-Front](Feature-Reviews-Admin-Front) (#465), [Feature-Reviews-Invite-Front](Feature-Reviews-Invite-Front) (#468), [Feature-Reviews-Public-Front](Feature-Reviews-Public-Front) (#469), [Feature-Reviews-Chat-Front](Feature-Reviews-Chat-Front) (#472).
+Единый стиль с чатом: Требование владельца 2026-12-14 20:15 (решение 46): поле ввода комментария и ответа, отображение сообщений и ответов, кнопки отправки и прочие общие элементы выглядят так же, как в чатах эпика #91, или максимально похоже, и собираются из общих компонентов переписки, вынесенных из чата фичей #477, а не из копий. Прикрепление картинок появится позже вместе с фото в отзывах и тогда тоже берётся из общих компонентов чата. В этой фиче это касается: поле комментария и кнопка «Отправить» в блоке оценки.
+Зависит от: #460, #477 (общие компоненты переписки из чата). Когда: после #91.
+
+Соседние фичи: [Feature-Reviews-Core](Feature-Reviews-Core) (#460), [Feature-Reviews-Thread-Front](Feature-Reviews-Thread-Front) (#463), [Feature-Reviews-Admin-Front](Feature-Reviews-Admin-Front) (#465), [Feature-Reviews-Invite-Front](Feature-Reviews-Invite-Front) (#468), [Feature-Reviews-Public-Front](Feature-Reviews-Public-Front) (#469), [Feature-Reviews-Chat-Front](Feature-Reviews-Chat-Front) (#472), [Feature-Shared-Conversation-Components](Feature-Shared-Conversation-Components) (#477).
 
 ### Сценарии
 - Нажатие на звезду отправляет оценку сразу, окно раскрывается до комментария; ошибка возвращает звёзды и показывает сообщение

@@ -14,9 +14,11 @@
 - баннер в кабинете ([кабинет клиента](https://github.com/PlutoGr/TravelAgency/wiki/mocks/279/cabinet.html))
 - раздел «Мои отзывы» с состояниями и «Добавить пару слов» ([кабинет клиента](https://github.com/PlutoGr/TravelAgency/wiki/mocks/279/cabinet.html))
 
-Зависит от: #461, #467. Когда: после #91.
 
-Соседние фичи: [Feature-Reviews-Prompt-Front](Feature-Reviews-Prompt-Front) (#461), [Feature-Reviews-Invitations](Feature-Reviews-Invitations) (#467).
+Единый стиль с чатом: Требование владельца 2026-12-14 20:15 (решение 46): поле ввода комментария и ответа, отображение сообщений и ответов, кнопки отправки и прочие общие элементы выглядят так же, как в чатах эпика #91, или максимально похоже, и собираются из общих компонентов переписки, вынесенных из чата фичей #477, а не из копий. Прикрепление картинок появится позже вместе с фото в отзывах и тогда тоже берётся из общих компонентов чата. В этой фиче это касается: поле комментария в окне после поездки и правка отзыва в «Моих отзывах».
+Зависит от: #461, #467, #477 (общие компоненты переписки из чата). Когда: после #91.
+
+Соседние фичи: [Feature-Reviews-Prompt-Front](Feature-Reviews-Prompt-Front) (#461), [Feature-Reviews-Invitations](Feature-Reviews-Invitations) (#467), [Feature-Shared-Conversation-Components](Feature-Shared-Conversation-Components) (#477).
 
 ### Сценарии
 - Окно открывается не больше одного за сеанс браузера и сообщает popup-shown

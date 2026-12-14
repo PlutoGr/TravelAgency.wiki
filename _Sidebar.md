@@ -122,6 +122,7 @@
 - [Фича: Право писать о менеджере по переписке](Feature-Reviews-Chat-Right)
 - [Фича: Отель в отзыве и оценка отеля](Feature-Reviews-Hotel)
 - [Фича: Отзывы об отеле на странице отеля](Feature-Reviews-Hotel-Front)
+- [Фича: Общие компоненты переписки из чата для отзывов](Feature-Shared-Conversation-Components)
 - [Фича: аккаунт и сервер профиля](Feature-Profile-Account)
 - [Фича: стабильность Tk14/Tk15 ConfirmAndCancel по часам](Feature-Account-Link-Tk14-Clock)
 - [Фича: деплой без кода не гоняет тесты; тесты не зависят от часов](Feature-Timeless-Tests-And-Docs-Deploy)

@@ -14,9 +14,11 @@
 - кнопки «Полезно», «Ответить», «Пожаловаться» ([страница менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/279/manager.html))
 - страница «Отзывы обо мне» в кабинете менеджера ([кабинет менеджера](https://github.com/PlutoGr/TravelAgency/wiki/mocks/279/manager-cabinet.html))
 
-Зависит от: #461, #462. Когда: после #91.
 
-Соседние фичи: [Feature-Reviews-Prompt-Front](Feature-Reviews-Prompt-Front) (#461), [Feature-Reviews-Thread-Complaints](Feature-Reviews-Thread-Complaints) (#462), [Feature-Reviews-Public-Front](Feature-Reviews-Public-Front) (#469).
+Единый стиль с чатом: Требование владельца 2026-12-14 20:15 (решение 46): поле ввода комментария и ответа, отображение сообщений и ответов, кнопки отправки и прочие общие элементы выглядят так же, как в чатах эпика #91, или максимально похоже, и собираются из общих компонентов переписки, вынесенных из чата фичей #477, а не из копий. Прикрепление картинок появится позже вместе с фото в отзывах и тогда тоже берётся из общих компонентов чата. В этой фиче это касается: ветка ответов, поле ответа и кнопка отправки.
+Зависит от: #461, #462, #477 (общие компоненты переписки из чата). Когда: после #91.
+
+Соседние фичи: [Feature-Reviews-Prompt-Front](Feature-Reviews-Prompt-Front) (#461), [Feature-Reviews-Thread-Complaints](Feature-Reviews-Thread-Complaints) (#462), [Feature-Reviews-Public-Front](Feature-Reviews-Public-Front) (#469), [Feature-Shared-Conversation-Components](Feature-Shared-Conversation-Components) (#477).
 
 ### Сценарии
 - «Полезно» переключается и меняет счётчик; у своего отзыва кнопки нет; гость видит подсказку войти
