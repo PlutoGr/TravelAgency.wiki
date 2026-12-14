@@ -36,7 +36,7 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 Аватар (`purpose=avatar`): любой вошедший; jpeg/png/webp до 5 МБ; сервер делает квадрат 256×256, снимает EXIF; превью `a256`; файл сразу публичный; адрес `/api/v1/media/files/{id}/a256`. Загрузка идёт через Identity `POST /auth/me/avatar`.
 
-Содержимое файла проверяется: заявленный тип должен совпадать с настоящим, картинка должна читаться (ImageSharp). Превью сохраняются в формате оригинала. nginx пропускает тело до 12 МБ, больше получает 413.
+Содержимое файла проверяется: заявленный тип должен совпадать с настоящим, картинка должна читаться (ImageSharp). Превью сохраняются в формате оригинала. Тело запроса на загрузку принимают до 26 МиБ: nginx (`26m`), маршрут Gateway, Kestrel Gateway и Media (`RequestSizeLimit`, `RequestFormLimits`); больше получает 413 от nginx. Предел размера файла по назначению (`Upload:MaxFileSizeBytes`, 10 МБ) не менялся: файл от 10 до 26 МБ доходит до Media и получает 400. Другие пути `/api/` остаются на 12 МБ.
 
 В ответе нет адресов: фронтенд строит их сам по `id` (`src/utils/media.ts`).
 
@@ -119,5 +119,6 @@ PUT /api/v1/catalog/manage/tours/{id}/images
 | `Storage__ServiceUrl` | адрес хранилища, например `http://minio:9000` |
 | `Storage__AccessKey`, `Storage__SecretKey` | `<ключ доступа>`, `<секретный ключ>`; только в `.env` на сервере, см. [Секреты на сервере](Doc-Infrastructure#секреты-на-сервере) |
 | `Storage__BucketName` | `media` |
+| `ClamAv__Host`, `ClamAv__Port` | адрес clamd (в Docker `clamav` и `3310`, в `appsettings.json` Host пустой). Media пока не проверяет файлы; контейнер описан в [Где и как работает](Doc-Infrastructure#антивирус-clamav) |
 | `Upload__MaxFileSizeBytes`, `Upload__AllowedMimeTypes`, `Upload__ThumbnailWidths` | ограничения загрузки |
 | `GrpcSettings__InternalServiceToken` | сервисный токен gRPC |
