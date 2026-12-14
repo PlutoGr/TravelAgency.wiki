@@ -3,7 +3,7 @@
 Задача: #119.
 
 ## Связи с другими эпиками
-- Зависит от: [Epic-Supplier-Service](Epic-Supplier-Service).
+- Зависит от: [Epic-Tour-Import](Epic-Tour-Import) (#254, основа слоя источников; #118 вошёл в #254).
 - Параллельно с: [Epic-Offer-Booking](Epic-Offer-Booking).
 - Почему: выдача и карточка предложения опираются на Supplier; заявка оформляется с карточки.
 

@@ -3,7 +3,7 @@
 Задача: #123.
 
 ## Связи с другими эпиками
-- Зависит от: [Epic-Supplier-Service](Epic-Supplier-Service).
+- Зависит от: [Epic-Tour-Import](Epic-Tour-Import) (#254, основа слоя источников; #118 вошёл в #254).
 - Параллельно с: [Epic-Tour-Operators](Epic-Tour-Operators), [Epic-Tour-Import](Epic-Tour-Import).
 - Почему: первый реальный оператор проверяет каркас Supplier и открывает наращивание списка операторов.
 

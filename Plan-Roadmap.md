@@ -33,8 +33,8 @@
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | бизнес-анализ |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | бизнес-анализ |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
-| Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | бизнес-анализ |
-| Агрегация: Supplier и данные | [#118](https://github.com/PlutoGr/TravelAgency/issues/118) | [Epic-Supplier-Service](Epic-Supplier-Service) | в очереди |
+| Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | архитектура |
+| Агрегация: Supplier и данные | [#118](https://github.com/PlutoGr/TravelAgency/issues/118) | [Epic-Supplier-Service](Epic-Supplier-Service) | закрыт: вошёл в #254 |
 | Агрегация: поиск и карточка предложения | [#119](https://github.com/PlutoGr/TravelAgency/issues/119) | [Epic-Offer-Search](Epic-Offer-Search) | в очереди |
 | Агрегация: заявка на предложение оператора | [#120](https://github.com/PlutoGr/TravelAgency/issues/120) | [Epic-Offer-Booking](Epic-Offer-Booking) | в очереди |
 | Агрегация: источники, операторы, цена | [#121](https://github.com/PlutoGr/TravelAgency/issues/121) | [Epic-Sources-Pricing](Epic-Sources-Pricing) | в очереди |
@@ -61,7 +61,7 @@
 | Действия менеджера по брони (номер у оператора, договор) | в очереди | [#289](https://github.com/PlutoGr/TravelAgency/issues/289), [#120](https://github.com/PlutoGr/TravelAgency/issues/120) |
 | Оплата | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
 | Подтверждение и выдача документов / билетов | в очереди (упрощённо) | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) |
-| Туры от операторов в поиске (не только авторские) | в очереди | [#254](https://github.com/PlutoGr/TravelAgency/issues/254), [#118](https://github.com/PlutoGr/TravelAgency/issues/118)–[#123](https://github.com/PlutoGr/TravelAgency/issues/123), [#290](https://github.com/PlutoGr/TravelAgency/issues/290) |
+| Туры от операторов в поиске (не только авторские) | в очереди | [#254](https://github.com/PlutoGr/TravelAgency/issues/254), [#119](https://github.com/PlutoGr/TravelAgency/issues/119)–[#123](https://github.com/PlutoGr/TravelAgency/issues/123), [#290](https://github.com/PlutoGr/TravelAgency/issues/290) |
 
 Крупные эпики, без которых большой MVP не считается закрытым: **#289** (цикл бронирования), **#290** / **#123** (хотя бы прогресс по операторам и первый источник), **#254** (модель под импорт), плюс доведение уже открытого **#91** до состояния, достаточного для показа. Отзывы (#279), визуальный редизайн (#282), ИИ-агенты (#283) - желательны, но не блокируют сквозной маршрут, если помечены как опциональные на показе.
 

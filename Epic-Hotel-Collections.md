@@ -3,7 +3,7 @@
 Задача: #122.
 
 ## Связи с другими эпиками
-- Зависит от: [Epic-Supplier-Service](Epic-Supplier-Service), [Epic-Offer-Search](Epic-Offer-Search).
+- Зависит от: [Epic-Tour-Import](Epic-Tour-Import) (#254, основа слоя источников; #118 вошёл в #254), [Epic-Offer-Search](Epic-Offer-Search).
 - Параллельно с: [Epic-Tour-Operators](Epic-Tour-Operators).
 - Почему: подборки и витрина опираются на поиск и данные Supplier.
 

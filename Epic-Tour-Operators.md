@@ -4,7 +4,7 @@
 
 ## Связи с другими эпиками
 - Зависит от: [Epic-Tour-Import](Epic-Tour-Import), [Epic-First-Operator-Source](Epic-First-Operator-Source).
-- Параллельно с: [Epic-Supplier-Service](Epic-Supplier-Service).
+- Опирается на основу: [Epic-Tour-Import](Epic-Tour-Import) (#254; #118 вошёл в #254).
 - Почему: сводка по операторам опирается на модель импорта и первый реальный источник; каркас — Supplier.
 
 ## Бизнес и сценарии

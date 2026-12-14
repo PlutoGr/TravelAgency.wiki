@@ -3,7 +3,7 @@
 Задача: #120.
 
 ## Связи с другими эпиками
-- Зависит от: [Epic-Offer-Search](Epic-Offer-Search), [Epic-Supplier-Service](Epic-Supplier-Service).
+- Зависит от: [Epic-Offer-Search](Epic-Offer-Search), [Epic-Tour-Import](Epic-Tour-Import) (#254, основа слоя источников; #118 вошёл в #254).
 - Параллельно с: [Epic-Booking-Cycle](Epic-Booking-Cycle).
 - Почему: заявка с предложения оператора — часть полного цикла бронирования до показа.
 
