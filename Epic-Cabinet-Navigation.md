@@ -1,5 +1,7 @@
 # Эпик: навигация кабинета
 
+Сделано: [Фронтенд](Doc-Frontend); PR [#419](https://github.com/PlutoGr/TravelAgency/pull/419). Эпик закрыт по решению владельца 2026-12-14 11:26 (показ в «Демо»).
+
 Задача: [#382](https://github.com/PlutoGr/TravelAgency/issues/382).
 
 ## Исходные пожелания
