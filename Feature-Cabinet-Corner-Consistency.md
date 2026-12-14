@@ -1,6 +1,6 @@
 # Фича: единая шкала скруглений и согласованный вид кабинета
 
-Эпик: [Epic-Backlog](Epic-Backlog). Задача: [#424](https://github.com/PlutoGr/TravelAgency/issues/424). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
+Статус: сделано. Эпик: [Epic-Backlog](Epic-Backlog). Задача: [#424](https://github.com/PlutoGr/TravelAgency/issues/424). Размер: Малая. Вид: фронт. Тесты: поправить существующие. Документация: [Frontend](Doc-Frontend). PR: [#425](https://github.com/PlutoGr/TravelAgency/pull/425).
 
 Эталон: нет отдельного мока. Ориентир стиля: панели [профиля](Feature-Client-Profile) (28 px) и панель «Сообщений» в эталоне [#91](https://github.com/PlutoGr/TravelAgency/wiki/mocks/91/messages-manager.html) (16 px на планшете и компьютере, во всю площадь на телефоне). Пример направления, не вёрстка для копирования. Целевой вид бокового меню задан решением ниже.
 
