@@ -203,9 +203,9 @@
 |---|---|---|
 | Сервисы | Gateway, Identity, Catalog, Booking, Chat, Media (после #254 плюс Supplier) | плюс **Reviews** (отзывы, оценки, жалобы, ответы, настройки модерации) |
 | Базы | базы по одной на сервис в одном PostgreSQL | плюс `travel_reviews` |
-| gRPC | Booking → Catalog, Identity; Chat → Booking, Identity | плюс Reviews → Booking (`GetTripSubject`, `GetClientReviewContext`), Reviews → Identity (`GetUserSummaries`); позже Reviews → Chat (`HasStaffMessageToClient`) |
+| gRPC | Booking → Catalog, Identity; Chat → Booking, Identity | плюс Reviews → Booking (`GetTripSubject`, `GetClientReviewContext`), Reviews → Identity (`GetUsersSummary`, уже есть); позже Reviews → Chat (`HasStaffMessageToClient`) |
 | Booking | заявка и статус «Завершена», ответственный и история | два новых gRPC-метода только на чтение; позже событие «заявка завершена» в чат |
-| Identity | `GetUserSummary` по одному пользователю | пакетный `GetUserSummaries` и дата создания аккаунта в ответе |
+| Identity | `GetUserSummary` и пакетный `GetUsersSummary` (из #440) | только поле даты создания аккаунта в ответе |
 | Gateway | маршруты шести сервисов | плюс `/api/v1/reviews/*`: публичный, клиентский, для сотрудников, административный |
 | Фронт | заглушки отзывов на главной и в карточке тура | единый блок оценки, страницы «Все отзывы» и менеджера, окно после поездки, «Мои отзывы», кабинеты менеджера и администратора |
 | Catalog | | без изменений (тур в отзыве не участвует) |
@@ -218,7 +218,7 @@ flowchart LR
     GW --> BKG[Booking]
     GW --> CH[Chat]
     REV -- gRPC GetTripSubject, GetClientReviewContext --> BKG
-    REV -- gRPC GetUserSummaries --> ID[Identity]
+    REV -- gRPC GetUsersSummary --> ID[Identity]
     REV -. после #91: HasStaffMessageToClient .-> CH
     BKG -. после #91: событие заявка завершена, AppendSystemMessage .-> CH
     BKG -. после #254: отель из снимка .-> SUP[Supplier снимок и отели]
@@ -315,7 +315,7 @@ sequenceDiagram
     C->>G: PUT /reviews/rating (нажатие на звезду)
     G->>R: запрос с пользователем и ролью
     R->>B: GetTripSubject или GetClientReviewContext
-    R->>I: GetUserSummaries (имя, возраст аккаунта)
+    R->>I: GetUsersSummary (имя, возраст аккаунта)
     R->>R: права по виду, upsert по ключу
     R-->>C: 200 оценка сохранена
     C->>G: PATCH /reviews/id (комментарий, согласие)
@@ -382,7 +382,7 @@ message GetClientReviewContextRequest { string client_id = 1; int32 closed_since
 message GetClientReviewContextResponse { repeated string manager_ids = 1; repeated TripSubject closed_trips = 2; bool has_any_booking = 3; }
 ```
 - Booking собирает `TripSubject` из заявки, истории статусов (момент «Завершена»), истории назначений и общего блока `Subject` (решение #254: вид, название, даты, ночи). До #254 название берётся из Catalog по `TourId` (клиент gRPC в Booking уже есть), дат нет, отеля нет.
-- Identity: `rpc GetUserSummaries (GetUserSummariesRequest) returns (GetUserSummariesResponse)` (до 100 пользователей) и поле `created_at` в `UserSummaryResponse`; поле добавляется в конец нумерации, существующие вызовы не ломаются.
+- Identity: пакетный `GetUsersSummary` (до 100 пользователей) уже есть после #440; добавляется только поле `created_at` в `UserSummaryResponse` в конце нумерации, существующие вызовы не ломаются.
 - Chat, после #91: `rpc HasStaffMessageToClient (client_id, manager_id)` возвращает, писал ли менеджер клиенту в его чате (используется в праве писать о менеджере, решение 38). Системное сообщение «Заявка завершена. Как прошла поездка?» создаёт Booking через механизм #91 и #68 (событие в таблице исходящих событий Booking и `AppendSystemMessage` в Chat с ключом `booking-closed:{bookingId}`); Chat об отзывах ничего не знает, фронт по виду события рисует звёзды.
 
 ### Связь с отелем без и после #254
@@ -557,7 +557,7 @@ stateDiagram-v2
 | № | Фича | Вид | Размер | Тесты | Зависит от | Когда | Что меняем |
 |---|---|---|---|---|---|---|---|
 | 1 | Каркас сервиса Reviews | бэк | Крупная | поправить существующие | нет | после #91 | проекты сервиса, база `travel_reviews` и первая миграция (все таблицы и настройки по умолчанию), проверка состояния, порт 8080, контейнер с пределом 256 МиБ, кластер и четыре маршрута Gateway, проверка в деплое, проверка свободной памяти перед выкаткой |
-| 2 | Контракты Booking и Identity для отзывов | бэк | Крупная | сначала сценарии | нет | после #91 | `GetTripSubject` и `GetClientReviewContext` в Booking (название из Catalog, момент «Завершена» из истории статусов, менеджеры по истории), `GetUserSummaries` и дата создания аккаунта в Identity, тесты контрактов |
+| 2 | Контракты Booking и Identity для отзывов | бэк | Крупная | сначала сценарии | нет | после #91 | `GetTripSubject` и `GetClientReviewContext` в Booking (название из Catalog, момент «Завершена» из истории статусов, менеджеры по истории), дата создания аккаунта в ответе Identity, тесты контрактов |
 | 3 | Оценка и отзыв: запись, права, лимиты, чтение, сводки | бэк | Крупная | сначала сценарии | 1, 2 | после #91 | `PUT /reviews/rating`, `PATCH`, `DELETE`, `GET /reviews/context`, `GET /reviews/my`, публичные и клиентские чтение и сводка, пороги, кэш, права по трём видам, лимиты, состояние публикации по режиму (режим по умолчанию «сразу») |
 | 4 | Блок оценки, страница менеджера и оценка в заявке | фронт | Малая | поправить существующие | 3 | после #91 | единый `RatingPrompt` (окно, раскрытие, встроенный вид, телефон), карточка отзыва и сводка, публичная страница `/managers/:id`, блок на завершённой заявке; экраны «Эталона»: единый блок, страница менеджера, заявка |
 | 5 | Ответы, «Полезно», жалобы и автоскрытие | бэк | Крупная | сначала сценарии | 3 | после #91 | ветка ответов с ролями, голоса, жалобы с причинами и порогом, автоскрытие и его отключение после отклонения, `GET /reviews/staff/mine` |
