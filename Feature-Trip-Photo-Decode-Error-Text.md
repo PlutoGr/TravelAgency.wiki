@@ -1,6 +1,6 @@
 # Фича: русский текст ошибки для файла, который не читается как изображение
 
-Эпик: [Epic-Backlog](Epic-Backlog). Задача: #408. Размер: Малая. Вид: бэк. Тесты: поправить существующие. Фича-источник: [Feature-Profile-Card-Trip-Photos](Feature-Profile-Card-Trip-Photos), #381.
+Статус: сделано. Документация: [Doc-Identity](Doc-Identity); PR [#422](https://github.com/PlutoGr/TravelAgency/pull/422). Эпик: [Epic-Backlog](Epic-Backlog). Задача: [#408](https://github.com/PlutoGr/TravelAgency/issues/408). Размер: Малая. Вид: бэк. Тесты: поправить существующие. Фича-источник: [Feature-Profile-Card-Trip-Photos](Feature-Profile-Card-Trip-Photos), #381.
 
 Эталон: нет.
 
