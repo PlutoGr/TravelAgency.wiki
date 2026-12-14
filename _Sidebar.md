@@ -53,6 +53,7 @@
 - [Эпик: отзывы клиентов](Epic-Reviews)
 - [Эпик: визуальный редизайн](Epic-Visual-Redesign)
 - [Эпик: ИИ-агенты на сайте](Epic-Site-Agents)
+- [Эпик: ролевая модель и права менеджеров](Epic-Roles-And-Permissions)
 - [Отменено: разбор Tourvisor](Epic-Tour-Import-Research)
 - [Отменено: ТЗ агрегации](Epic-Tour-Import-TZ)
 - [Фича: почему выбирают нас](Feature-Home-Why-Us)
