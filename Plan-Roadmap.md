@@ -33,7 +33,7 @@
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | архитектура |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | бизнес-анализ |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
-| Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | архитектура |
+| Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | очередь (разбиение согласовано, готов к запуску) |
 | Агрегация: Supplier и данные | [#118](https://github.com/PlutoGr/TravelAgency/issues/118) | [Epic-Supplier-Service](Epic-Supplier-Service) | закрыт: вошёл в #254 |
 | Агрегация: поиск и карточка предложения | [#119](https://github.com/PlutoGr/TravelAgency/issues/119) | [Epic-Offer-Search](Epic-Offer-Search) | в очереди |
 | Агрегация: заявка на предложение оператора | [#120](https://github.com/PlutoGr/TravelAgency/issues/120) | [Epic-Offer-Booking](Epic-Offer-Booking) | в очереди |
