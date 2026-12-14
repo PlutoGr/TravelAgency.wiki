@@ -30,56 +30,57 @@
 
   var IVANOV = [
     { id: 1, day: 'Позавчера', by: 'client', time: '14:05', text: 'Здравствуйте! Хотим в Турцию в мае, подскажите, как лучше?', st: 'read', bk: null },
-    { id: 2, day: 'Позавчера', by: 'manager', time: '14:20', text: 'Здравствуйте! Уточню даты и бюджет, пришлю варианты.', st: 'read', bk: null },
+    { id: 2, day: 'Позавчера', by: 'manager', author: 'Анна Орлова', time: '14:20', text: 'Здравствуйте! Уточню даты и бюджет, пришлю варианты.', st: 'read', bk: null },
     { id: 3, day: 'Вчера', by: 'client', time: '18:02', text: 'Подскажите, можно ли в Анталью на неделю позже?', st: 'read', bk: null },
-    { id: 4, day: 'Вчера', by: 'manager', time: '18:24', text: 'Создала заявку по вашему запросу, дальше работаем в ней.', st: 'read', bk: '1042', card: '1042' },
+    { id: 4, day: 'Вчера', by: 'manager', author: 'Анна Орлова', time: '18:24', text: 'Создала заявку по вашему запросу, дальше работаем в ней.', st: 'read', bk: '1042', card: '1042' },
     { id: 5, day: 'Сегодня', by: 'client', time: '09:14', text: 'Вот отель, который понравился', st: 'read', bk: '1042', files: [{ kind: 'image', name: 'Отель_Сиде.jpg', size: '2,4 МБ' }] },
     { id: 6, day: 'Сегодня', by: 'client', time: '09:15', text: 'Паспорт отправил', st: 'read', bk: '1042', files: [{ kind: 'pdf', name: 'Скан паспорта.pdf', size: '1,2 МБ', scan: 'ok' }] },
-    { id: 7, day: 'Сегодня', by: 'manager', time: '09:20', text: 'Спасибо! Подготовлю предложение сегодня до обеда.', st: 'read', bk: '1042' },
-    { id: 8, day: 'Сегодня', by: 'manager', time: '09:31', text: 'Пока готовлю, посмотрите памятку туристу.', st: 'sent', bk: '1042', files: [{ kind: 'doc', name: 'Памятка туристу.docx', size: '340 КБ', scan: 'ok' }] },
+    { id: 7, day: 'Сегодня', by: 'manager', author: 'Анна Орлова', time: '09:20', text: 'Спасибо! Подготовлю предложение сегодня до обеда.', st: 'read', bk: '1042' },
+    { id: 8, day: 'Сегодня', by: 'manager', author: 'Анна Орлова', time: '09:31', text: 'Пока готовлю, посмотрите памятку туристу.', st: 'sent', bk: '1042', files: [{ kind: 'doc', name: 'Памятка туристу.docx', size: '340 КБ', scan: 'ok' }] },
     { id: 9, day: 'Сегодня', by: 'client', time: '09:36', text: 'Заполнил анкету', st: 'read', bk: '1042', files: [{ kind: 'exe', name: 'Анкета_туриста.exe', size: '3,1 МБ', scan: 'blocked' }] },
-    { id: 10, day: 'Сегодня', by: 'manager', time: '09:38', text: 'Анкету в таком формате открыть нельзя, пришлите, пожалуйста, в Word или PDF.', st: 'sent', bk: '1042' },
-    { id: 11, day: 'Сегодня', by: 'manager', time: '09:40', text: '', st: 'sent', bk: '1042', files: [{ kind: 'zip', name: 'Документы для визы.zip', size: '18,4 МБ', scan: 'checking' }] },
-    { id: 12, day: 'Сегодня', by: 'manager', time: '09:41', text: 'Нужна ли вам страховка?', st: 'sending', bk: '1042' },
-    { id: 13, day: 'Сегодня', by: 'manager', time: '09:41', text: 'Напомню про срок оплаты до пятницы.', st: 'failed', bk: '1042' }
+    { id: 10, day: 'Сегодня', by: 'manager', author: 'Игорь Волков', time: '09:38', text: 'Анна сейчас готовит предложение, я помогу с визой: анкету в таком формате открыть нельзя, пришлите, пожалуйста, в Word или PDF.', st: 'sent', bk: '1042' },
+    { id: 11, day: 'Сегодня', by: 'manager', author: 'Игорь Волков', time: '09:40', text: '', st: 'sent', bk: '1042', files: [{ kind: 'zip', name: 'Документы для визы.zip', size: '18,4 МБ', scan: 'checking' }] },
+    { id: 12, day: 'Сегодня', by: 'manager', author: 'Игорь Волков', time: '09:42', text: 'Список документов для визы пришлю следом.', st: 'read', bk: '1042' },
+    { id: 14, day: 'Сегодня', by: 'manager', author: 'Анна Орлова', time: '09:43', text: 'Нужна ли вам страховка?', st: 'sending', bk: '1042' },
+    { id: 13, day: 'Сегодня', by: 'manager', author: 'Анна Орлова', time: '09:44', text: 'Напомню про срок оплаты до пятницы.', st: 'failed', bk: '1042' }
   ];
   var CHATS = [
-    { id: 'ivanov', name: 'Сергей Иванов', tab: 'mine', online: true, typing: P.get('typing') !== '0', bks: ['1042', '1051'], unread: 2, msgs: IVANOV, prev: { text: 'Заполнил анкету', time: '09:36', by: 'client' } },
-    { id: 'smirnova', name: 'Елена Смирнова', tab: 'mine', online: true, typing: false, bks: ['1051'], unread: 0, msgs: [
+    { id: 'ivanov', name: 'Сергей Иванов', mine: true, online: true, typing: P.get('typing') !== '0', bks: ['1042', '1051'], unread: 2, msgs: IVANOV, prev: { text: 'Заполнил анкету', time: '09:36', by: 'client' } },
+    { id: 'smirnova', name: 'Елена Смирнова', mine: true, online: true, typing: false, bks: ['1051'], unread: 0, msgs: [
       { id: 1, day: 'Сегодня', by: 'client', time: '08:10', text: 'Добрый день! Можно ли поменять отель на более тихий?', st: 'read', bk: '1051' },
-      { id: 2, day: 'Сегодня', by: 'manager', time: '08:25', text: 'Конечно, подберу два варианта на выбор.', st: 'read', bk: '1051' }
-    ], prev: { text: 'Конечно, подберу два варианта на выбор.', time: '08:25', by: 'manager', st: 'read' }, listTyping: true },
-    { id: 'kuznetsov', name: 'Дмитрий Кузнецов', tab: 'mine', online: false, seen: 'был сегодня в 08:52', typing: false, bks: [], unread: 1, msgs: [
+      { id: 2, day: 'Сегодня', by: 'manager', author: 'Анна Орлова', time: '08:25', text: 'Конечно, подберу два варианта на выбор.', st: 'read', bk: '1051' }
+    ], prev: { text: 'Конечно, подберу два варианта на выбор.', time: '08:25', by: 'manager', author: 'Анна Орлова', st: 'read' }, listTyping: true },
+    { id: 'kuznetsov', name: 'Дмитрий Кузнецов', mine: false, lead: null, online: false, seen: 'был сегодня в 08:52', typing: false, bks: [], unread: 1, msgs: [
       { id: 1, day: 'Сегодня', by: 'client', time: '08:50', text: 'Здравствуйте! Хотим в Грузию в мае, подскажете, с чего начать?', st: 'read', bk: null }
     ], prev: { text: 'Здравствуйте! Хотим в Грузию в мае, подскажете, с чего начать?', time: '08:50', by: 'client' } },
-    { id: 'petrova', name: 'Ольга Петрова', tab: 'mine', online: false, seen: 'был вчера в 21:14', typing: false, bks: ['1042'], unread: 0, msgs: [
-      { id: 1, day: 'Вчера', by: 'manager', time: '17:00', text: 'Ваучеры во вложении, хорошей поездки!', st: 'read', bk: '1042', files: [{ kind: 'pdf', name: 'Ваучер.pdf', size: '640 КБ', scan: 'ok' }] }
-    ], prev: { text: 'Ваучер.pdf', time: 'Вчера', by: 'manager', st: 'read', file: true } },
-    { id: 'morozov', name: 'Павел Морозов', tab: 'mine', online: false, seen: 'был 12 декабря', typing: false, bks: [], unread: 0, msgs: [
+    { id: 'petrova', name: 'Ольга Петрова', mine: true, online: false, seen: 'был вчера в 21:14', typing: false, bks: ['1042'], unread: 0, msgs: [
+      { id: 1, day: 'Вчера', by: 'manager', author: 'Анна Орлова', time: '17:00', text: 'Ваучеры во вложении, хорошей поездки!', st: 'read', bk: '1042', files: [{ kind: 'pdf', name: 'Ваучер.pdf', size: '640 КБ', scan: 'ok' }] }
+    ], prev: { text: 'Ваучер.pdf', time: 'Вчера', by: 'manager', author: 'Анна Орлова', st: 'read', file: true } },
+    { id: 'morozov', name: 'Павел Морозов', mine: false, lead: null, online: false, seen: 'был 12 декабря', typing: false, bks: [], unread: 0, msgs: [
       { id: 1, day: '12 декабря', by: 'client', time: '16:00', text: 'Принято, спасибо', st: 'read', bk: null }
     ], prev: { text: 'Принято, спасибо', time: '12 дек', by: 'client' } },
-    { id: 'sokolova', name: 'Татьяна Соколова', tab: 'other', mgr: 'Игорь Волков', online: false, seen: 'был сегодня в 09:02', bks: ['1051'], unread: 0, msgs: [
+    { id: 'sokolova', name: 'Татьяна Соколова', mine: false, lead: 'Игорь Волков', online: false, seen: 'был сегодня в 09:02', bks: ['1051'], unread: 0, msgs: [
       { id: 1, day: 'Сегодня', by: 'client', time: '09:00', text: 'Когда придёт подтверждение от оператора?', st: 'read', bk: '1051' },
-      { id: 2, day: 'Сегодня', by: 'manager', time: '09:12', text: 'Ожидаем ответ до обеда, сообщу сразу.', st: 'read', bk: '1051' }
-    ], prev: { text: 'Ожидаем ответ до обеда, сообщу сразу.', time: '09:12', by: 'manager', st: 'read' } },
-    { id: 'lebedeva', name: 'Ирина Лебедева', tab: 'other', mgr: null, unassigned: true, online: true, bks: [], unread: 1, msgs: [
+      { id: 2, day: 'Сегодня', by: 'manager', author: 'Игорь Волков', time: '09:12', text: 'Ожидаем ответ до обеда, сообщу сразу.', st: 'read', bk: '1051' }
+    ], prev: { text: 'Ожидаем ответ до обеда, сообщу сразу.', time: '09:12', by: 'manager', author: 'Игорь Волков', st: 'read' } },
+    { id: 'lebedeva', name: 'Ирина Лебедева', mine: false, lead: null, online: true, bks: [], unread: 1, msgs: [
       { id: 1, day: 'Сегодня', by: 'client', time: '09:33', text: 'Здравствуйте! Хочу узнать про горящие туры на выходные.', st: 'read', bk: null }
     ], prev: { text: 'Здравствуйте! Хочу узнать про горящие туры на выходные.', time: '09:33', by: 'client' } },
-    { id: 'kim', name: 'Андрей Ким', tab: 'other', mgr: 'Мария Белова', online: true, bks: [], unread: 0, msgs: [
+    { id: 'kim', name: 'Андрей Ким', mine: false, lead: 'Мария Белова', online: true, bks: [], unread: 0, msgs: [
       { id: 1, day: 'Сегодня', by: 'client', time: '07:45', text: 'Скиньте, пожалуйста, программу тура', st: 'read', bk: null }
     ], prev: { text: 'Скиньте, пожалуйста, программу тура', time: '07:45', by: 'client' } },
-    { id: 'nikitin', name: 'Максим Никитин', tab: 'other', mgr: 'Игорь Волков', online: false, seen: 'был вчера', bks: [], unread: 0, msgs: [
-      { id: 1, day: 'Вчера', by: 'manager', time: '15:20', text: 'Договор во вложении', st: 'read', bk: null, files: [{ kind: 'doc', name: 'Договор.docx', size: '120 КБ', scan: 'ok' }] }
-    ], prev: { text: 'Договор.docx', time: 'Вчера', by: 'manager', st: 'read', file: true } }
+    { id: 'nikitin', name: 'Максим Никитин', mine: false, lead: 'Игорь Волков', online: false, seen: 'был вчера', bks: [], unread: 0, msgs: [
+      { id: 1, day: 'Вчера', by: 'manager', author: 'Игорь Волков', time: '15:20', text: 'Договор во вложении', st: 'read', bk: null, files: [{ kind: 'doc', name: 'Договор.docx', size: '120 КБ', scan: 'ok' }] }
+    ], prev: { text: 'Договор.docx', time: 'Вчера', by: 'manager', author: 'Игорь Волков', st: 'read', file: true } }
   ];
   if (ROLE === 'client') {
-    CHATS = [{ id: 'orlova', name: MANAGER, sub: 'Ваш менеджер', tab: 'mine', online: true, typing: P.get('typing') !== '0', bks: ['1042', '1051'], unread: 1, msgs: IVANOV, prev: { text: 'Анкету в таком формате открыть нельзя, пришлите, пожалуйста, в Word или PDF.', time: '09:38', by: 'manager' } }];
-    if (P.get('empty')) { CHATS = []; }
+    CHATS = [{ id: 'orlova', name: MANAGER, lead: MANAGER, mine: true, online: true, typing: P.get('typing') !== '0', bks: ['1042', '1051'], unread: 1, msgs: IVANOV, prev: { text: 'Анна сейчас готовит предложение, я помогу с визой: анкету в таком формате открыть нельзя, пришлите, пожалуйста, в Word или PDF.', time: '09:38', by: 'manager', author: 'Игорь Волков' } }];
+    if (P.get('empty')) { CHATS = [{ id: 'new', name: 'Турагентство', lead: null, isNew: true, mine: true, online: false, typing: false, bks: [], unread: 0, msgs: [], prev: { text: 'Напишите нам, заявка не нужна', time: '', by: 'client' } }]; }
   }
 
   var S = {
     tab: P.get('tab') === 'all' ? 'all' : 'mine',
-    chat: P.get('chat') || (ROLE === 'client' ? 'orlova' : 'ivanov'),
+    chat: P.get('chat') || (ROLE === 'client' ? (P.get('empty') ? 'new' : 'orlova') : 'ivanov'),
     view: P.get('view') === 'dialog' ? 'dialog' : 'list',
     q: P.get('q') || '',
     find: P.get('find') || '',
@@ -94,7 +95,7 @@
   if (P.get('chat')) S.view = 'dialog';
   if (P.get('find')) S.view = 'dialog';
   if (MODE === 'booking') S.view = 'dialog';
-  if (P.get('tab') === 'all' && !P.get('chat')) S.chat = 'sokolova';
+  if (P.get('tab') === 'all' && !P.get('chat')) S.chat = 'lebedeva';
 
   function chatById(id) { return CHATS.filter(function (c) { return c.id === id; })[0]; }
   function ownBy() { return ROLE === 'client' ? 'client' : 'manager'; }
@@ -105,7 +106,7 @@
       (dot ? '<span class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>' : '') + '</span>';
   }
   function ticks(st, own) {
-    if (st === 'read') return ic('check-check', 15, own ? 'text-sky-200' : 'text-sky-500');
+    if (st === 'read') return '<span title="' + (ROLE === 'client' ? 'Прочитано агентством' : 'Прочитано клиентом') + '" class="inline-flex">' + ic('check-check', 15, own ? 'text-sky-200' : 'text-sky-500') + '</span>';
     if (st === 'sent') return ic('check', 15, 'opacity-70');
     if (st === 'sending') return ic('clock', 13, 'opacity-70');
     return '';
@@ -113,16 +114,16 @@
   function visibleChats() {
     var q = S.q.toLowerCase();
     return CHATS.filter(function (c) {
-      if (ROLE !== 'client' && S.tab === 'mine' && c.tab !== 'mine') return false;
+      if (ROLE !== 'client' && S.tab === 'mine' && !c.mine) return false;
       if (!q) return true;
-      return c.name.toLowerCase().indexOf(q) >= 0;
+      return c.name.toLowerCase().indexOf(q) >= 0 || (c.lead || '').toLowerCase().indexOf(q) >= 0;
     });
   }
   function hits() {
     var q = S.q.toLowerCase(); var out = [];
     if (!q) return out;
     CHATS.forEach(function (c) {
-      if (ROLE !== 'client' && S.tab === 'mine' && c.tab !== 'mine') return;
+      if (ROLE !== 'client' && S.tab === 'mine' && !c.mine) return;
       c.msgs.forEach(function (m) {
         var t = (m.text || '') + ' ' + (m.files || []).map(function (f) { return f.name; }).join(' ');
         if (t.toLowerCase().indexOf(q) >= 0) out.push({ c: c, m: m, t: m.text || (m.files[0] && m.files[0].name) });
@@ -141,7 +142,7 @@
       var own = pv.by === ownBy();
       line = (own ? '<span class="shrink-0">' + ticks(pv.st || 'read', false) + '</span>' : '') +
         (pv.file ? ic('paperclip', 13, 'shrink-0') : '') +
-        '<span class="truncate">' + (own ? '<span class="text-warm-gray">Вы: </span>' : '') + esc(pv.text) + '</span>';
+        '<span class="truncate">' + (pv.by === 'manager' ? '<span class="text-warm-gray">' + esc(pv.author === MANAGER && ROLE !== 'client' ? 'Вы' : (pv.author || '').split(' ')[0]) + ': </span>' : '') + esc(pv.text) + '</span>';
     }
     var chips = '';
     if (ROLE !== 'client') {
@@ -149,7 +150,7 @@
       c.bks.forEach(function (b) { chips += '<span class="rounded-full bg-sand px-2 py-0.5 text-[11px] font-medium text-dark/70">#' + b + '</span>'; });
     }
     var name = c.name;
-    var sub = c.unassigned ? '<span class="rounded-full bg-terracotta/15 px-2 py-0.5 text-[11px] font-medium text-terracotta-dark">Без менеджера</span>' : c.tab === 'other' ? '<span class="flex items-center gap-1 text-[11px] text-warm-gray">' + ic('eye', 12) + 'Ведёт ' + esc(c.mgr) + '</span>' : (c.sub ? '<span class="text-[11px] text-warm-gray">' + esc(c.sub) + '</span>' : '');
+    var sub = ROLE === 'client' ? (c.lead ? '<span class="text-[11px] text-warm-gray">Ваш менеджер</span>' : '') : (S.tab === 'all' && c.lead ? '<span class="flex items-center gap-1 text-[11px] text-warm-gray">' + ic('user', 12) + 'Менеджер: ' + esc(c.lead) + '</span>' : '');
     return '<button type="button" data-act="open" data-id="' + c.id + '" class="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors ' + (active ? 'bg-primary/5 md:border-l-4 md:border-l-primary md:pl-3' : 'hover:bg-cream/70') + '">' +
       avatar(name, 'md', c.online) +
       '<span class="min-w-0 flex-1"><span class="flex items-baseline justify-between gap-2"><span class="truncate text-sm font-semibold text-dark">' + esc(name) + '</span><span class="shrink-0 text-[11px] ' + (c.unread ? 'font-semibold text-primary' : 'text-warm-gray') + '">' + esc(pv.time) + '</span></span>' +
@@ -160,8 +161,8 @@
   }
   function listHTML() {
     var cs = visibleChats();
-    var mineCount = CHATS.filter(function (c) { return c.tab === 'mine'; }).length;
-    var unreadMine = CHATS.filter(function (c) { return c.tab === 'mine'; }).reduce(function (a, c) { return a + c.unread; }, 0);
+    var mineCount = CHATS.filter(function (c) { return c.mine; }).length;
+    var unreadMine = CHATS.filter(function (c) { return c.mine; }).reduce(function (a, c) { return a + c.unread; }, 0);
     var tabs = '';
     if (ROLE !== 'client') {
       var tb = function (id, label, badge) {
@@ -169,8 +170,8 @@
         return '<button type="button" data-act="tab" data-id="' + id + '" class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ' + (on ? 'bg-white text-primary shadow-card' : 'text-dark/60 hover:text-dark') + '">' + label +
           (badge ? '<span class="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white">' + badge + '</span>' : '') + '</button>';
       };
-      tabs = '<div class="mt-3 flex gap-1 rounded-xl bg-sand p-1" role="tablist" aria-label="Список чатов">' + tb('mine', 'Мои клиенты', unreadMine) + tb('all', '<span>Все чаты<span class="md:hidden lg:inline"> агентства</span></span>', 0) + '</div>';
-      if (S.tab === 'all') tabs += '<p class="mt-2 flex items-start gap-1.5 text-xs text-warm-gray">' + ic('eye', 14, 'mt-0.5 shrink-0') + 'Чаты всех клиентов агентства. Чужие чаты открываются только для чтения.</p>';
+      tabs = '<div class="mt-3 flex gap-1 rounded-xl bg-sand p-1" role="tablist" aria-label="Список чатов">' + tb('mine', 'Мои', unreadMine) + tb('all', 'Общие', CHATS.filter(function (c) { return !c.mine; }).reduce(function (a, c) { return a + c.unread; }, 0)) + '</div>';
+      if (S.tab === 'all') tabs += '<p class="mt-2 flex items-start gap-1.5 text-xs text-warm-gray">' + ic('eye', 14, 'mt-0.5 shrink-0') + 'Все чаты агентства, в том числе новые клиенты без заявки. Писать может любой менеджер.</p>';
     }
     var h = hits();
     var body = '';
@@ -233,11 +234,11 @@
     var failed = m.st === 'failed' ? '<button type="button" data-act="noop" class="mt-1 flex cursor-pointer items-center gap-1 text-xs font-medium text-red-600 hover:underline">' + ic('circle-alert', 14) + 'Не отправлено. Повторить' + ic('refresh-cw', 13) + '</button>' : '';
     var sending = m.st === 'sending' ? '<p class="mt-1 text-right text-[11px] text-warm-gray">Отправляется…</p>' : '';
     var who = '';
-    if (first && own && c.tab === 'other' && c.mgr) who = '<p class="mb-0.5 text-right text-xs font-medium text-warm-gray">' + esc(c.mgr) + '</p>';
-    if (first && !own) who = '<p class="mb-0.5 text-xs font-medium text-warm-gray">' + esc(m.by === 'manager' ? MANAGER : (ROLE === 'client' ? CLIENT : (chatById(S.chat) || {}).name) || '') + '</p>';
+    var authorName = m.by === 'manager' ? (m.author || MANAGER) : (ROLE === 'client' ? CLIENT : ((chatById(S.chat) || {}).name || CLIENT));
+    if (first && (m.by === 'manager' || !own)) who = '<p class="mb-0.5 text-xs font-medium ' + (own ? 'text-right ' : '') + (m.by === 'manager' && m.author && m.author !== MANAGER ? 'text-terracotta-dark' : 'text-warm-gray') + '">' + esc(authorName) + (own && authorName === MANAGER ? ' <span class="font-normal">(вы)</span>' : '') + '</p>';
     var av;
     if (own) av = '';
-    else if (last) av = '<span class="mt-auto shrink-0">' + avatar(m.by === 'manager' ? MANAGER : ((chatById(S.chat) || {}).name || CLIENT), 'sm') + '</span>';
+    else if (last) av = '<span class="mt-auto shrink-0">' + avatar(authorName, 'sm') + '</span>';
     else av = '<span class="w-8 shrink-0"></span>';
     return '<div data-msg="' + m.id + '" class="flex gap-2 ' + (own ? 'flex-row-reverse' : 'flex-row') + '">' + av + '<div class="max-w-[85%] md:max-w-[72%] ' + (own ? 'flex flex-col items-end' : '') + '">' + who + bubble + failed + sending + '</div></div>';
   }
@@ -271,8 +272,8 @@
       }
       lastBk = m.bk;
       var prev = ms[i - 1], next = ms[i + 1];
-      var first = !prev || prev.by !== m.by || prev.day !== m.day || prev.bk !== m.bk;
-      var last = !next || next.by !== m.by || next.day !== m.day || next.bk !== m.bk;
+      var first = !prev || prev.by !== m.by || prev.author !== m.author || prev.day !== m.day || prev.bk !== m.bk;
+      var last = !next || next.by !== m.by || next.author !== m.author || next.day !== m.day || next.bk !== m.bk;
       var base = cnt; cnt += (m.text || '').toLowerCase().split(S.find.toLowerCase() || '\u0000').length - 1;
       var curLocal = S.find && matches[S.findIdx] && matches[S.findIdx].id === m.id ? S.findIdx - base : undefined;
       out += bubbleHTML(m, first, last, { cur: curLocal, base: 0 });
@@ -281,12 +282,6 @@
     return { html: out, matches: matches };
   }
   function composerHTML(c) {
-    if (c.unassigned && ROLE !== 'client') {
-      return '<div class="flex shrink-0 flex-col items-center gap-2 border-t border-sand bg-cream px-4 py-3 text-center sm:flex-row sm:justify-between sm:text-left"><span class="text-sm text-dark/80">Чат без менеджера. Новое обращение ждёт, пока его возьмёт менеджер.</span><button type="button" data-act="noop" class="cursor-pointer rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-button hover:bg-primary-light">Взять в работу</button></div>';
-    }
-    if (c.tab === 'other' && ROLE !== 'client') {
-      return '<div class="shrink-0 border-t border-sand bg-cream px-4 py-3 text-center text-sm text-warm-gray"><span class="inline-flex items-center gap-2">' + ic('eye', 16) + 'Чат ведёт ' + esc(c.mgr) + '. Вы только читаете переписку.</span></div>';
-    }
     var pend = '';
     if (S.pend) {
       pend = '<div class="flex gap-2 overflow-x-auto px-4 pt-3">' +
@@ -307,15 +302,16 @@
       return '<div class="flex h-full flex-col"><div class="flex min-h-0 flex-1 flex-col items-center justify-center px-8 text-center"><span class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sand text-warm-gray">' + ic('message-circle', 30) + '</span><h2 class="font-heading text-lg font-semibold text-dark">Напишите вашему менеджеру</h2><p class="mt-2 max-w-sm text-sm text-warm-gray">Заявка для этого не нужна. Расскажите, куда хотите поехать: менеджер ответит здесь и при необходимости создаст заявку сам. Вся переписка и файлы сохранятся в этом чате.</p></div>' + composerHTML({}) + '</div>';
     }
     var res = messagesHTML(c);
-    var status = c.typing ? '<span class="font-medium text-primary">печатает…</span>' : c.online ? '<span class="text-emerald-600">в сети</span>' : '<span class="text-warm-gray">' + esc(c.seen || 'не в сети') + '</span>';
+    var status = c.isNew ? '' : c.typing ? '<span class="font-medium text-primary">печатает…</span>' : c.online ? '<span class="text-emerald-600">в сети</span>' : '<span class="text-warm-gray">' + esc(c.seen || 'не в сети') + '</span>';
     var title = c.name;
-    var role = ROLE === 'client' ? 'Ваш менеджер' : (c.tab === 'other' ? (c.mgr ? 'Менеджер: ' + c.mgr : 'Без менеджера') : 'Клиент');
+    var role = ROLE === 'client' ? (c.lead ? 'Ваш менеджер' : 'Ответим здесь') : 'Клиент' + (!c.mine && c.lead ? ' · менеджер: ' + c.lead : '');
+    var roleSep = status ? ' · ' : '';
     var back = MODE === 'booking' ? '' : '<button type="button" data-act="back" aria-label="Назад к списку чатов" class="-ml-2 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-dark/70 hover:bg-sand md:hidden">' + ic('chevron-left', 24) + '</button>';
     var createBk = '';
-    if (ROLE !== 'client' && !c.bks.length && c.tab === 'mine') createBk = '<button type="button" data-act="noop" class="hidden cursor-pointer items-center gap-1.5 rounded-xl bg-terracotta px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark sm:inline-flex">' + ic('plus', 16) + 'Создать заявку</button>';
+    if (ROLE !== 'client' && !c.bks.length) createBk = '<button type="button" data-act="noop" class="hidden cursor-pointer items-center gap-1.5 rounded-xl bg-terracotta px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark sm:inline-flex">' + ic('plus', 16) + 'Создать заявку</button>';
     var head = '<div class="flex shrink-0 items-center gap-3 border-b border-sand bg-white px-3 py-3 md:px-4">' + back +
       '<button type="button" data-act="noop" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left" aria-label="Открыть краткую карточку: ' + esc(title) + '">' + avatar(title, 'md', c.online && !c.typing) +
-      '<span class="min-w-0 flex-1"><span class="block truncate font-heading text-sm font-semibold text-dark">' + esc(title) + '</span><span class="block truncate text-xs">' + status + '<span class="text-warm-gray"> · ' + esc(role) + '</span></span></span></button>' + createBk +
+      '<span class="min-w-0 flex-1"><span class="block truncate font-heading text-sm font-semibold text-dark">' + esc(title) + '</span><span class="block truncate text-xs">' + status + '<span class="text-warm-gray">' + roleSep + esc(role) + '</span></span></span></button>' + createBk +
       '<button type="button" data-act="find" aria-label="Поиск в диалоге" class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-dark/70 transition-colors hover:bg-sand ' + (S.find ? 'bg-sand text-primary' : '') + '">' + ic('search', 20) + '</button>' +
       (MODE === 'booking' ? '<a href="messages-client.html" class="hidden shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-sand sm:flex">Все сообщения' + ic('arrow-right', 15) + '</a>' : '') + '</div>';
     var findBar = '';
@@ -330,11 +326,11 @@
       chips = '<div class="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-sand bg-white px-3 py-2 md:px-4"><span class="shrink-0 text-xs text-warm-gray">Показать:</span>' + fb('all', 'Все сообщения') + c.bks.map(function (b) { return fb(b, 'Заявка #' + b); }).join('') + fb('none', 'Без заявки') + '</div>';
     }
     if (MODE === 'booking') {
-      chips = '<div class="flex shrink-0 items-center justify-between gap-2 border-b border-sand bg-cream px-3 py-2 text-xs text-dark/70 md:px-4"><span class="flex min-w-0 items-center gap-1.5">' + ic('briefcase', 14, 'shrink-0 text-primary') + '<span class="truncate">' + (S.allBk ? 'Весь диалог с менеджером' : 'Сообщения по заявке #1042') + '</span></span><button type="button" data-act="allbk" class="shrink-0 cursor-pointer font-semibold text-primary hover:underline">' + (S.allBk ? 'Только эта заявка' : 'Показать весь диалог') + '</button></div>';
+      chips = '<div class="flex shrink-0 items-center justify-between gap-2 border-b border-sand bg-cream px-3 py-2 text-xs text-dark/70 md:px-4"><span class="flex min-w-0 items-center gap-1.5">' + ic('briefcase', 14, 'shrink-0 text-primary') + '<span class="truncate">' + (S.allBk ? 'Весь чат с агентством' : 'Сообщения по заявке #1042') + '</span></span><button type="button" data-act="allbk" class="shrink-0 cursor-pointer font-semibold text-primary hover:underline">' + (S.allBk ? 'Только эта заявка' : 'Показать весь диалог') + '</button></div>';
     }
     var banner = '';
     if (!c.bks.length && MODE === 'messages') {
-      banner = '<div class="mx-auto max-w-md rounded-xl border border-olive/30 bg-olive/10 px-4 py-3 text-center text-sm text-dark/80">' + (ROLE === 'client' ? 'Заявки пока нет. Заявку создаст менеджер, когда вы определитесь с поездкой. Переписка сохранится.' : 'Заявки по этому клиенту пока нет. Чат работает без заявки, а созданная заявка появится в нём ссылкой.') + '</div>';
+      banner = '<div class="mx-auto max-w-md rounded-xl border border-olive/30 bg-olive/10 px-4 py-3 text-center text-sm text-dark/80">' + (ROLE === 'client' ? (c.isNew ? 'Напишите в турагентство. Заявка для этого не нужна: расскажите, куда хотите поехать, вам ответит менеджер и при необходимости создаст заявку. Вся переписка и файлы сохранятся в этом чате.' : 'Заявки пока нет. Заявку создаст менеджер, когда вы определитесь с поездкой. Переписка сохранится.') : 'Заявки по этому клиенту пока нет. Чат виден всем менеджерам во вкладке «Общие». Когда менеджер создаст заявку, чат появится у него во вкладке «Мои», а заявка появится в чате ссылкой.') + '</div>';
     }
     var dropOv = S.drop ? '<div class="absolute inset-0 z-10 m-2 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary bg-primary/5 text-primary backdrop-blur-[1px]">' + ic('upload', 36) + '<p class="mt-2 font-heading font-semibold">Отпустите файлы, чтобы прикрепить</p><p class="text-sm text-primary/80">Любые файлы до 25 МБ</p></div>' : '';
     var newMsg = (c.unread && !S.find && MODE === 'messages' && !S.flt.length) ? '' : '';
@@ -373,7 +369,7 @@
     if (a === 'noop') { e.preventDefault(); return; }
     if (a === 'open') { S.chat = id; S.view = 'dialog'; S.find = ''; S.findOpen = false; S.flt = 'all'; }
     else if (a === 'back') { S.view = 'list'; }
-    else if (a === 'tab') { S.tab = id; S.q = ''; var first = CHATS.filter(function (c) { return c.tab === (id === 'all' ? 'other' : 'mine'); })[0]; if (first && id === 'all') S.chat = first.id; if (id === 'mine') S.chat = 'ivanov'; }
+    else if (a === 'tab') { S.tab = id; S.q = ''; var first = CHATS.filter(function (c) { return (id === 'all' || c.mine); })[0]; if (first && id === 'all') S.chat = 'lebedeva'; if (id === 'mine') S.chat = 'ivanov'; }
     else if (a === 'qclear') { S.q = ''; }
     else if (a === 'attach') { S.menu = !S.menu; }
     else if (a === 'rmpend') { S.pend = false; S.menu = false; }
