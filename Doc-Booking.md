@@ -119,7 +119,7 @@ POST /api/v1/bookings/b7c1…/take
 
 Что видно в ответе. `BookingDto` содержит `assignedManagerId`, `assignedAt` и `assignedManagerName` (имя из Identity; при сбое Identity поле пустое, ответ не падает). `assignmentHistory` заполнен только для Manager и Admin, у клиента поле `null`.
 
-Чат. Писать в чат заявки могут клиент-владелец, ответственный менеджер и Admin. Остальные менеджеры только читают. Booking отдаёт это Chat через gRPC: [Межсервисные контракты](Doc-gRPC-Contracts#bookingproto).
+Чат. Чат один на клиента с агентством, карточка заявки показывает сообщения со ссылкой на эту заявку. Писать через карточку заявки могут клиент-владелец, ответственный менеджер и Admin. Остальные менеджеры только читают. Booking отдаёт это Chat через gRPC: [Межсервисные контракты](Doc-gRPC-Contracts#bookingproto).
 
 Миграция `20261019135257_AddBookingAssignedManager` добавляет в `Bookings` пустые столбцы `AssignedManagerId` и `AssignedAt`, таблицу `BookingAssignmentHistories` и индексы. Существующие заявки не заполняются: после миграции все они в общей очереди, и менеджер пишет в их чат только после `take` или назначения. Задача #220, PR #245.
 

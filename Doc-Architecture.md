@@ -58,7 +58,7 @@ flowchart LR
 | [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary` |
 | [Catalog](Doc-Catalog) | Туры, направления, конструктор, публикация | `/catalog/*` | `GetTourSnapshot`, `GetTourSnapshotForExistingBooking` |
 | [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess` |
-| [Chat](Doc-Chat) | Сообщения по заявке, realtime через SignalR | `/chat/*`, хаб `/hubs/chat` | нет |
+| [Chat](Doc-Chat) | Переписка клиента с агентством, realtime через SignalR. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
 | [Media](Doc-Media) | Загрузка файлов, превью, отдача картинок | `/media/*` | `GetMediaFiles`, `MarkMediaFilesPublic` |
 | [Фронтенд](Doc-Frontend) | SPA, раздаётся nginx | нет | нет |
 
@@ -70,7 +70,7 @@ flowchart LR
 | Booking | Catalog, gRPC | снимок тура при создании заявки, избранного и предложения |
 | Booking | Identity, gRPC | имя, email и роль пользователя (карточка заявки для менеджера, проверка доступа к чату) |
 | Booking | Identity, gRPC | номер клиента (`GetUserPhone`) для карточки и списка клиентов |
-| Chat | Booking, gRPC | есть ли у пользователя доступ к заявке |
+| Chat | Booking, gRPC | доступ к заявке (`ValidateBookingAccess`); при отправке ещё клиент заявки (`GetBookingAssignment`) |
 | Catalog | Media, gRPC | проверка владельца и ширины фото, пометка фото публичными при публикации тура |
 
 Внутри каждого контейнера два порта: **8080** для REST и **8081** для gRPC (HTTP/2). Вызовы gRPC сопровождаются заголовком `x-internal-auth` с общим сервисным токеном; без него сервер отвечает отказом. Подробно: [Межсервисные контракты](Doc-gRPC-Contracts).
@@ -82,7 +82,7 @@ flowchart LR
 | PostgreSQL | все сервисы, кроме Gateway | основные данные; миграции EF Core применяются при старте (`ASPNETCORE_RUN_MIGRATIONS=true`) |
 | Redis | Gateway | общий счётчик лимитов запросов (если Redis недоступен, запросы пропускаются) |
 | Redis | Identity | счётчик неудачных входов и блокировка (lockout) |
-| Redis | Chat | только проверка готовности (`/health/ready`) |
+| Redis | Chat | проверка готовности (`/health/ready`) и отзыв сессии, если задана строка подключения (см. [Chat](Doc-Chat#redis)) |
 | MinIO (S3) | Media | файлы и превью; bucket закрыт, наружу файлы отдаёт только Media |
 
 ## Устройство сервиса

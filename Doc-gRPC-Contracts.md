@@ -30,6 +30,7 @@ Booking → Chat               { has_access: true, can_write: true }
 | Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
 | Booking | Identity | `GetUserPhone` | номер для карточки и списка клиентов, после правила телефона в Booking |
 | Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба (`has_access`), отправка сообщения (`can_write`) |
+| Chat | Booking | `GetBookingAssignment` | отправка по пути заявки: `client_id`, чтобы найти или создать чат клиента |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 
@@ -78,7 +79,7 @@ Booking → Chat               { has_access: true, can_write: true }
 
 Роль Booking спрашивает у Identity. `can_write` объявлен как `optional`: Booking без этого поля его не присылает, и Chat тогда считает право писать равным `has_access`. Поэтому порядок обновления Booking и Chat не важен.
 
-`GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat этот метод пока не вызывает.
+`GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat вызывает метод при отправке сообщения по заявке и берёт из ответа только `client_id`. Чтение истории и `JoinBookingGroup` этот метод не вызывают. Задача #426, PR #438.
 
 ## media.proto
 
