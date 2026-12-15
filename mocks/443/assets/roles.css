@@ -109,3 +109,46 @@
 .rp-idx li{margin:8px 0}
 .rp-idx code{background:var(--sand);padding:0 4px;border-radius:4px}
 .rp-ver{display:inline-block;margin-top:2px;border-radius:8px;background:#fff7ed;border:1px dashed #fdba74;color:#9a3412;font-size:12px;padding:2px 8px}
+
+/* ===== Читаемость: нейтральная палитра, акцент только у главного действия и состояния переключателя ===== */
+:root{--mu:#5b6472;--line:#e8e2d6}
+.rp .text-warm-gray,.rp-help,.rp-sub,.rp-d,.rp-dl dt,.rp-table th,.rp-conv p,.rp-pane header span,.rp-stat span,.rp-empty p,.rp-log small{color:var(--mu)!important}
+.rp-sub{font-size:15px;max-width:640px}
+.rp-tag,.rp-tag-adm,.rp-tag-mgr,.rp-tag-sen,.rp-tag-cl,.rp-tag-blk,.rp-tag-new{background:var(--sand);color:var(--dark);font-weight:500}
+.rp-info{background:#fff;border:1px solid var(--line);color:var(--dark)}
+.rp-list .y,.rp-list .n{background:var(--sand);color:var(--dark)}
+.rp-btn-s{border-color:#cfc8bb}
+.rp-sw{background:#8b93a1}
+.rp-sw[aria-checked="true"]{background:var(--p)}
+.rp-sw:disabled{opacity:.45}
+.rp-card h2{font-size:18px}
+/* блок «Права» */
+.rp2-sub{margin-top:4px;font-size:15px;color:var(--dark)}
+.rp2-notice{margin-top:12px;border-radius:12px;background:var(--sand);padding:10px 14px;font-size:14px;color:var(--dark)}
+.rp2-set{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rp2-lab{font-size:14px;font-weight:600;color:var(--dark)}
+.rp2-seg{display:inline-flex;border-radius:12px;background:var(--sand);padding:3px}
+.rp2-seg button{border:none;background:none;border-radius:9px;padding:7px 16px;font-size:14px;font-weight:500;color:var(--mu);cursor:pointer;min-height:36px}
+.rp2-seg button[aria-checked="true"]{background:#fff;color:var(--dark);font-weight:600;box-shadow:0 1px 3px rgba(26,26,46,.18)}
+.rp2-seg button:focus-visible{outline:2px solid var(--p);outline-offset:1px}
+.rp2-count{margin-top:8px;font-size:13px;color:var(--mu)}
+.rp2-group{margin-top:22px}
+.rp2-group h3{font-family:"Montserrat",ui-sans-serif,system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--dark);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rp2-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rp2-group .rp2-row:last-child{border-bottom:none}
+.rp2-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rp2-name{font-size:15px;font-weight:500;color:var(--dark)}
+.rp2-q{width:20px;height:20px;border-radius:50%;border:1px solid #8b93a1;background:#fff;color:var(--mu);font-size:12px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.rp2-q:hover,.rp2-q[aria-expanded="true"]{background:var(--sand);color:var(--dark)}
+.rp2-q:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.rp2-chg{font-size:12px;color:var(--dark);background:var(--sand);border-radius:999px;padding:1px 8px}
+.rp2-reason{margin-top:2px;font-size:13px;color:var(--mu)}
+.rp2-desc{margin-top:4px;font-size:14px;color:var(--dark);max-width:560px}
+.rp2-desc[hidden]{display:none}
+.rp2-foot{margin-top:18px;font-size:13px;color:var(--mu)}
+.rp2-bar{position:sticky;bottom:12px;margin-top:16px;border-radius:14px;background:#fff;border:1px solid #cfc8bb;box-shadow:0 8px 24px rgba(26,26,46,.18);padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--dark)}
+.rp2-bar span{color:var(--mu)}
+.rp2-acts{display:flex;gap:8px}
+@media(max-width:520px){.rp2-bar{flex-direction:column;align-items:stretch}.rp2-acts .rp-btn{flex:1}.rp-card{padding:16px}.rp2-seg{display:flex;width:100%}.rp2-seg button{flex:1;padding:7px 8px}}
+.rp-modal .rp-dialog p{color:var(--dark)}
+
