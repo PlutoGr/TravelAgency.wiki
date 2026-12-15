@@ -47,7 +47,7 @@
     function changes(){ return {on:cur.filter(function(n){return saved.indexOf(n)<0}), off:saved.filter(function(n){return cur.indexOf(n)<0})}; }
     function render(){
       var ch=changes(), dirty=ch.on.length+ch.off.length>0, sen=cur.indexOf(7)>=0, h='';
-      h+='<h2>Права</h2>';
+      h+='<div class="rp-card rp2-head"><h2>Права</h2>';
       h+='<p class="rp2-sub">'+(mode==='admin'?'Новый менеджер начинает без прав.':'Можно менять только те права, которые есть у вас.')+'</p>';
       if(locked) h+='<p class="rp2-notice">'+esc(locked)+'</p>';
       var dev=!same(cur,sen?SENIOR:[]);
@@ -55,6 +55,7 @@
         h+='<div class="rp2-set"><span class="rp2-lab" id="rp2-setlab">Набор</span><div class="rp2-seg" role="radiogroup" aria-labelledby="rp2-setlab"><button type="button" role="radio" aria-checked="'+(!sen)+'" data-preset="mgr">Менеджер</button><button type="button" role="radio" aria-checked="'+sen+'" data-preset="sen">Главный менеджер</button></div></div>';
         h+='<p class="rp2-count">Включено '+cur.length+' из 9'+(dev&&cur.length?' · набор изменён':'')+'</p>';
       } else h+='<p class="rp2-count">Включено '+cur.length+' из 9</p>';
+      h+='</div>';
       var gs=[];RIGHTS.forEach(function(r){if(gs.indexOf(r.g)<0)gs.push(r.g)});
       gs.forEach(function(g,gi){
         var items=RIGHTS.filter(function(r){return r.g===g});
@@ -76,6 +77,7 @@
         if(ch.on.length+ch.off.length<=2){ if(ch.on.length) parts.push('включено: '+ch.on.map(rname).join(', ')); if(ch.off.length) parts.push('выключено: '+ch.off.map(rname).join(', ')); }
         h+='<div class="rp2-bar" role="status"><p><b>Не сохранено: '+(ch.on.length+ch.off.length)+'</b>'+(parts.length?'<span> '+esc(parts.join('; '))+'</span>':'')+'</p><div class="rp2-acts"><button type="button" class="rp-btn rp-btn-s rp-btn-sm" id="rp-cancel">Отменить</button><button type="button" class="rp-btn rp-btn-p rp-btn-sm" id="rp-save">Сохранить</button></div></div>';
       }
+      box.classList.remove('rp-card'); box.classList.add('rp2-wrap');
       box.innerHTML=h;
       var act=document.activeElement, fs=null;
       if(act&&box.contains(act)){ fs=act.hasAttribute('data-n')?'[data-n="'+act.getAttribute('data-n')+'"]':act.hasAttribute('data-q')?'[data-q="'+act.getAttribute('data-q')+'"]':act.hasAttribute('data-g')?'[aria-controls="'+act.getAttribute('aria-controls')+'"]':act.hasAttribute('data-preset')?'[data-preset="'+act.getAttribute('data-preset')+'"]':null; }

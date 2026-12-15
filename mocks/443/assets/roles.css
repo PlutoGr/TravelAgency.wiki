@@ -188,3 +188,14 @@
 .rp2-qw{margin-left:0}
 .rp2-txt{position:relative}
 .rp2-pop{left:0}
+/* ===== каждая группа прав отдельной карточкой ===== */
+.rp2-wrap{margin-top:20px}
+.rp2-wrap>.rp2-head{margin-top:0}
+.rp2-wrap .rp2-acc{margin-top:12px;border:1px solid var(--sand);border-radius:16px;background:#fff;padding:4px 24px}
+.rp2-wrap .rp2-ah{padding:12px 0;border-radius:12px}
+.rp2-wrap .rp2-ah:hover{background:none}
+.rp2-wrap .rp2-ah:hover .rp2-an{text-decoration:underline;text-decoration-color:#cfc8bb;text-underline-offset:3px}
+.rp2-wrap .rp2-ab{padding:0;border-top:1px solid var(--line)}
+.rp2-wrap .rp2-foot{padding:0 4px}
+.rp2-head .rp2-set{margin-top:14px}
+@media(max-width:520px){.rp2-wrap .rp2-acc{padding:2px 16px}}
