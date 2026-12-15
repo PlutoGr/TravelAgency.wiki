@@ -16,7 +16,7 @@
 - метрики
 - добавление перенесённого отзыва
 
-Зависит от: #462, #443. Когда: после #91.
+Зависит от: #462, #488. Когда: после #91.
 
 Соседние фичи: [Feature-Reviews-Thread-Complaints](Feature-Reviews-Thread-Complaints) (#462), [Feature-Reviews-Admin-Front](Feature-Reviews-Admin-Front) (#465), [Feature-Reviews-Checks](Feature-Reviews-Checks) (#466).
 

@@ -17,7 +17,7 @@
 - методы проверяют право 5 (`showcase`), а не роль «любой менеджер»; администратор проходит всегда
 - таблица предложений и интерфейс `IShowcaseSuggestionProvider` без реализации, принятие и отклонение
 
-Зависит от: #447, #449, #443 (право 5 в токене).
+Зависит от: #447, #449, #488 (право 5 в токене).
 
 Соседние фичи: [Feature-Supplier-Dictionaries-Hotels](Feature-Supplier-Dictionaries-Hotels) (#447), [Feature-Supplier-Price-From](Feature-Supplier-Price-From) (#449), [Feature-Manager-Showcase-Tab](Feature-Manager-Showcase-Tab) (#453).
 
