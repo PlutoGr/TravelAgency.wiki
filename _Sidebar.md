@@ -54,6 +54,7 @@
 - [Эпик: визуальный редизайн](Epic-Visual-Redesign)
 - [Эпик: ИИ-агенты на сайте](Epic-Site-Agents)
 - [Эпик: ролевая модель и права менеджеров](Epic-Roles-And-Permissions)
+- [Эпик: безопасность приложения, данных и проверок при разработке](Epic-Security)
 - [Фича: Модель прав менеджера и права в токене](Feature-Rights-Model-And-Token)
 - [Фича: Управление правами: методы, делегирование, журнал](Feature-Rights-Management-Api)
 - [Фича: Права 1-4 в Booking и действующий менеджер](Feature-Rights-Booking)
