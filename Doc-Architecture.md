@@ -59,7 +59,7 @@ flowchart LR
 | [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary`, `GetUsersSummary` |
 | [Catalog](Doc-Catalog) | Туры, направления, конструктор, публикация | `/catalog/*` | `GetTourSnapshot`, `GetTourSnapshotForExistingBooking` |
 | [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings` |
-| [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; живые события через SignalR (сообщения, прочтение, «печатает», «в сети» и время визита), реестр соединений в памяти одного экземпляра. Карточка заявки по-прежнему через `/chat` и хаб | `/chat/*`, хаб `/hubs/chat` | нет |
+| [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; живые события через SignalR (сообщения, прочтение, «печатает», «в сети» и время визита), реестр соединений в памяти одного экземпляра. Карточка заявки показывает диалог клиента с агентством, отфильтрованный по заявке | `/chat/*`, хаб `/hubs/chat` | нет |
 | [Media](Doc-Media) | Загрузка файлов, превью, отдача картинок | `/media/*` | `GetMediaFiles`, `MarkMediaFilesPublic` |
 | [Фронтенд](Doc-Frontend) | SPA, раздаётся nginx | нет | нет |
 
@@ -69,9 +69,9 @@ flowchart LR
 |---|---|---|
 | Gateway | все сервисы, HTTP | проксирование внешних запросов |
 | Booking | Catalog, gRPC | снимок тура при создании заявки, избранного и предложения |
-| Booking | Identity, gRPC | имя, email и роль пользователя (карточка заявки для менеджера, проверка доступа к чату) |
+| Booking | Identity, gRPC | имя, email и роль пользователя (карточка заявки для менеджера и админа, ответственный менеджер) |
 | Booking | Identity, gRPC | номер клиента (`GetUserPhone`) для карточки и списка клиентов |
-| Chat | Booking, gRPC | доступ к заявке (`ValidateBookingAccess`); при отправке ещё клиент заявки (`GetBookingAssignment`); клиенты менеджера для «Моих» (`ListManagerClientIds`) и заявки клиентов для шапки (`GetClientBookings`) |
+| Chat | Booking, gRPC | клиент заявки при отправке сообщения с `bookingId` (`GetBookingAssignment`); клиенты менеджера для «Моих» (`ListManagerClientIds`) и заявки клиентов для шапки (`GetClientBookings`) |
 | Chat | Identity, gRPC | имена менеджеров, клиентов и авторов сообщений (`GetUsersSummary`, пакетом): при сбое чтение работает с пустыми именами, новое сообщение отвечает 503 |
 | Catalog | Media, gRPC | проверка владельца и ширины фото, пометка фото публичными при публикации тура |
 

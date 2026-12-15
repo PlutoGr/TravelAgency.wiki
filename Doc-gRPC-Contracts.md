@@ -4,14 +4,14 @@
 
 ## Простой пример
 
-Клиент пишет в чат по заявке. Chat не знает, чья это заявка, поэтому спрашивает Booking:
+Клиент или менеджер отправляет сообщение с `bookingId`, то есть со ссылкой на заявку. Доступ к чату Chat проверяет сам, по роли из токена. У Booking он спрашивает только клиента заявки, чтобы убедиться, что заявка принадлежит клиенту этого чата:
 
 ```text
-Chat → booking-service:8081  BookingService/ValidateBookingAccess { booking_id: "…", user_id: "…" }
-Booking → Chat               { has_access: true, can_write: true }
+Chat → booking-service:8081  BookingService/GetBookingAssignment { booking_id: "…" }
+Booking → Chat               { client_id: "…", assigned_manager_id: "…", previous_manager_ids: [...] }
 ```
 
-Если `has_access = false`, Chat отвечает клиенту 403 (REST) или ошибкой хаба (SignalR). Если `can_write = false`, читать можно, а отправка отклоняется.
+Если заявка не найдена или принадлежит другому клиенту, Chat отвечает 400 «Заявка не относится к клиенту этого чата.». Если Booking недоступен, отправка отвечает 503.
 
 ## Как устроен вызов
 
@@ -27,11 +27,10 @@ Booking → Chat               { has_access: true, can_write: true }
 |---|---|---|---|
 | Booking | Catalog | `GetTourSnapshot` | создание заявки, добавление в избранное |
 | Booking | Catalog | `GetTourSnapshotForExistingBooking` | создание предложения по заявке |
-| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
+| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
 | Booking | Identity | `GetUserPhone` | номер для карточки и списка клиентов, после правила телефона в Booking |
 | Booking | Chat | `AppendSystemMessage` | отправитель outbox доставляет `BookingCreated` |
-| Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба (`has_access`), отправка сообщения (`can_write`) |
-| Chat | Booking | `GetBookingAssignment` | отправка по пути заявки: `client_id`, чтобы найти или создать чат клиента; отправка в чат с `bookingId`: заявка принадлежит клиенту чата |
+| Chat | Booking | `GetBookingAssignment` | отправка в чат с `bookingId`: `client_id`, чтобы проверить, что заявка принадлежит клиенту чата |
 | Chat | Booking | `ListManagerClientIds` | вкладка «Мои» и счётчики сотрудника |
 | Chat | Booking | `GetClientBookings` | шапка чата и подписи менеджеров в списке, один вызов на страницу |
 | Chat | Identity | `GetUsersSummary` | имена менеджеров и клиентов для списка и шапки, имя автора и снимок имени при отправке, проверка, что сотрудник пишет первым клиенту; один вызов на сообщение и на страницу списка |
@@ -69,14 +68,14 @@ Booking → Chat               { has_access: true, can_write: true }
 
 | RPC | Запрос | Ответ |
 |---|---|---|
-| `ValidateBookingAccess` | `booking_id`, `user_id` | `has_access`, `optional bool can_write = 2` |
+| `ValidateBookingAccess` | `booking_id`, `user_id` | `has_access`, `optional bool can_write = 2`. Остался в контракте и на сервере Booking, но после задачи #436 его не вызывает ни один сервис |
 | `GetBookingAssignment` | `booking_id` | `client_id`, `assigned_manager_id` (пустая строка, если заявка в очереди), `repeated previous_manager_ids` |
 | `ListManagerClientIds` | `manager_id` | `repeated client_ids`: клиенты, у которых есть заявка с этим ответственным, в любом статусе, без повторов |
 | `GetClientBookings` | `repeated client_ids` | `repeated bookings`: `booking_id`, `client_id`, `status` (имя статуса), `assigned_manager_id` (пустая строка, если в очереди), `created_at` (UTC, ISO 8601) |
 
 `ListManagerClientIds` и `GetClientBookings`: неверный или пустой идентификатор даёт `InvalidArgument`; пустой список клиентов даёт пустой ответ. Оба читают базу одним запросом. У `GetClientBookings` не больше 100 идентификаторов, больше даёт `InvalidArgument` до обращения к базе. `GetUsersSummary`: неизвестные идентификаторы пропускаются, повторы схлопываются, пустой список даёт пустой ответ, неверный идентификатор или больше 100 дают `InvalidArgument`; вызывает только Chat, задача #440. Вызывает только Chat. Если Booking ещё не знает этих методов или недоступен, Chat отвечает 503 на «Мои» и счётчики сотрудника, остальное работает без подписей менеджеров. Задача #427, PR #439.
 
-Логика `ValidateBookingAccess`:
+`ValidateBookingAccess` остался в `booking.proto` и на сервере Booking, но Chat его больше не вызывает: старый путь чата по заявке удалён (задача #436), а доступ к чату клиента с агентством Chat проверяет сам, по роли из токена. Логика метода, пока он есть в контракте:
 
 | Кто | `has_access` | `can_write` |
 |---|---|---|
@@ -86,9 +85,9 @@ Booking → Chat               { has_access: true, can_write: true }
 | другой Manager, заявка в очереди или у другого | `true` | `false` |
 | неизвестная заявка или пользователь, другая роль | `false` | `false` |
 
-Роль Booking спрашивает у Identity. `can_write` объявлен как `optional`: Booking без этого поля его не присылает, и Chat тогда считает право писать равным `has_access`. Поэтому порядок обновления Booking и Chat не важен.
+Роль Booking спрашивает у Identity. `can_write` объявлен как `optional`.
 
-`GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat вызывает метод при отправке сообщения по заявке и берёт из ответа только `client_id`. Чтение истории и `JoinBookingGroup` этот метод не вызывают. Задача #426, PR #438.
+`GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat вызывает метод при отправке сообщения с `bookingId` и берёт из ответа только `client_id`. Чтение чата и ленты этот метод не вызывает. Задача #426, PR #438.
 
 ## chat.proto
 
