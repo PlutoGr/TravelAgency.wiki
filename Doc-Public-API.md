@@ -232,10 +232,11 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Метод | Путь | Доступ | Ответ |
 |---|---|---|---|
-| GET | `/api/v1/chat/conversations?tab=mine\|all&limit=&cursor=` | Manager, Admin | список чатов сотрудника, не больше 100 за раз |
+| GET | `/api/v1/chat/conversations?tab=mine\|all&q=&limit=&cursor=` | Manager, Admin | список чатов сотрудника, не больше 100 за раз; `q` (до 100 символов) оставляет чаты, где имя клиента или текст сообщения человека содержит подстроку без учёта регистра |
 | GET | `/api/v1/chat/conversations/me` | Client | чат клиента и шапка; если чата нет, ответ без чата с шапкой |
 | GET | `/api/v1/chat/conversations/{id}` | клиент чата, Manager, Admin | чат с шапкой, заявками клиента и курсорами прочтения |
 | GET | `/api/v1/chat/clients/{clientId}/conversation` | Manager, Admin | то же по идентификатору клиента |
+| GET | `/api/v1/chat/conversations/{id}/search?q=&bookingId=&withoutBooking=` | клиент чата, Manager, Admin | `{ seqs, total }`: номера сообщений, где текст или имя файла содержит `q` (обязателен, до 100 символов), по возрастанию, не больше 500 последних; переход к сообщению через `aroundSeq` ленты; отбор по заявке как у ленты |
 | GET | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager, Admin | лента по возрастанию `seq`: `beforeSeq`, `afterSeq`, `aroundSeq`, `limit` (не больше 100), отбор `bookingId` или `withoutBooking` |
 | POST | `/api/v1/chat/conversations/me/messages` | Client | отправка в свой чат: `clientMessageId` обязателен, `bookingId` и `attachmentIds` необязательны; текст обязателен, только если нет вложений |
 | POST | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager, Admin | отправка в чат: `clientMessageId` обязателен, `bookingId` необязателен и должен принадлежать клиенту чата, `attachmentIds` необязателен |
