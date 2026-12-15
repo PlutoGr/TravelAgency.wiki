@@ -35,6 +35,8 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | Chat | Booking | `GetClientBookings` | шапка чата и подписи менеджеров в списке, один вызов на страницу |
 | Chat | Identity | `GetUsersSummary` | имена менеджеров и клиентов для списка и шапки, имя автора и снимок имени при отправке, проверка, что сотрудник пишет первым клиенту; один вызов на сообщение и на страницу списка |
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
+| Chat | Media | `GetMediaFiles` | отправка сообщения с `attachmentIds` (проверка и снимок вложения) и чтение ленты (текущий статус проверки), пакеты до 100 id |
+| Media | Identity | `GetUserSummary` | загрузка вложения чата сотрудником: проверка, что `clientId` является клиентом |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 
 ## identity.proto
@@ -103,7 +105,7 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 
 | RPC | Запрос | Ответ |
 |---|---|---|
-| `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose` (`tour-image` или `general`). Неизвестные и удалённые id пропускаются |
+| `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose`, `scan_status` = 9 (`pending`, `clean`, `blocked`; пусто у файлов без проверки), `chat_client_id` = 10 (пусто, если не вложение чата), `original_file_name` = 11, `size_bytes` = 12. Не больше 100 id за вызов. Неизвестные и удалённые id пропускаются |
 | `MarkMediaFilesPublic` | `ids[]` | пусто. Ставит `IsPublic = true` только у активных файлов с `purpose = tour-image`. Другое назначение, неизвестные и удалённые id не меняются. Флаг никогда не снимается, повтор безопасен |
 
 ## Совместимость

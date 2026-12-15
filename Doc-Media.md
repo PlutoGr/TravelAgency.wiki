@@ -17,11 +17,11 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 ## Модель
 
-`MediaFile`: `Id`, `OriginalFileName`, `ContentType`, `SizeBytes`, `StorageKey`, `OwnerId`, `Status` (`Active`, `Deleted`), `UploadedAt`, `IsPublic`, `Width`, `Height`, `Purpose` (`general`, `tour-image`, `avatar` или `trip-photo`).
+`MediaFile`: `Id`, `OriginalFileName`, `ContentType`, `SizeBytes`, `StorageKey`, `OwnerId`, `Status` (`Active`, `Deleted`), `UploadedAt`, `IsPublic`, `Width`, `Height`, `Purpose` (`general`, `tour-image`, `avatar`, `trip-photo` или `chat-attachment`). Только у вложений чата заполнены `ScanStatus` (`pending` «Проверяется», `clean` «Проверен», `blocked` «Заблокирован»), `ChatClientId` (клиент чата), `LastScanAttemptAt` и `ScanAttemptCount`; у прочих файлов эти поля пустые.
 
-`MediaFileThumbnail`: `StorageKey`, `Width`, `Height`, `SizeCode` (`w200`, `w800`, `w1600` у фото туров; пусто у превью общих файлов).
+`MediaFileThumbnail`: `StorageKey`, `Width`, `Height`, `SizeCode` (`w200`, `w800`, `w1600` у фото туров; `feed` у миниатюры вложения чата; пусто у превью общих файлов).
 
-Ключ в хранилище: `<id владельца>/<id файла>/<имя файла>`, превью рядом с суффиксом `-preview-w800` или `-thumb-200`.
+Ключ в хранилище: `<id владельца>/<id файла>/<имя файла>`, превью рядом с суффиксом `-preview-w800` или `-thumb-200`. Вложение чата до проверки лежит под префиксом `quarantine/`, после проверки переносится на обычный ключ.
 
 ## Загрузка
 
@@ -40,12 +40,27 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 В ответе нет адресов: фронтенд строит их сам по `id` (`src/utils/media.ts`).
 
+## Вложения чата
+
+Простой пример: клиент загружает договор `POST /media/upload?purpose=chat-attachment` и сразу получает `id`; файл в статусе «Проверяется». Через несколько секунд фоновая проверка отправляет его в ClamAV, файл становится «Проверен», и его можно скачать как вложение. Тестовый файл EICAR получает «Заблокирован», его содержимое удаляется, остаётся строка метаданных.
+
+- Назначение `chat-attachment`: любой тип, до 25 МиБ включительно. Пустой файл и больше 25 МиБ: 400, файл не сохраняется. Задача #432.
+- Клиент чата `clientId` (параметр запроса): клиент указывает только себя или не указывает поле, иначе 403. Manager и Admin обязаны указать клиента; Media проверяет через Identity (`GetUserSummary`), что это клиент, иначе 400; при недоступном Identity 503 без сохранения. Чат при загрузке может ещё не существовать.
+- Лимит: не больше 30 загрузок вложений на пользователя за скользящий час (`Upload__ChatAttachmentUploadsPerHour`), сверх лимита 429 без сохранения. Подсчёт и вставка идут в одной сериализуемой транзакции; если конфликт повторяется, 503.
+- Карантин: файл лежит под `quarantine/`, `IsPublic = false`, содержимое никому не выдаётся.
+- Фоновая проверка (`QuarantineScanWorker`) раз в `QuarantineScan__PollInterval` берёт пачку файлов «Проверяется» и передаёт каждый в clamd по протоколу INSTREAM. Захват атомарный: два прохода не проверяют один файл дважды. Ответ `stream: OK`: файл переносится на обычный ключ и получает «Проверен». Ответ `… FOUND`: «Заблокирован», байты удаляются. Антивирус недоступен или ответил иначе: файл остаётся «Проверяется», повтор не раньше `QuarantineScan__RetryDelay`. Без проверки файл не выдаётся никогда. Удалённый во время проверки файл статус не меняет, залитая чистая копия удаляется.
+- Миниатюра ленты `feed` (ширина 200) собирается только для картинки по содержимому (JPEG, PNG, WebP, GIF), без опасного расширения и с холстом не больше `QuarantineScan__MaxCanvasPixels` (40 млн пикселей). Холст проверяется до декодирования, читается один кадр. Миниатюра пересобирается заново и записывается вместе со статусом «Проверен». Остальные файлы, в том числе картинка с большим холстом, считаются просто файлами.
+- Право открыть вложение (решение 14 эпика чата): загрузивший, клиент этого чата, любой Manager и Admin. Чужой клиент получает 404 тем же телом, что у отсутствующего файла; аноним 401.
+
 ## Отдача
 
 | Путь | Кто | Условие | Кэш |
 |---|---|---|---|
 | `GET /media/files/{id}/{w200\|w800\|w1600}` | все | файл `IsPublic`; отдаются фото тура, аватар и фото из поездок, любой другой purpose и неизвестный id дают 404 | `public, max-age=31536000, immutable` |
 | `GET /media/manage/files/{id}/{size}` | владелец файла или Admin, иначе 403 | | `private, no-store` |
+| `GET /media/{id}` (вложение чата) | загрузивший, клиент чата, Manager, Admin | только «Проверен»; «Проверяется» и «Заблокирован»: 409. Всегда `Content-Disposition: attachment` с безопасным именем (без управляющих символов, символов форматирования и пути, кириллица в `filename*`), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox`; `Content-Type: application/octet-stream`, кроме проверенной картинки с миниатюрой `feed` | `private, no-store` |
+| `GET /media/{id}/preview` | как у вложения | только миниатюра `feed` проверенной картинки; иначе 404 | `private, no-store` |
+| `GET /media/files/status?ids=` | вошедший | статусы проверки файлов, которые вызывающий вправе видеть; удалённые, неизвестные и чужие id пропускаются; больше 100 id: 400 | |
 | `GET /media/{id}` | вошедший | публичный файл только при `Purpose` = `tour-image`; иначе владелец, Manager или Admin. Чужой файл: 404, тем же телом, что у отсутствующего или удалённого | ответ, кроме публичного фото тура: `private, no-store` |
 
 Файлы отдаются потоком из хранилища через сервис, прямых ссылок на MinIO нет.
@@ -74,9 +89,9 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 ## gRPC
 
-Сервер `MediaService` (порт 8081), вызывает Catalog:
+Сервер `MediaService` (порт 8081):
 
-- `GetMediaFiles(ids)`: владелец, размеры, флаг публичности и назначение `purpose` (`tour-image` или `general`). Неизвестные и удалённые id в ответ не попадают;
+- `GetMediaFiles(ids)`: владелец, размеры, флаг публичности, назначение `purpose`, а также статус проверки, клиент чата, исходное имя и размер (для вложений чата). Неизвестные и удалённые id в ответ не попадают. Вызывают Catalog и Chat;
 - `MarkMediaFilesPublic(ids)`: ставит `IsPublic = true` только активным файлам с `purpose = tour-image`. Другое назначение, удалённые и неизвестные id остаются без изменений. Флаг не снимается, повтор безопасен.
 
 ## Фото тура в Catalog
@@ -106,7 +121,7 @@ PUT /api/v1/catalog/manage/tours/{id}/images
 
 ## Прочее
 
-- `presign` есть в сервисе, но Gateway его не пропускает (404).
+- `presign` есть в сервисе, но Gateway его не пропускает (404); для вложения чата сервис и сам отвечает 404, чтобы ссылка не обходила безопасные заголовки.
 - `BucketInitializer` при старте создаёт bucket, если его нет. Bucket закрыт для анонимного доступа.
 - Сидер `MediaDataSeeder` (`Seeding:DemoCatalog` или `ASPNETCORE_SEED_DATA`) кладёт демо-фото (`tour-image`, публичные) с фиксированными id для демо-туров. Повторный запуск не создаёт новых строк. Если у существующей строки с демо-id `purpose` не `tour-image`, сидер меняет его на `tour-image` на месте и пишет предупреждение в лог: id, ключ в хранилище и время загрузки сохраняются, строка не удаляется. Если объект есть в хранилище, у демо-фото снова ставится `IsPublic`. Если объекта нет, строка удаляется и создаётся заново с тем же id, `tour-image` и публичной.
 - Замена MinIO на облачное хранилище (#11) затронет только `IStorageService`.
@@ -119,6 +134,9 @@ PUT /api/v1/catalog/manage/tours/{id}/images
 | `Storage__ServiceUrl` | адрес хранилища, например `http://minio:9000` |
 | `Storage__AccessKey`, `Storage__SecretKey` | `<ключ доступа>`, `<секретный ключ>`; только в `.env` на сервере, см. [Секреты на сервере](Doc-Infrastructure#секреты-на-сервере) |
 | `Storage__BucketName` | `media` |
-| `ClamAv__Host`, `ClamAv__Port` | адрес clamd (в Docker `clamav` и `3310`, в `appsettings.json` Host пустой). Media пока не проверяет файлы; контейнер описан в [Где и как работает](Doc-Infrastructure#антивирус-clamav) |
+| `ClamAv__Host`, `ClamAv__Port` | адрес clamd (в Docker `clamav` и `3310`, в `appsettings.json` Host пустой). Через него проверяются вложения чата; `ClamAv__ScanTimeout` (2 минуты) ограничивает один вызов. Контейнер описан в [Где и как работает](Doc-Infrastructure#антивирус-clamav) |
 | `Upload__MaxFileSizeBytes`, `Upload__AllowedMimeTypes`, `Upload__ThumbnailWidths` | ограничения загрузки |
+| `Upload__ChatAttachmentUploadsPerHour` | лимит загрузок вложений чата на пользователя за скользящий час, 30 |
+| `QuarantineScan__Enabled`, `__PollInterval`, `__RetryDelay`, `__BatchSize`, `__PreviewWidth`, `__MaxCanvasPixels` | фоновая проверка: включена, раз в 5 с, повтор через 1 мин, по 4 файла, миниатюра 200, холст до 40 млн пикселей |
+| `GrpcClients__IdentityServiceUrl` | Identity для проверки клиента чата, по умолчанию `http://identity-service:8081` |
 | `GrpcSettings__InternalServiceToken` | сервисный токен gRPC |

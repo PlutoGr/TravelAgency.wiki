@@ -1,6 +1,6 @@
 # Фича: вложения чата: карантин, проверка, безопасная выдача
 
-Эпик: [Epic-Chat](Epic-Chat). Задача: #432. Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat). Задача: [#432](https://github.com/PlutoGr/TravelAgency/issues/432). Размер: Крупная. Вид: бэк. Тесты: сначала сценарии. Документация: [Media](Doc-Media#вложения-чата), [Chat](Doc-Chat#чаты-клиента-с-агентством), [Межсервисные контракты](Doc-gRPC-Contracts), [Публичный API](Doc-Public-API), [Gateway](Doc-Gateway), [Инфраструктура](Doc-Infrastructure#антивирус-clamav). PR: [#485](https://github.com/PlutoGr/TravelAgency/pull/485).
 
 Эталон: нет. Пример направления, не вёрстка для копирования.
 
