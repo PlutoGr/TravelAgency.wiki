@@ -9,15 +9,15 @@
   document.addEventListener('click',function(){ if(ddm) ddm.classList.add('hidden')});
 
   var RIGHTS=[
-    {n:1,g:'Клиенты и чаты',t:'Клиенты других менеджеров',d:'Видеть чаты, клиентов и заявки других менеджеров и писать им.'},
-    {n:2,g:'Клиенты и чаты',t:'Телефоны чужих клиентов',d:'Видеть телефон клиента, у которого нет заявки у этого менеджера.'},
-    {n:3,g:'Заявки',t:'Брать заявки из очереди',d:'Видеть заявки без менеджера и брать их себе.'},
-    {n:4,g:'Заявки',t:'Вести чужие заявки',d:'Менять статус, вести предложения и передавать заявки других менеджеров.'},
-    {n:5,g:'Контент',t:'Витрина',d:'Вкладка «Витрина»: направления для главной страницы.'},
-    {n:6,g:'Контент',t:'Модерация отзывов',d:'Скрывать и удалять отзывы, разбирать жалобы.'},
-    {n:7,g:'Управление',t:'Управлять правами менеджеров',d:'Менять права обычных менеджеров. Делает менеджера главным; выдаёт только администратор.'},
-    {n:8,g:'Управление',t:'Управлять сотрудниками',d:'Назначать менеджеров, снимать роль, блокировать менеджеров.'},
-    {n:9,g:'Управление',t:'Настройки сайта',d:'Контакты, баннер и общие настройки сайта.'}
+    {n:1,g:'Клиенты и чаты',t:'Клиенты других менеджеров',d:'Видеть чаты, карточки клиентов и заявки, которые ведут другие менеджеры, и отвечать этим клиентам.'},
+    {n:2,g:'Клиенты и чаты',t:'Телефоны чужих клиентов',d:'Видеть номер телефона клиента, даже если у этого менеджера нет его заявки.'},
+    {n:3,g:'Заявки',t:'Брать заявки из очереди',d:'Видеть заявки, у которых ещё нет менеджера, и брать такую заявку себе.'},
+    {n:4,g:'Заявки',t:'Вести чужие заявки',d:'Менять статус, готовить предложения и передавать заявки, которые ведёт другой менеджер.'},
+    {n:5,g:'Сайт и отзывы',t:'Витрина туров',d:'Редактировать вкладку «Витрина»: направления, которые показываются на главной странице сайта.'},
+    {n:6,g:'Сайт и отзывы',t:'Модерация отзывов',d:'Скрывать и удалять отзывы клиентов и разбирать жалобы на отзывы.'},
+    {n:7,g:'Управление',t:'Управлять правами менеджеров',d:'Включать и выключать права обычных менеджеров. С этим правом менеджер становится главным. Выдать его может только администратор.'},
+    {n:8,g:'Управление',t:'Управлять сотрудниками',d:'Назначать менеджеров, снимать с них роль и блокировать их учётные записи.'},
+    {n:9,g:'Управление',t:'Настройки сайта',d:'Менять контакты, баннер и общие настройки сайта.'}
   ];
   var SENIOR=[1,2,3,4,7];
   var USERS={
@@ -36,7 +36,7 @@
 
   // ----- блок «Права» -----
   window.RPmount=function(cfg){
-    var u=USERS[cfg.user], saved=u.rights.slice(), cur=u.rights.slice(), open={};
+    var u=USERS[cfg.user], saved=u.rights.slice(), cur=u.rights.slice(), open={}, gopen={};
     var box=$(cfg.box), actor=cfg.actor, mode=cfg.mode, locked=null;
     if(mode==='senior'){
       if(cfg.user===cfg.actorKey) locked='Свои права менять нельзя.';
@@ -56,14 +56,19 @@
         h+='<p class="rp2-count">Включено '+cur.length+' из 9'+(dev&&cur.length?' · набор изменён':'')+'</p>';
       } else h+='<p class="rp2-count">Включено '+cur.length+' из 9</p>';
       var gs=[];RIGHTS.forEach(function(r){if(gs.indexOf(r.g)<0)gs.push(r.g)});
-      gs.forEach(function(g){
-        h+='<div class="rp2-group"><h3>'+esc(g)+'</h3>';
-        RIGHTS.filter(function(r){return r.g===g}).forEach(function(r){
+      gs.forEach(function(g,gi){
+        var items=RIGHTS.filter(function(r){return r.g===g});
+        var onN=items.filter(function(r){return cur.indexOf(r.n)>=0}).length;
+        var chN=items.filter(function(r){return (saved.indexOf(r.n)>=0)!==(cur.indexOf(r.n)>=0)}).length;
+        var op=gopen[g]!==false;
+        h+='<section class="rp2-acc"><h3><button type="button" class="rp2-ah" data-g="'+esc(g)+'" aria-expanded="'+op+'" aria-controls="rp2-g'+gi+'"><svg class="rp2-ch" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rp2-an">'+esc(g)+'</span><span class="rp2-as">включено '+onN+' из '+items.length+(chN?' · изменено':'')+'</span></button></h3>';
+        h+='<div class="rp2-ab" id="rp2-g'+gi+'"'+(op?'':' hidden')+'>';
+        items.forEach(function(r){
           var on=cur.indexOf(r.n)>=0, c=(saved.indexOf(r.n)>=0)!==on, ok=can(r.n), w=why(r.n);
-          h+='<div class="rp2-row"><div class="rp2-txt"><div class="rp2-line"><span class="rp2-name">'+esc(r.t)+'</span><button type="button" class="rp2-q" data-q="'+r.n+'" aria-expanded="'+(!!open[r.n])+'" aria-label="Пояснение: '+esc(r.t)+'">?</button>'+(c?'<span class="rp2-chg">изменено</span>':'')+'</div>'+(w?'<p class="rp2-reason">'+esc(w)+'</p>':'')+'<p class="rp2-desc"'+(open[r.n]?'':' hidden')+'>'+esc(r.d)+'</p></div>';
+          h+='<div class="rp2-row"><div class="rp2-txt"><div class="rp2-line"><span class="rp2-name">'+(function(t){var i=t.lastIndexOf(' ');return i<0?'<span class="rp2-nw">'+esc(t):esc(t.slice(0,i))+' <span class="rp2-nw">'+esc(t.slice(i+1))})(r.t)+'&nbsp;<span class="rp2-qw"><button type="button" class="rp2-q" data-q="'+r.n+'" aria-expanded="'+(!!open[r.n])+'" aria-describedby="rp2-d'+r.n+'" aria-label="Подробнее: '+esc(r.t)+'">?</button></span></span></span>'+(c?'<span class="rp2-chg">изменено</span>':'')+'</div>'+(w?'<p class="rp2-reason">'+esc(w)+'</p>':'')+'<span class="rp2-pop" role="tooltip" id="rp2-d'+r.n+'"'+(open[r.n]?'':' hidden')+'>'+esc(r.d)+'</span></div>';
           h+='<button type="button" class="rp-sw" role="switch" aria-checked="'+on+'" aria-label="'+esc(r.t)+'" data-n="'+r.n+'"'+(ok?'':' disabled')+'></button></div>';
         });
-        h+='</div>';
+        h+='</div></section>';
       });
       h+='<p class="rp2-foot">Выключенное право действует сразу, включённое не позже чем через 15 минут или при следующем входе.</p>';
       if(dirty){
@@ -72,13 +77,18 @@
         h+='<div class="rp2-bar" role="status"><p><b>Не сохранено: '+(ch.on.length+ch.off.length)+'</b>'+(parts.length?'<span> '+esc(parts.join('; '))+'</span>':'')+'</p><div class="rp2-acts"><button type="button" class="rp-btn rp-btn-s rp-btn-sm" id="rp-cancel">Отменить</button><button type="button" class="rp-btn rp-btn-p rp-btn-sm" id="rp-save">Сохранить</button></div></div>';
       }
       box.innerHTML=h;
+      var act=document.activeElement, fs=null;
+      if(act&&box.contains(act)){ fs=act.hasAttribute('data-n')?'[data-n="'+act.getAttribute('data-n')+'"]':act.hasAttribute('data-q')?'[data-q="'+act.getAttribute('data-q')+'"]':act.hasAttribute('data-g')?'[aria-controls="'+act.getAttribute('aria-controls')+'"]':act.hasAttribute('data-preset')?'[data-preset="'+act.getAttribute('data-preset')+'"]':null; }
       $$('.rp-sw',box).forEach(function(b){b.addEventListener('click',function(){
-        var n=+b.getAttribute('data-n'),i=cur.indexOf(n); if(i>=0)cur.splice(i,1); else cur.push(n); render();})});
-      $$('[data-q]',box).forEach(function(b){b.addEventListener('click',function(){var n=+b.getAttribute('data-q');open[n]=!open[n];render();})});
+        var n=+b.getAttribute('data-n'),i=cur.indexOf(n); if(i>=0)cur.splice(i,1); else cur.push(n); open={}; render();})});
+      $$('[data-q]',box).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var n=+b.getAttribute('data-q'),was=!!open[n];open={};open[n]=!was;render();})});
+      $$('[data-g]',box).forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-g');gopen[g]=gopen[g]===false;open={};render();})});
       $$('[data-preset]',box).forEach(function(b){b.addEventListener('click',function(){
-        cur=(b.getAttribute('data-preset')==='sen'?SENIOR:[]).slice(); render();})});
+        cur=(b.getAttribute('data-preset')==='sen'?SENIOR:[]).slice(); open={}; render();})});
+      $$('.rp2-pop',box).forEach(function(p){ if(p.hidden) return; var rr=p.getBoundingClientRect(), vw=document.documentElement.clientWidth; if(rr.right>vw-12) p.style.left=(p.offsetLeft-(rr.right-vw+12))+'px'; if(rr.bottom>window.innerHeight-8 && rr.top>p.offsetHeight+40) p.classList.add('rp2-up'); });
+      if(fs){var el=$(fs,box); if(el&&!el.disabled) el.focus({preventScroll:true});}
       var sv=$('#rp-save',box),cn=$('#rp-cancel',box);
-      if(cn) cn.onclick=function(){cur=saved.slice();render()};
+      if(cn) cn.onclick=function(){cur=saved.slice();open={};render()};
       if(sv) sv.onclick=function(){
         var c2=changes();
         function done(){
@@ -97,9 +107,15 @@
         $('#rp-modal-no').onclick=function(){m.classList.add('hidden')};
       };
     }
+    closeHook=function(){open={}};
     render();
   };
   window.RPusers=USERS; window.RPisSenior=isSenior; window.RPrights=RIGHTS; window.RPesc=esc; window.RPtoast=toast;
+
+  var closeHook=null;
+  function closePops(){ if(closeHook) closeHook(); $$('.rp2-pop').forEach(function(p){ if(!p.hidden){ p.parentNode.querySelector('.rp2-q').setAttribute('aria-expanded','false'); p.hidden=true; } }); }
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.rp2-qw')) return; closePops(); });
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; var q=$('.rp2-q[aria-expanded="true"]'); closePops(); if(q) q.focus(); });
 
   // ----- журнал -----
   window.RPlog=function(sel,actor,items){
