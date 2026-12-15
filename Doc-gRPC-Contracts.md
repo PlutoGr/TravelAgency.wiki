@@ -29,6 +29,7 @@ Booking → Chat               { has_access: true, can_write: true }
 | Booking | Catalog | `GetTourSnapshotForExistingBooking` | создание предложения по заявке |
 | Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли в `ValidateBookingAccess`; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
 | Booking | Identity | `GetUserPhone` | номер для карточки и списка клиентов, после правила телефона в Booking |
+| Booking | Chat | `AppendSystemMessage` | отправитель outbox доставляет `BookingCreated` |
 | Chat | Booking | `ValidateBookingAccess` | чтение истории, вход в группу хаба (`has_access`), отправка сообщения (`can_write`) |
 | Chat | Booking | `GetBookingAssignment` | отправка по пути заявки: `client_id`, чтобы найти или создать чат клиента; отправка в чат с `bookingId`: заявка принадлежит клиенту чата |
 | Chat | Booking | `ListManagerClientIds` | вкладка «Мои» и счётчики сотрудника |
@@ -88,6 +89,14 @@ Booking → Chat               { has_access: true, can_write: true }
 Роль Booking спрашивает у Identity. `can_write` объявлен как `optional`: Booking без этого поля его не присылает, и Chat тогда считает право писать равным `has_access`. Поэтому порядок обновления Booking и Chat не важен.
 
 `GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat вызывает метод при отправке сообщения по заявке и берёт из ответа только `client_id`. Чтение истории и `JoinBookingGroup` этот метод не вызывают. Задача #426, PR #438.
+
+## chat.proto
+
+Сервис `ChatInternalService`, сервер Chat на порту 8081.
+
+| RPC | Запрос | Ответ |
+|---|---|---|
+| `AppendSystemMessage` | `client_id`, `event_key`, `event_type`, `booking_id`, `data_json` (объект JSON, до 4 КБ), `occurred_at` (UTC, ISO 8601, становится временем сообщения) | `message_id`, `seq`, `created`. Повтор с тем же `event_key` возвращает уже сохранённое сообщение и `created = false`, номер не сдвигается. Чата нет - создаётся. Неверные поля - `InvalidArgument` |
 
 ## media.proto
 

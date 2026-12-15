@@ -18,14 +18,14 @@ Booking сначала спрашивает у Catalog по gRPC, опублик
 
 | Сущность | Поля |
 |---|---|
-| `Booking` | `Id`, `ClientId`, `TourId`, `Comment`, `Status`, `CreatedAt`, `UpdatedAt`, `AssignedManagerId`, `AssignedAt` |
+| `Booking` | `Id`, `ClientId`, `TourId`, `Comment`, `Status`, `CreatedAt`, `UpdatedAt`, `AssignedManagerId`, `AssignedAt`, `TourTitleSnapshot` (до 200 символов), `TourDurationDaysSnapshot`: название и длительность тура на момент создания заявки; у заявок, созданных до миграции `AddBookingTourSnapshotAndOutboxDelivery`, пустые |
 | `BookingStatusHistory` | `BookingId`, `Status`, `ChangedByUserId`, `ChangedAt` |
 | `BookingAssignmentHistory` | `BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedByUserId`, `ChangedAt`, `Comment` (до 500 символов): одна строка на каждую смену ответственного |
 | `Proposal` | `BookingId`, `ManagerId`, `TourSnapshot`, `Notes`, `IsConfirmed`, `CreatedAt` |
 | `TourSnapshot` | `TourId`, `Title`, `Description`, `Price`, `Currency`, `DurationDays`, `SnapshotTakenAt`: копия тура на момент предложения |
 | `Favorite` | `UserId`, `TourId`, `AddedAt`; пара уникальна |
 | `ClientNote` | `Id`, `ClientId`, `AuthorId`, `Text` (до 500 символов), `CreatedAt`. Имени автора в строке нет |
-| `OutboxMessage` | `EventType`, `Payload`, `Status` (`Pending`, `Processed`, `Failed`), `CreatedAt`, `ProcessedAt` |
+| `OutboxMessage` | `EventType`, `Payload`, `Status` (`Pending`, `Processed`, `Failed`), `CreatedAt`, `ProcessedAt`, `AttemptCount`, `NextAttemptAt`, `LastError` |
 
 Статус заявки в JSON передаётся числом:
 
@@ -133,6 +133,7 @@ POST /api/v1/bookings/b7c1…/take
 | Identity `GetUserPhone` | номер для карточки и списка клиентов, только после правила телефона |
 | сервер `ValidateBookingAccess` | Chat проверяет, может ли пользователь читать (`has_access`) и писать (`can_write`) |
 | сервер `GetBookingAssignment` | клиент, ответственный и прежние менеджеры заявки |
+| Chat `AppendSystemMessage` | отправитель outbox доставляет `BookingCreated`: карточка заявки в чате клиента |
 
 Цена в снимке: самое дешёвое предложение тура, действующее сегодня; если такого нет, самое дешёвое из всех; если предложений нет, 0 USD. Подробно: [Межсервисные контракты](Doc-gRPC-Contracts).
 
@@ -142,8 +143,20 @@ POST /api/v1/bookings/b7c1…/take
 
 ## Outbox
 
-При создании заявки, смене статуса и отправке предложения в той же транзакции пишутся сообщения `BookingCreated`, `BookingStatusChanged`, `ProposalSent`. При каждой смене ответственного, включая закрепление при создании, пишется `BookingManagerAssigned` (`BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedBy`). Обработчика, который бы их отправлял, в коде нет: сообщения остаются в статусе `Pending`. Отправка из outbox пока не реализована; см. [дорожную карту](Plan-Roadmap).
+При создании заявки, смене статуса и отправке предложения в той же транзакции пишутся сообщения `BookingCreated`, `BookingStatusChanged`, `ProposalSent`. При каждой смене ответственного, включая закрепление при создании, пишется `BookingManagerAssigned` (`BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedBy`).
+
+`BookingCreated` несёт `bookingId`, `clientId`, `tourId`, `tourTitle`, `durationDays`, `createdAt`: название и длительность берутся из снимка заявки, который сохраняется из того же вызова `GetTourSnapshot`.
+
+Простой пример: клиент создал заявку, пока Chat перезапускался. Событие осталось `Pending`, следующая попытка отложена на 5 секунд, потом на 10, 20 и так далее. После запуска Chat событие доставлено, в чате клиента появилась одна карточка заявки.
+
+- Отправитель - фоновая служба `BookingOutboxDispatchWorker`: раз в `BookingOutbox__PollIntervalSeconds` (5 с) читает до `BookingOutbox__BatchSize` (20) ожидающих событий из списка типов по времени создания. Сейчас в списке только `BookingCreated`, остальные события остаются `Pending`. Время берётся из `TimeProvider`.
+- Доставка: Chat `AppendSystemMessage` с ключом `booking-created:{bookingId}`. Успех, в том числе повтор с тем же ключом, ставит `Processed`.
+- Временный сбой (`Unavailable`, `DeadlineExceeded`): событие остаётся `Pending`, растёт `AttemptCount`, `NextAttemptAt` сдвигается на паузу от 5 секунд, удваиваясь до 5 минут, проход останавливается, чтобы не нарушить порядок.
+- Другая ошибка gRPC или неверные данные события: `Failed` с текстом в `LastError`, проход идёт дальше. Такое событие не повторяется.
+- Миграция `AddBookingTourSnapshotAndOutboxDelivery` закрыла прежние `BookingCreated` в ожидании (`Processed`): карточки задним числом не создаются.
+
+Отправка остальных событий пока не реализована; см. [дорожную карту](Plan-Roadmap). Задача #430, PR #481.
 
 ## Настройки
 
-`ConnectionStrings__BookingDb`, `JwtSettings__*`, `GrpcSettings__InternalServiceToken`, `GrpcClients__CatalogServiceUrl`, `GrpcClients__IdentityServiceUrl`.
+`ConnectionStrings__BookingDb`, `JwtSettings__*`, `GrpcSettings__InternalServiceToken`, `GrpcClients__CatalogServiceUrl`, `GrpcClients__IdentityServiceUrl`, `GrpcClients__ChatServiceUrl` (по умолчанию `http://chat-service:8081`), `BookingOutbox__PollIntervalSeconds`, `BookingOutbox__BatchSize`.
