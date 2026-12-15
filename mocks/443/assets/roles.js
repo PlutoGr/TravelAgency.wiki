@@ -61,7 +61,7 @@
         var items=RIGHTS.filter(function(r){return r.g===g});
         var onN=items.filter(function(r){return cur.indexOf(r.n)>=0}).length;
         var chN=items.filter(function(r){return (saved.indexOf(r.n)>=0)!==(cur.indexOf(r.n)>=0)}).length;
-        var op=gopen[g]!==false;
+        var op=gopen[g]===true;
         h+='<section class="rp2-acc"><h3><button type="button" class="rp2-ah" data-g="'+esc(g)+'" aria-expanded="'+op+'" aria-controls="rp2-g'+gi+'"><svg class="rp2-ch" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rp2-an">'+esc(g)+'</span><span class="rp2-as">включено '+onN+' из '+items.length+(chN?' · изменено':'')+'</span></button></h3>';
         h+='<div class="rp2-ab" id="rp2-g'+gi+'"'+(op?'':' hidden')+'>';
         items.forEach(function(r){
@@ -84,7 +84,7 @@
       $$('.rp-sw',box).forEach(function(b){b.addEventListener('click',function(){
         var n=+b.getAttribute('data-n'),i=cur.indexOf(n); if(i>=0)cur.splice(i,1); else cur.push(n); open={}; render();})});
       $$('[data-q]',box).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var n=+b.getAttribute('data-q'),was=!!open[n];open={};open[n]=!was;render();})});
-      $$('[data-g]',box).forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-g');gopen[g]=gopen[g]===false;open={};render();})});
+      $$('[data-g]',box).forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-g');gopen[g]=!gopen[g];open={};render();})});
       $$('[data-preset]',box).forEach(function(b){b.addEventListener('click',function(){
         cur=(b.getAttribute('data-preset')==='sen'?SENIOR:[]).slice(); open={}; render();})});
       $$('.rp2-pop',box).forEach(function(p){ if(p.hidden) return; var rr=p.getBoundingClientRect(), vw=document.documentElement.clientWidth; if(rr.right>vw-12) p.style.left=(p.offsetLeft-(rr.right-vw+12))+'px'; if(rr.bottom>window.innerHeight-8 && rr.top>p.offsetHeight+40) p.classList.add('rp2-up'); });
