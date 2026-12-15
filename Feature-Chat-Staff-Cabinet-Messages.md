@@ -1,4 +1,5 @@
 # Фича: без пункта «Сообщения» в личном кабинете сотрудника
+Сделано: [Frontend](Doc-Frontend), [PR #500](https://github.com/PlutoGr/TravelAgency/pull/500).
 
 Эпик: [Epic-Chat](Epic-Chat). Задача: [#499](https://github.com/PlutoGr/TravelAgency/issues/499). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
 
