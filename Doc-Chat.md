@@ -4,24 +4,21 @@
 
 ## Простой пример
 
-Клиент открывает свою заявку в личном кабинете и пишет «Можно на неделю позже?».
+Клиент открывает раздел «Сообщения» в личном кабинете и пишет «Можно на неделю позже?».
 
-1. Фронтенд загружает историю: `GET /api/v1/chat/booking/{bookingId}/messages`.
-2. Открывает соединение SignalR с `/api/v1/chat/hubs/chat` и вызывает `JoinBookingGroup(bookingId)`.
-3. Фронтенд вызывает `SendMessage(bookingId, text)`.
-4. Сервер находит или создаёт чат этого клиента, сохраняет сообщение со ссылкой на заявку и рассылает событие `MessageReceived` всем в группе `booking_{bookingId}`. Первое сообщение нового чата получает номер 1. Ответственный менеджер, у которого открыта та же заявка, видит сообщение сразу.
+1. Фронтенд загружает чат клиента: `GET /api/v1/chat/conversations/me`, затем ленту `GET /api/v1/chat/conversations/{id}/messages`.
+2. Открывает одно соединение SignalR на вкладку с `/api/v1/chat/hubs/chat` и вызывает `JoinConversation(conversationId)`.
+3. Отправка идёт через REST: `POST /api/v1/chat/conversations/me/messages` с `clientMessageId` и текстом, необязательный `bookingId`.
+4. Сервер сохраняет сообщение со следующим номером `seq` и рассылает событие `MessageCreated` в группу чата, сотрудникам и клиенту. Менеджер, у которого открыт этот чат, видит сообщение сразу.
 
 Две заявки одного клиента попадают в один чат. В карточке заявки видны только сообщения со ссылкой на эту заявку.
 
 ## Доступ
 
-Каждый вызов (`GET messages`, `JoinBookingGroup`, `SendMessage`) спрашивает у Booking по gRPC `ValidateBookingAccess(bookingId, userId)`. Читать (`has_access`) может клиент этой заявки и любой Manager или Admin (роль Booking уточняет у Identity). Писать (`can_write`) могут клиент-владелец, ответственный менеджер заявки и Admin. Другой менеджер, в том числе в заявке из общей очереди, только читает, пока не станет ответственным (`POST /bookings/{id}/take` или назначение, см. [Booking](Doc-Booking#ответственный-менеджер)).
+Доступ проверяет политика сервиса Chat по роли из токена, без вызова Booking на каждое сообщение. Клиент читает и пишет только в свой чат, любой менеджер и администратор читают и пишут в любой чат. Ответственный за заявку менеджер чат больше не ограничивает: прежнее правило «пишет только ответственный» снято (решение 3 эпика [Epic-Chat](Epic-Chat#решения)). Остальным ролям 403.
 
-- `GET messages` и `JoinBookingGroup` смотрят `has_access`. `GET messages` без доступа: 403, в хабе `HubException`.
-- `SendMessage` смотрит `can_write`. Без права писать хаб отвечает `HubException`, а команда `SendMessageCommand` бросает `ForbiddenException` (403). Сообщение не сохраняется и не рассылается.
-- Если в ответе Booking нет поля `can_write` (Booking без поддержки поля), право писать совпадает с `has_access`.
-- Booking недоступен: ошибка gRPC считается отказом в доступе и в праве писать (403 или `HubException`), в лог пишется предупреждение. Ответа 503 у Chat нет.
-- Ответственного Chat не хранит: каждый раз спрашивает Booking.
+- Старый путь чата по заявке удалён (задача #436): `GET /api/v1/chat/booking/{bookingId}/messages` отвечает 404, методов хаба `JoinBookingGroup` и `SendMessage` больше нет.
+- Chat вызывает Booking только за данными о заявках: список клиентов менеджера для вкладки «Мои» (`ListManagerClientIds`), заявки клиентов для шапки и подписей (`GetClientBookings`) и клиент заявки (`GetBookingAssignment`), чтобы проверить, что `bookingId` принадлежит клиенту чата.
 
 ## Модель
 
@@ -29,7 +26,7 @@
 
 `chat_presence`: `user_id`, `last_seen_at`, `is_staff` (признак сотрудника добавлен миграцией `ChatPresenceStaffFlag`). Строка пишется при закрытии последнего соединения пользователя, время визита только растёт. См. «Живые события».
 
-`chat_messages`: обязательные `conversation_id` и `seq`, необязательный `booking_id`, `client_message_id`, `kind`, `event_key`, `event_type`, `event_data` (jsonb), `channel`, `external_message_id`. Вложения в столбце `attachments` хранятся снимками (`mediaId`, `fileName`, `sizeBytes`, `contentType`, `kind`). Старый путь записывает в снимок только идентификатор медиа: имя файла и тип пустые, размер 0, вид `File`.
+`chat_messages`: обязательные `conversation_id` и `seq`, необязательный `booking_id`, `client_message_id`, `kind`, `event_key`, `event_type`, `event_data` (jsonb), `channel`, `external_message_id`. Вложения в столбце `attachments` хранятся снимками (`mediaId`, `fileName`, `sizeBytes`, `contentType`, `kind`).
 
 ## Номер
 
@@ -81,7 +78,7 @@
 
 | Событие | Аргументы | Кому | Когда |
 |---|---|---|---|
-| `MessageCreated` | `conversationId`, сообщение в формате REST | `conversation:{id}`, `staff`, `user:{клиент}` | после сохранения сообщения: REST, повтор с тем же `clientMessageId` и старый `SendMessage` хаба |
+| `MessageCreated` | `conversationId`, сообщение в формате REST | `conversation:{id}`, `staff`, `user:{клиент}` | после сохранения сообщения: REST и повтор с тем же `clientMessageId` |
 | `ReadUpTo` | `conversationId`, `side` (`agency` или `client`), `seq` | те же группы | курсор действительно сдвинулся |
 | `Typing` | `conversationId`, `side`, `authorName` | остальные в `conversation:{id}` | вызов `Typing(conversationId)` после `JoinConversation`, не чаще раза в 3 секунды на соединение и чат, лишние вызовы отбрасываются |
 | `Presence` | `clientId`, `online`, `lastSeenAt` | `staff` | число соединений клиента стало больше нуля или упало до нуля |
@@ -93,12 +90,6 @@
 - В событиях для клиентов нет идентификаторов и имён менеджеров. Время визита агентства: самое позднее `last_seen_at` среди сотрудников (`is_staff`), читается из базы.
 - Реестр соединений (`ChatConnectionRegistry`) в памяти одного экземпляра Chat: пользователь в сети, пока у него есть соединение. При закрытии последнего в `chat_presence` пишется время визита (`TimeProvider`). Переходы присутствия рассылаются по одному под общим замком; устаревший переход не отправляется. После перезапуска Chat реестр пуст, соединения переподключаются, время визитов читается из базы. Второй экземпляр Chat потребует подложку SignalR на Redis и реестр в Redis.
 - Сбой рассылки не меняет ответ REST и не откатывает сообщение: ошибка пишется в журнал, после переподключения клиент догружает ленту по `afterSeq`.
-
-## Старый путь по заявке
-
-`GET /api/v1/chat/booking/{bookingId}/messages` и методы хаба `JoinBookingGroup` и `SendMessage(bookingId, text)` работают поверх этой модели. Права прежние, см. «Доступ». JSON прежний: `id`, `bookingId`, `senderId`, `senderName`, `senderRole`, `text`, `attachments` (список идентификаторов медиа, если вложения есть), `createdAt`.
-
-В список попадают только сообщения со ссылкой на эту заявку, по возрастанию `seq`. Чтение и вход в группу чат не создают. При отправке клиент заявки берётся из `GetBookingAssignment`: по нему чат находится или создаётся, сообщению ставится ссылка на заявку. Если Booking не вернул клиента, команда бросает `ForbiddenException` (403), сообщение не сохраняется. Старый `SendMessage` не передаёт `client_message_id`, поэтому каждая отправка записывает новое сообщение. Имя автора и снимок имени клиента на этом пути тоже берутся из Identity. Кроме прежнего `MessageReceived` в группу заявки отправка рассылает и `MessageCreated` в группы чата.
 
 ## Соединение и вход
 
