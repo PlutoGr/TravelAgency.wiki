@@ -227,12 +227,23 @@ Gateway выбирает маршрут по пути и методу; при п
 
 ## Чат (Chat)
 
+Чат один на клиента с агентством. Методы под `/api/v1/chat`, все требуют входа. Доступ проверяет сам сервис Chat по роли из токена: клиент читает и пишет только в свой чат, Manager и Admin читают и пишут в любой чат, остальным 403. Ответственный за заявку менеджер чат не ограничивает. Список чатов, чат по идентификатору клиента и отправка клиенту первым доступны только Manager и Admin.
+
 | Метод | Путь | Доступ | Ответ |
 |---|---|---|---|
-| GET | `/api/v1/chat/booking/{bookingId}/messages` | клиент заявки, Manager, Admin; остальным 403 | список `{ id, bookingId, senderId, senderName, senderRole, text, attachments?, createdAt }` |
-| SignalR | `/api/v1/chat/hubs/chat` | вошедший | методы `JoinBookingGroup(bookingId)`, `SendMessage(bookingId, text, attachments?)`; событие `MessageReceived` |
+| GET | `/api/v1/chat/conversations?tab=mine\|all&limit=&cursor=` | Manager, Admin | список чатов сотрудника, не больше 100 за раз |
+| GET | `/api/v1/chat/conversations/me` | Client | чат клиента и шапка; если чата нет, ответ без чата с шапкой |
+| GET | `/api/v1/chat/conversations/{id}` | клиент чата, Manager, Admin | чат с шапкой, заявками клиента и курсорами прочтения |
+| GET | `/api/v1/chat/clients/{clientId}/conversation` | Manager, Admin | то же по идентификатору клиента |
+| GET | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager, Admin | лента по возрастанию `seq`: `beforeSeq`, `afterSeq`, `aroundSeq`, `limit` (не больше 100), отбор `bookingId` или `withoutBooking` |
+| POST | `/api/v1/chat/conversations/me/messages` | Client | отправка в свой чат: `clientMessageId` обязателен, `bookingId` необязателен |
+| POST | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager, Admin | отправка в чат: `clientMessageId` обязателен, `bookingId` необязателен и должен принадлежать клиенту чата |
+| POST | `/api/v1/chat/clients/{clientId}/messages` | Manager, Admin | сотрудник пишет клиенту первым; чат создаётся, если его не было |
+| POST | `/api/v1/chat/conversations/{id}/read` | клиент чата, Manager, Admin | `upToSeq`: курсор своей стороны |
+| GET | `/api/v1/chat/unread` | вошедший | у клиента число по его чату; у сотрудника `mine`, `all` и `total` |
+| SignalR | `/api/v1/chat/hubs/chat` | вошедший | методы `JoinConversation(conversationId)`, `LeaveConversation(conversationId)`, `Typing(conversationId)`; события `MessageCreated`, `ReadUpTo`, `Typing`, `Presence`, `ConversationUpdated` |
 
-Доступ к заявке проверяется на каждом вызове через Booking.
+Старый путь чата по заявке удалён (задача #436): `GET /api/v1/chat/booking/{bookingId}/messages` отвечает 404, методов хаба `JoinBookingGroup` и `SendMessage` и события `MessageReceived` больше нет. Карточка заявки показывает ленту чата клиента с отбором `bookingId`. Подробно: [Chat](Doc-Chat#чаты-клиента-с-агентством), [Живые события](Doc-Chat#живые-события), [Заявки и чат](Doc-How-Booking-Chat).
 
 ## Файлы (Media)
 
