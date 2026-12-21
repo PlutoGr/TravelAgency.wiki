@@ -28,12 +28,14 @@
 
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
-| Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | разбиение |
+| Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в работе |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | бизнес-анализ |
-| Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | архитектура |
+| Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | очередь (разбиение согласовано, готов к запуску) |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | бизнес-анализ |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
 | Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | очередь (разбиение согласовано, готов к запуску) |
+| Роли и права менеджеров | [#443](https://github.com/PlutoGr/TravelAgency/issues/443) | [Epic-Roles-And-Permissions](Epic-Roles-And-Permissions) | очередь (разбиение согласовано, готов к запуску) |
+| Безопасность приложения, данных и проверок | [#516](https://github.com/PlutoGr/TravelAgency/issues/516) | [Epic-Security](Epic-Security) | в очереди |
 | Агрегация: Supplier и данные | [#118](https://github.com/PlutoGr/TravelAgency/issues/118) | [Epic-Supplier-Service](Epic-Supplier-Service) | закрыт: вошёл в #254 |
 | Агрегация: поиск и карточка предложения | [#119](https://github.com/PlutoGr/TravelAgency/issues/119) | [Epic-Offer-Search](Epic-Offer-Search) | в очереди |
 | Агрегация: заявка на предложение оператора | [#120](https://github.com/PlutoGr/TravelAgency/issues/120) | [Epic-Offer-Booking](Epic-Offer-Booking) | в очереди |
