@@ -24,6 +24,19 @@
 | Конструктор и публикация тура, фото | сделано: [Конструктор](Doc-How-Tour-Publishing), [Картинки](Doc-How-Images) |
 | CI, деплой, HTTPS на dev | сделано: [Инфраструктура](Doc-Infrastructure) |
 
+### Порядок эпиков
+
+Решение владельца 2026-12-22:
+
+1. [#91](https://github.com/PlutoGr/TravelAgency/issues/91): расширенная система чатов
+2. [#443](https://github.com/PlutoGr/TravelAgency/issues/443): роли и права менеджеров
+3. [#254](https://github.com/PlutoGr/TravelAgency/issues/254): новая модель туров под импорт
+4. [#282](https://github.com/PlutoGr/TravelAgency/issues/282): визуальный редизайн
+5. [#289](https://github.com/PlutoGr/TravelAgency/issues/289): полный цикл бронирования, проектируем заново
+6. [#279](https://github.com/PlutoGr/TravelAgency/issues/279): отзывы клиентов
+
+Вопросы и макеты редизайна готовим заранее, параллельно с чатами. Экраны туров [#453](https://github.com/PlutoGr/TravelAgency/issues/453) и [#455](https://github.com/PlutoGr/TravelAgency/issues/455) делаем в начале редизайна, вывод старого каталога [#456](https://github.com/PlutoGr/TravelAgency/issues/456) идёт за ними. Обязательные задачи безопасности до открытия сайта перечислены в [#516](https://github.com/PlutoGr/TravelAgency/issues/516).
+
 ### Открытые крупные эпики
 
 | Эпик | Задача | Вики | Статус |
