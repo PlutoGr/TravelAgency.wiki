@@ -35,7 +35,7 @@
 5. [#289](https://github.com/PlutoGr/TravelAgency/issues/289): полный цикл бронирования, проектируем заново
 6. [#279](https://github.com/PlutoGr/TravelAgency/issues/279): отзывы клиентов
 
-Вопросы и макеты редизайна готовим заранее, параллельно с чатами. Экраны туров [#453](https://github.com/PlutoGr/TravelAgency/issues/453) и [#455](https://github.com/PlutoGr/TravelAgency/issues/455) делаем в начале редизайна, вывод старого каталога [#456](https://github.com/PlutoGr/TravelAgency/issues/456) идёт за ними. Обязательные задачи безопасности до открытия сайта перечислены в [#516](https://github.com/PlutoGr/TravelAgency/issues/516).
+Анализ редизайна приостановлен, вернёмся к нему, когда подойдёт его очередь. Экраны туров [#453](https://github.com/PlutoGr/TravelAgency/issues/453) и [#455](https://github.com/PlutoGr/TravelAgency/issues/455) делаем в начале редизайна, вывод старого каталога [#456](https://github.com/PlutoGr/TravelAgency/issues/456) идёт за ними. Обязательные задачи безопасности до открытия сайта перечислены в [#516](https://github.com/PlutoGr/TravelAgency/issues/516).
 
 ### Открытые крупные эпики
 
@@ -44,7 +44,7 @@
 | Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в работе |
 | UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | готово |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | очередь (разбиение согласовано, готов к запуску) |
-| Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | бизнес-анализ |
+| Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | в очереди (анализ приостановлен) |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
 | Модель туров под импорт | [#254](https://github.com/PlutoGr/TravelAgency/issues/254) | [Epic-Tour-Import](Epic-Tour-Import) | очередь (разбиение согласовано, готов к запуску) |
 | Роли и права менеджеров | [#443](https://github.com/PlutoGr/TravelAgency/issues/443) | [Epic-Roles-And-Permissions](Epic-Roles-And-Permissions) | очередь (разбиение согласовано, готов к запуску) |
