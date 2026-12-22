@@ -1,6 +1,6 @@
 # Фича: системные сообщения о событиях заявки в чате с переходом к заявке
 
-Эпик: [Epic-Chat](Epic-Chat). Задача: [#484](https://github.com/PlutoGr/TravelAgency/issues/484).
+Эпик: [Epic-Booking-Cycle](Epic-Booking-Cycle) (#289; перенесена из [Epic-Chat](Epic-Chat) решением владельца 2026-12-22). Задача: [#484](https://github.com/PlutoGr/TravelAgency/issues/484).
 
 Архитектура: [Epic-Chat](Epic-Chat#архитектура).
 

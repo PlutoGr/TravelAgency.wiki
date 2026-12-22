@@ -32,8 +32,9 @@
 2. [#443](https://github.com/PlutoGr/TravelAgency/issues/443): роли и права менеджеров
 3. [#254](https://github.com/PlutoGr/TravelAgency/issues/254): новая модель туров под импорт
 4. [#282](https://github.com/PlutoGr/TravelAgency/issues/282): визуальный редизайн
-5. [#289](https://github.com/PlutoGr/TravelAgency/issues/289): полный цикл бронирования, проектируем заново
-6. [#279](https://github.com/PlutoGr/TravelAgency/issues/279): отзывы клиентов
+5. [#537](https://github.com/PlutoGr/TravelAgency/issues/537): чаты, часть 2
+6. [#289](https://github.com/PlutoGr/TravelAgency/issues/289): полный цикл бронирования, проектируем заново
+7. [#279](https://github.com/PlutoGr/TravelAgency/issues/279): отзывы клиентов
 
 Анализ редизайна приостановлен, вернёмся к нему, когда подойдёт его очередь. Экраны туров [#453](https://github.com/PlutoGr/TravelAgency/issues/453) и [#455](https://github.com/PlutoGr/TravelAgency/issues/455) делаем в начале редизайна, вывод старого каталога [#456](https://github.com/PlutoGr/TravelAgency/issues/456) идёт за ними. Обязательные задачи безопасности до открытия сайта перечислены в [#516](https://github.com/PlutoGr/TravelAgency/issues/516).
 
@@ -55,6 +56,7 @@
 | Агрегация: источники, операторы, цена | [#121](https://github.com/PlutoGr/TravelAgency/issues/121) | [Epic-Sources-Pricing](Epic-Sources-Pricing) | в очереди |
 | Агрегация: подборки и витрина | [#122](https://github.com/PlutoGr/TravelAgency/issues/122) | [Epic-Hotel-Collections](Epic-Hotel-Collections) | в очереди |
 | Агрегация: первый реальный источник | [#123](https://github.com/PlutoGr/TravelAgency/issues/123) | [Epic-First-Operator-Source](Epic-First-Operator-Source) | в очереди |
+| Чаты, часть 2 | [#537](https://github.com/PlutoGr/TravelAgency/issues/537) | [Epic-Chat-Part-2](Epic-Chat-Part-2) | в очереди (готов к разработке после #282) |
 | Полный цикл бронирования до показа | [#289](https://github.com/PlutoGr/TravelAgency/issues/289) | [Epic-Booking-Cycle](Epic-Booking-Cycle) | в очереди |
 | Подключение туроператоров (цель: 10) | [#290](https://github.com/PlutoGr/TravelAgency/issues/290) | [Epic-Tour-Operators](Epic-Tour-Operators) | в очереди |
 | Мелкие доработки | [#8](https://github.com/PlutoGr/TravelAgency/issues/8) | [Epic-Backlog](Epic-Backlog) | в очереди |
