@@ -29,7 +29,7 @@
 | Эпик | Задача | Вики | Статус |
 |---|---|---|---|
 | Расширенная система чатов | [#91](https://github.com/PlutoGr/TravelAgency/issues/91) | [Epic-Chat](Epic-Chat) | в работе |
-| UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | бизнес-анализ |
+| UX/UI аудит сайта | [#93](https://github.com/PlutoGr/TravelAgency/issues/93) | [Epic-Ux-Audit](Epic-Ux-Audit) | готово |
 | Отзывы клиентов | [#279](https://github.com/PlutoGr/TravelAgency/issues/279) | [Epic-Reviews](Epic-Reviews) | очередь (разбиение согласовано, готов к запуску) |
 | Визуальный редизайн | [#282](https://github.com/PlutoGr/TravelAgency/issues/282) | [Epic-Visual-Redesign](Epic-Visual-Redesign) | бизнес-анализ |
 | ИИ-агенты на сайте | [#283](https://github.com/PlutoGr/TravelAgency/issues/283) | [Epic-Site-Agents](Epic-Site-Agents) | в очереди |
