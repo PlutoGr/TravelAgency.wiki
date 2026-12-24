@@ -1,6 +1,6 @@
 # Фича: гонки входа и выхода в хранилище сессии
 
-Эпик: [Epic-Chat](Epic-Chat). Задача: #501. Размер: Крупная. Вид: фронт. Тесты: сначала сценарии. Фича-источник: [Feature-Chat-Attachments-Ui](Feature-Chat-Attachments-Ui), #433.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat). Задача: #501. Размер: Крупная. Вид: фронт. Тесты: сначала сценарии. Фича-источник: [Feature-Chat-Attachments-Ui](Feature-Chat-Attachments-Ui), #433.
 
 Эталон: нет.
 
