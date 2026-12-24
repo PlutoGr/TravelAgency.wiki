@@ -99,6 +99,7 @@
 - [Фича: файлы в чате](Feature-Chat-Attachments-Ui)
 - [Фича: поиск по чатам и сообщениям](Feature-Chat-Search-Backend)
 - [Фича: поиск в разделе «Сообщения»](Feature-Chat-Search-Ui)
+- [Фича: гонки входа и выхода в хранилище сессии](Feature-Session-Store-Races)
 - [Фича: удаление старого кода чата по заявке](Feature-Chat-Legacy-Cleanup)
 - [Фича: администратору в «Сообщениях» по умолчанию вкладка «Общие»](Feature-Chat-Admin-Default-Tab)
 - [Фича: выпадающий список «Перейти к заявке» вместо полосы фильтра в чате](Feature-Chat-Booking-Jump)
