@@ -101,6 +101,7 @@
 - [Фича: поиск в разделе «Сообщения»](Feature-Chat-Search-Ui)
 - [Фича: гонки входа и выхода в хранилище сессии](Feature-Session-Store-Races)
 - [Фича: параллельные загрузки вложений чата иногда получают 500](Feature-Parallel-Chat-Attachment-Upload)
+- [Фича: очередь загрузки вложений чата по несколько файлов одновременно](Feature-Chat-Attachment-Upload-Queue)
 - [Фича: удаление старого кода чата по заявке](Feature-Chat-Legacy-Cleanup)
 - [Фича: администратору в «Сообщениях» по умолчанию вкладка «Общие»](Feature-Chat-Admin-Default-Tab)
 - [Фича: выпадающий список «Перейти к заявке» вместо полосы фильтра в чате](Feature-Chat-Booking-Jump)
