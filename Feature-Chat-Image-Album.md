@@ -1,6 +1,6 @@
 # Фича: альбом из нескольких картинок в сообщении чата
 
-Эпик: [Epic-Chat](Epic-Chat) (#91). Задача: [#505](https://github.com/PlutoGr/TravelAgency/issues/505). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat) (#91). Задача: [#505](https://github.com/PlutoGr/TravelAgency/issues/505). PR: [#548](https://github.com/PlutoGr/TravelAgency/pull/548). Размер: Малая. Вид: фронт. Тесты: поправить существующие.
 
 Эталон: `mocks/91/index.html`: диалог с картинками и файлами, проверка и блокировка файлов (снимок `mocks/91/shots/7-manager-desktop-1440-attach-files.png`). Пример направления, не вёрстка для копирования.
 
