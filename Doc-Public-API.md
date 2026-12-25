@@ -101,7 +101,7 @@ Gateway выбирает маршрут по пути и методу; при п
 | POST | `/api/v1/auth/login` | все | `{ email, password }` | 200, cookie + `{ "success": true }` |
 | POST | `/api/v1/auth/refresh` | все | пусто (refresh-токен берётся из cookie) или `{ refreshToken }` | 200, новые cookie |
 | POST | `/api/v1/auth/logout` | вошедший | пусто или `{ refreshToken }` | 204, cookie удаляются |
-| GET | `/api/v1/auth/me` | вошедший | | `UserProfileDto`: `id`, `email`, `firstName`, `lastName`, `phone`, `role` (`Client`, `Manager`, `Admin`), `createdAt`, `avatarUrl`. Пустые `phone` и `avatarUrl` остаются `null`. Ключей `position`, `tourismSince`, `about`, `tags`, `city`, `languages`, `specialization` нет |
+| GET | `/api/v1/auth/me` | вошедший | | `UserProfileDto`: `id`, `email`, `firstName`, `lastName`, `phone`, `role` (`Client`, `Manager`, `Admin`), `createdAt`, `avatarUrl`, `rights` — массив кодов из текущего токена. У клиента `[]`, у администратора все девять кодов, у менеджера включённые коды на момент выпуска токена. Пустые `phone` и `avatarUrl` остаются `null`. Ключей `position`, `tourismSince`, `about`, `tags`, `city`, `languages`, `specialization` нет |
 | PATCH | `/api/v1/auth/me` | вошедший | необязательные `firstName`, `lastName`, `phone`. Нет ключа или `null` оставляет прежнее значение. `phone` `""` очищает номер. Незнакомое имя, включая `email`, `role`, `position`, `tourismSince`, `about`, `tags`, `city`, `languages`, `specialization`, даёт 400, профиль не меняется | тот же `UserProfileDto` |
 | POST | `/api/v1/auth/me/avatar` | вошедший | multipart file | тот же `UserProfileDto` с `avatarUrl` |
 | DELETE | `/api/v1/auth/me/avatar` | вошедший | | тот же `UserProfileDto`, `avatarUrl` равен `null` |
@@ -118,6 +118,8 @@ Gateway выбирает маршрут по пути и методу; при п
 | PATCH | `/api/v1/auth/me/manager-card` | Manager, Admin | снимок `position`, `tourismSince`, `about`, `tags` | 200 тот же ответ, что у `GET /api/v1/users/{id}/manager-card` для текущего пользователя; `photos` в запросе нет, галерею PATCH не меняет. `Cache-Control: no-store`. Client: 403. Гость: 401. Чужой ключ, неверный тип и пропуск любого из четырёх полей: 400, строка не меняется |
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
+
+Роли не меняются. Проверки прав 1–9 на маршрутах заявок, чата, пользователей и настроек сайта этот срез (#488) не включает: это соседние фичи эпика #443.
 
 Нового маршрута YARP нет: эти пути забирает `auth-route`. `PATCH /api/v1/auth/me/manager-card`, `POST` и `DELETE /api/v1/auth/me/manager-card/photos…` идут туда же, внутри `/identity/me/manager-card`. `manager-card-route` остаётся только GET. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты и `PATCH /api/v1/auth/me/manager-card` в `TokenResponsePaths` не входят.
 
