@@ -1,6 +1,6 @@
 # Фича: пачки больше 10 файлов делятся на несколько сообщений по 10
 
-Эпик: [Epic-Chat](Epic-Chat) (#91). Задача: [#503](https://github.com/PlutoGr/TravelAgency/issues/503). Размер: Малая. Вид: фронт (с настройкой бэка). Тесты: поправить существующие.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat) (#91). Задача: [#503](https://github.com/PlutoGr/TravelAgency/issues/503). PR: [#547](https://github.com/PlutoGr/TravelAgency/pull/547). Документация: [Doc-Media](Doc-Media), [Doc-Frontend](Doc-Frontend). Размер: Малая. Вид: фронт (с настройкой бэка). Тесты: поправить существующие.
 
 Эталон: `mocks/91/index.html`: диалог с картинками и файлами, проверка и блокировка файлов (снимок `mocks/91/shots/7-manager-desktop-1440-attach-files.png`). Пример направления, не вёрстка для копирования.
 
