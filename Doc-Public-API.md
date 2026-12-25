@@ -72,9 +72,9 @@ Gateway выбирает маршрут по пути и методу; при п
 | Маршрут | Внешний путь | Методы | Доступ на Gateway | Сервис и путь внутри |
 |---|---|---|---|---|
 | `auth-route` | `/api/v1/auth/**` | GET, POST, PATCH, DELETE | все | Identity `/identity/**` |
-| `site-settings-admin-route` (Order -1) | `/api/v1/site-settings/manage/{**catch-all}` | GET, PUT | Admin | Identity `/identity/site-settings/manage…` |
+| `site-settings-admin-route` (Order -1) | `/api/v1/site-settings/manage/{**catch-all}` | GET, PUT | Admin или менеджер с claim `site-settings` | Identity `/identity/site-settings/manage…` |
 | `site-settings-public-route` | `/api/v1/site-settings` | GET | все | Identity `/identity/site-settings` |
-| `admin-users-route` | `/api/v1/admin/users/**` | GET, POST, PUT | Admin | Identity `/identity/admin/users/**` |
+| `admin-users-route` | `/api/v1/admin/users/**` | GET, POST, PUT | Admin или менеджер с claim `manage-manager-rights` или `manage-staff` | Identity `/identity/admin/users/**` |
 | `manager-card-route` | `/api/v1/users/{id}/manager-card` | GET | вошедший | Identity `/identity/users/{id}/manager-card` |
 | `catalog-wizard-route` (Order -1) | `/api/v1/catalog/manage/**` | все | Manager, Admin | Catalog `/catalog/manage/**` |
 | `catalog-public-route` | `/api/v1/catalog/**` | GET | все | Catalog `/catalog/**` |
@@ -119,7 +119,7 @@ Gateway выбирает маршрут по пути и методу; при п
 
 Сами токены в теле ответа не возвращаются: Gateway забирает их из ответа Identity и кладёт в cookie.
 
-Роли не меняются. Проверки прав 1–9 на маршрутах заявок, чата, пользователей и настроек сайта этот срез (#488) не включает: это соседние фичи эпика #443.
+Роли не меняются. Проверки прав 1–9 на маршрутах пользователей и настроек сайта добавлены в #489: настройки сайта открыты администратору и менеджеру с правом `site-settings`, пользователи открыты администратору и менеджеру с правом `manage-manager-rights` или `manage-staff`. Проверки прав на маршрутах заявок и чата этот срез (#488) не включает: это соседние фичи эпика #443.
 
 Нового маршрута YARP нет: эти пути забирает `auth-route`. `PATCH /api/v1/auth/me/manager-card`, `POST` и `DELETE /api/v1/auth/me/manager-card/photos…` идут туда же, внутри `/identity/me/manager-card`. `manager-card-route` остаётся только GET. На `POST /api/v1/auth/me/password` Identity отдаёт `AuthTokensDto`, Gateway переносит пару в cookie. Подтверждение почты и `PATCH /api/v1/auth/me/manager-card` в `TokenResponsePaths` не входят.
 
@@ -128,23 +128,24 @@ Gateway выбирает маршрут по пути и методу; при п
 | Метод | Путь | Доступ | Тело | Ответ |
 |---|---|---|---|---|
 | GET | `/api/v1/site-settings` | все | | `SiteSettingsPublicDto`; `Cache-Control: public, max-age=60` |
-| GET | `/api/v1/site-settings/manage` | Admin | | `SiteSettingsAdminDto`; гость 401, manager и client 403 |
-| PUT | `/api/v1/site-settings/manage` | Admin | `{ siteName?, supportPhone?, contactEmail?, officeAddress?, workingHours?, socialLinks?, bannerText?, bannerEnabled }` | обновлённые настройки и `message`; 400 при ошибке проверки |
-| GET | `/api/v1/site-settings/manage/audit` | Admin | | до 50 записей журнала |
+| GET | `/api/v1/site-settings/manage` | Admin или менеджер с правом `site-settings` | | `SiteSettingsAdminDto`; гость 401, менеджер без права `site-settings` и client 403 |
+| PUT | `/api/v1/site-settings/manage` | Admin или менеджер с правом `site-settings` | `{ siteName?, supportPhone?, contactEmail?, officeAddress?, workingHours?, socialLinks?, bannerText?, bannerEnabled }` | обновлённые настройки и `message`; 400 при ошибке проверки |
+| GET | `/api/v1/site-settings/manage/audit` | Admin или менеджер с правом `site-settings` | | до 50 записей журнала |
 
 Публичный DTO без `updatedByUserId`. Секреты в тело и в таблицу не принимаются. Подпись писем восстановления и смены адреса из этих полей не берётся. Темы и тексты заданы в `AccountMailComposer` (#169, PR #350). Доставки нет, пока порт отвечает отказом.
 
 ## Пользователи (Identity)
 
-Список, карточка, смена роли и блокировка. Создать, пригласить, удалить или выгрузить пользователя здесь нельзя. Срок блокировки не задаётся. Заявки и переписка заблокированного пользователя остаются на месте.
+Список, карточка, смена роли, блокировка и права менеджера. Доступ есть у администратора, а также у менеджера с правом `manage-manager-rights` (право 7) или `manage-staff` (право 8); права исполнителя Identity перечитывает из базы. Создать, пригласить, удалить или выгрузить пользователя здесь нельзя. Срок блокировки не задаётся. Заявки и переписка заблокированного пользователя остаются на месте.
 
 | Метод | Путь | Доступ | Тело | Ответ |
 |---|---|---|---|---|
-| GET | `/api/v1/admin/users` | Admin | query: `q`, `role`, `status`, `page` | страница по 20; пустой поиск даёт пустой список, а не всех; гость 401, manager и client 403 |
-| GET | `/api/v1/admin/users/{id}` | Admin | | карточка без пароля и токенов и до 50 записей журнала |
-| PUT | `/api/v1/admin/users/{id}/role` | Admin | `{ role: "Client" \| "Manager" \| "Admin" }` | новая роль; та же роль: 200 «Роль не изменилась» без журнала |
-| POST | `/api/v1/admin/users/{id}/block` | Admin | `{ reason }` | блокировка; пустая причина 400; повтор 409 |
-| POST | `/api/v1/admin/users/{id}/unblock` | Admin | | снятие блокировки |
+| GET | `/api/v1/admin/users` | Admin, право 7 или право 8 | query: `q`, `role`, `status`, `page`, `senior` (`true` оставляет главных менеджеров) | страница по 20; пустой поиск даёт пустой список, а не всех; строка содержит `rights`, `rightsCount`, `isSenior` и `hasNoRights`; менеджер только с правом 7 видит лишь менеджеров; гость 401, менеджер без прав 7 и 8 и client 403 |
+| GET | `/api/v1/admin/users/{id}` | Admin, право 7 или право 8 | | карточка без пароля и токенов с полями прав и до 50 записей журнала; менеджер только с правом 7 получает карточку клиента или администратора как 404; журнал своей карточки, администратора и главного менеджера менеджеру не отдаётся |
+| PUT | `/api/v1/admin/users/{id}/role` | Admin или право 8 (клиент в менеджеры и обратно, кроме администратора и главного менеджера) | `{ role: "Client" \| "Manager" \| "Admin" }` | новая роль; та же роль: 200 «Роль не изменилась» без журнала |
+| POST | `/api/v1/admin/users/{id}/block` | Admin или право 8 (только обычные менеджеры; клиент, администратор и главный менеджер дают 403) | `{ reason }` | блокировка; пустая причина 400; повтор 409 |
+| POST | `/api/v1/admin/users/{id}/unblock` | Admin или право 8 (только обычные менеджеры) | | снятие блокировки |
+| PUT | `/api/v1/admin/users/{id}/rights` | Admin или право 7 | `{ rights: string[] }`, полный набор включённых кодов | 200 с карточкой; запись целиком или отказ без изменения базы: неизвестный код, цель-клиент и цель-администратор дают 400, свои права, чужой главный менеджер, код `manage-manager-rights` и код, которого нет у исполнителя, дают 403. Отзыв хотя бы одного права гасит сессию цели, выдача без отзыва нет. Каждое сохранение пишет одну запись `RightsChanged` |
 
 Собственную роль понизить нельзя («Нельзя понизить собственную роль»). Заблокировать себя нельзя («Нельзя заблокировать собственный аккаунт»). Эти проверки идут раньше правила «Нельзя: в системе должен остаться хотя бы один администратор». Активный администратор: роль Admin и пустой `BlockedAt`. Понижение и блокировка гасят refresh-токены и делают текущий access-токен недействительным на ближайшем запросе. Повышение роли сессию не рвёт. Задача [#170](https://github.com/PlutoGr/TravelAgency/issues/170).
 

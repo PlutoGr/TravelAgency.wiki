@@ -8,7 +8,7 @@
 2. Gateway пропускает запрос в Identity (`POST /identity/login`).
 3. Identity проверяет пароль и отвечает `{ accessToken, refreshToken, expiresAt, refreshExpiresAt }`.
 4. Gateway перехватывает ответ: ставит cookie `access_token` (`Path=/`, срок до `expiresAt`) и `refresh_token` (`Path=/api/v1/auth`, срок до `refreshExpiresAt`), обе `HttpOnly`, `Secure`, `SameSite=Lax`. Старая `refresh_token` на `Path=/` удаляется. Вместо токенов клиент получает `{ "success": true }`.
-5. Фронтенд запрашивает `GET /api/v1/auth/me` и получает профиль. Если чтение не удалось, запрос повторяется один раз. Ответ возвращает `rights` из того же access-токена, что проверяет Gateway. Снимок не перечитывает базу: выдача права появляется после refresh, отзыв гасит сессию соседней фичей #489.
+5. Фронтенд запрашивает `GET /api/v1/auth/me` и получает профиль. Если чтение не удалось, запрос повторяется один раз. Ответ возвращает `rights` из того же access-токена, что проверяет Gateway. Снимок не перечитывает базу: выданное право появляется в токене после refresh, не позже 15 минут, а отзыв хотя бы одного права сразу гасит сессию менеджера (#489), и текущий access-токен отвечает 401.
 6. Следующий запрос, например `GET /api/v1/bookings/my`, браузер отправляет с cookie сам. Gateway видит cookie, добавляет `Authorization: Bearer <access_token>`, проверяет JWT и роль, проксирует в Booking.
 
 ## Участники

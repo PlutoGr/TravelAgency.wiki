@@ -1,5 +1,7 @@
 # Фича: Управление правами: методы, делегирование, журнал
 
+Статус: сделано. Документация: [Doc-Identity](Doc-Identity), [Doc-Public-API](Doc-Public-API), [Doc-How-Auth](Doc-How-Auth), [Doc-Gateway](Doc-Gateway); PR [#562](https://github.com/PlutoGr/TravelAgency/pull/562).
+
 Эпик: [Epic-Roles-And-Permissions](Epic-Roles-And-Permissions). Задача: #489. Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
 
 Эталон: нет.

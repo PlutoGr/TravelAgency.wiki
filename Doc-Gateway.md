@@ -56,8 +56,10 @@ Booking:  201 Created { "id": "…", "status": 0, … }
 | `RequireManager` | Manager, Admin |
 | `RequireManagerOrAdmin` | Manager, Admin |
 | `RequireAdmin` | Admin |
+| `RequireSiteSettings` | Admin или Manager с кодом `site-settings` в claim `rights` (`site-settings-admin-route`) |
+| `RequireAdminUsers` | Admin или Manager с кодом `manage-manager-rights` или `manage-staff` в claim `rights` (`admin-users-route`) |
 
-Имена политик и ролей общие для всех сервисов (`TravelAgency.Shared.Contracts`). Gateway проверяет только роль; права на конкретный объект (своя заявка, свой тур) проверяет сервис.
+Имена политик и ролей общие для всех сервисов (`TravelAgency.Shared.Contracts`). На большинстве маршрутов Gateway проверяет только роль; права на конкретный объект (своя заявка, свой тур) проверяет сервис. На `site-settings-admin-route` и `admin-users-route` Gateway проверяет роль или claim `rights` из токена. Identity затем перечитывает роль и права исполнителя из базы для пользователей, а для настроек сайта решает по политике токена; отозванное право гасит сессию, поэтому старый claim до refresh не доживает.
 
 ## JWT
 
