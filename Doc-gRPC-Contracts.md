@@ -38,6 +38,9 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | Catalog | Media | `GetMediaFiles` | сохранение фото тура и публикация: владелец, размеры, ширина обложки |
 | Chat | Media | `GetMediaFiles` | отправка сообщения с `attachmentIds` (проверка и снимок вложения) и чтение ленты (текущий статус проверки), пакеты до 100 id |
 | Media | Identity | `GetUserSummary` | загрузка вложения чата сотрудником: проверка, что `clientId` является клиентом |
+| Identity | Booking | `CountUnfinishedBookings` | число незавершённых заявок менеджера для `GET /api/v1/admin/users/{id}/unfinished-bookings` и проверка, что после возврата у менеджера не осталось незавершённых заявок |
+| Identity | Booking | `ReturnManagerBookingsToQueue` | снятие роли менеджера или блокировка менеджера: возврат его незавершённых заявок в очередь |
+| Identity | Booking | `CountUnfinishedQueueBookings` | список пользователей у администратора: подсказка «очередь без обработчика» |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 | Chat | Media | `BindChatAttachments` | отправка сообщения с вложениями: файл помечается отправленным до сохранения |
 | Media | Chat | `ListReferencedMediaIds` | уборка неотправленных вложений: какие id уже есть в сообщениях |
@@ -77,6 +80,9 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | `GetBookingAssignment` | `booking_id` | `client_id`, `assigned_manager_id` (пустая строка, если заявка в очереди), `repeated previous_manager_ids` |
 | `ListManagerClientIds` | `manager_id` | `repeated client_ids`: клиенты, у которых есть заявка с этим ответственным, в любом статусе, без повторов |
 | `GetClientBookings` | `repeated client_ids` | `repeated bookings`: `booking_id`, `client_id`, `status` (имя статуса), `assigned_manager_id` (пустая строка, если в очереди), `created_at` (UTC, ISO 8601) |
+| `CountUnfinishedBookings` | `manager_id` | `count`: заявки менеджера в статусах `New`, `InProgress`, `ProposalSent`, `Confirmed` |
+| `ReturnManagerBookingsToQueue` | `manager_id`, `operation_id`, `changed_by_user_id` | `returned_count`: сколько незавершённых заявок менеджера возвращено в очередь; повтор с тем же `operation_id` отдаёт прежнее число и ничего не меняет |
+| `CountUnfinishedQueueBookings` | пусто | `count`: незавершённые заявки без ответственного |
 
 `ListManagerClientIds` и `GetClientBookings`: неверный или пустой идентификатор даёт `InvalidArgument`; пустой список клиентов даёт пустой ответ. Оба читают базу одним запросом. У `GetClientBookings` не больше 100 идентификаторов, больше даёт `InvalidArgument` до обращения к базе. `GetUsersSummary`: неизвестные идентификаторы пропускаются, повторы схлопываются, пустой список даёт пустой ответ, неверный идентификатор или больше 100 дают `InvalidArgument`; вызывает только Chat, задача #440. Вызывает только Chat. Если Booking ещё не знает этих методов или недоступен, Chat отвечает 503 на «Мои» и счётчики сотрудника, остальное работает без подписей менеджеров. Задача #427, PR #439.
 
@@ -91,6 +97,8 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | неизвестная заявка или пользователь, другая роль | `false` | `false` |
 
 Роль Booking спрашивает у Identity. `can_write` объявлен как `optional`.
+
+Три метода очереди (задача #491, PR #564) вызывает только Identity. Неверный или пустой идентификатор даёт `InvalidArgument`. `ReturnManagerBookingsToQueue` снимает ответственного с незавершённых заявок менеджера, пишет историю назначений и outbox `BookingManagerAssigned` с пустым новым менеджером и запоминает операцию в `ManagerBookingReturns`; если `operation_id` уже записан за другим менеджером, ответ `InvalidArgument`. Сбой любого из трёх вызовов Identity считает недоступностью Booking.
 
 `GetBookingAssignment`: неверный `booking_id` даёт `InvalidArgument`, неизвестная заявка `NotFound`. В `previous_manager_ids` все менеджеры из истории назначений, кроме текущего, без повторов. Вызывается только через gRPC-порт с сервисным токеном. Chat вызывает метод при отправке сообщения с `bookingId` и берёт из ответа только `client_id`. Чтение чата и ленты этот метод не вызывает. Задача #426, PR #438.
 

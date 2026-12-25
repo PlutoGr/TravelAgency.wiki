@@ -26,6 +26,7 @@ flowchart LR
 
     BKG -- gRPC --> CAT
     BKG -- gRPC --> ID
+    ID -- gRPC --> BKG
     CH -- gRPC --> BKG
     CH -- gRPC --> ID
     CAT -- gRPC --> MED
@@ -58,7 +59,7 @@ flowchart LR
 | [Gateway](Doc-Gateway) | Единая точка входа | `/api/v1/*`, `/health/*` | нет |
 | [Identity](Doc-Identity) | Регистрация, вход, токены, профиль, роли | `/identity/*` | `GetUserSummary`, `GetUsersSummary` |
 | [Catalog](Doc-Catalog) | Туры, направления, конструктор, публикация | `/catalog/*` | `GetTourSnapshot`, `GetTourSnapshotForExistingBooking` |
-| [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings` |
+| [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings`, `CountUnfinishedBookings`, `ReturnManagerBookingsToQueue`, `CountUnfinishedQueueBookings` |
 | [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; живые события через SignalR (сообщения, прочтение, «печатает», «в сети» и время визита), реестр соединений в памяти одного экземпляра. Карточка заявки показывает диалог клиента с агентством, отфильтрованный по заявке | `/chat/*`, хаб `/hubs/chat` | нет |
 | [Media](Doc-Media) | Загрузка файлов, превью, отдача картинок | `/media/*` | `GetMediaFiles`, `MarkMediaFilesPublic` |
 | [Фронтенд](Doc-Frontend) | SPA, раздаётся nginx | нет | нет |
@@ -71,6 +72,7 @@ flowchart LR
 | Booking | Catalog, gRPC | снимок тура при создании заявки, избранного и предложения |
 | Booking | Identity, gRPC | имя, email, роль и признак блокировки пользователя (карточка заявки для менеджера и админа, ответственный менеджер); пакетная сводка `GetUsersSummary` ответственных менеджеров для списка и карточки клиентов |
 | Booking | Identity, gRPC | номер клиента (`GetUserPhone`) для карточки и списка клиентов |
+| Identity | Booking, gRPC | число незавершённых заявок менеджера, возврат его незавершённых заявок в очередь при снятии роли или блокировке и число незавершённых заявок без менеджера для подсказки администратору (`CountUnfinishedBookings`, `ReturnManagerBookingsToQueue`, `CountUnfinishedQueueBookings`) |
 | Chat | Booking, gRPC | клиент заявки при отправке сообщения с `bookingId` (`GetBookingAssignment`); клиенты менеджера для «Моих» (`ListManagerClientIds`) и заявки клиентов для шапки (`GetClientBookings`) |
 | Chat | Identity, gRPC | имена менеджеров, клиентов и авторов сообщений (`GetUsersSummary`, пакетом): при сбое чтение работает с пустыми именами, новое сообщение отвечает 503 |
 | Catalog | Media, gRPC | проверка владельца и ширины фото, пометка фото публичными при публикации тура |

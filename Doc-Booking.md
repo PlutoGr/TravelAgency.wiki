@@ -20,7 +20,8 @@ Booking сначала спрашивает у Catalog по gRPC, опублик
 |---|---|
 | `Booking` | `Id`, `ClientId`, `TourId`, `Comment`, `Status`, `CreatedAt`, `UpdatedAt`, `AssignedManagerId`, `AssignedAt`, `TourTitleSnapshot` (до 200 символов), `TourDurationDaysSnapshot`: название и длительность тура на момент создания заявки; у заявок, созданных до миграции `AddBookingTourSnapshotAndOutboxDelivery`, пустые |
 | `BookingStatusHistory` | `BookingId`, `Status`, `ChangedByUserId`, `ChangedAt` |
-| `BookingAssignmentHistory` | `BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedByUserId`, `ChangedAt`, `Comment` (до 500 символов): одна строка на каждую смену ответственного |
+| `BookingAssignmentHistory` | `BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedByUserId`, `ChangedAt`, `Comment` (до 500 символов): одна строка на каждую смену ответственного. `NewManagerId` пустой, когда заявка возвращена в очередь |
+| `ManagerBookingReturn` (таблица `ManagerBookingReturns`) | `OperationId` (ключ), `ManagerId`, `ReturnedCount`, `CreatedAt`: журнал возвратов заявок менеджера в очередь, одна строка на операцию Identity |
 | `Proposal` | `BookingId`, `ManagerId`, `TourSnapshot`, `Notes`, `IsConfirmed`, `CreatedAt` |
 | `TourSnapshot` | `TourId`, `Title`, `Description`, `Price`, `Currency`, `DurationDays`, `SnapshotTakenAt`: копия тура на момент предложения |
 | `Favorite` | `UserId`, `TourId`, `AddedAt`; пара уникальна |
@@ -132,13 +133,23 @@ POST /api/v1/bookings/b7c1…/take
 - Закрытая (`Closed`) или отменённая (`Cancelled`) заявка: 422.
 - Каждая смена пишет строку `BookingAssignmentHistory` и сообщение outbox `BookingManagerAssigned`.
 
-Закреплённый менеджер клиента. При создании заявки Booking берёт ответственного последней заявки этого клиента, у которой менеджер назначен (учитываются и отменённые, и завершённые). Значение копируется в новую заявку, только если Identity подтверждает роль Manager и менеджер не заблокирован (`is_blocked = false`); тогда же пишется первая строка истории. Если Identity пользователя не нашёл, роль другая или менеджер заблокирован, заявка попадает в общую очередь. После разблокировки следующая заявка того же клиента снова закрепляется за этим менеджером. Любой другой сбой вызова Identity даёт 503, заявка не сохраняется. Снятие уже назначенного менеджера при смене роли (#170) не делается.
+Закреплённый менеджер клиента. При создании заявки Booking берёт ответственного последней заявки этого клиента, у которой менеджер назначен (учитываются и отменённые, и завершённые). Значение копируется в новую заявку, только если Identity подтверждает роль Manager и менеджер не заблокирован (`is_blocked = false`); тогда же пишется первая строка истории. Если Identity пользователя не нашёл, роль другая или менеджер заблокирован, заявка попадает в общую очередь. После разблокировки следующая заявка того же клиента снова закрепляется за этим менеджером. Любой другой сбой вызова Identity даёт 503, заявка не сохраняется. Когда менеджера переводят в клиенты или блокируют, Identity возвращает его незавершённые заявки в очередь ([Возврат заявок в очередь](#возврат-заявок-в-очередь)). Задача #491, PR #564.
 
-Что видно в ответе. `BookingDto` содержит `assignedManagerId`, `assignedAt` и `assignedManagerName` (имя из Identity; при сбое Identity поле пустое, ответ не падает). `assignmentHistory` заполнен только для Manager и Admin, у клиента поле `null`.
+Что видно в ответе. `BookingDto` содержит `assignedManagerId`, `assignedAt` и `assignedManagerName` (имя из Identity; при сбое Identity поле пустое, ответ не падает). `assignmentHistory` заполнен только для Manager и Admin, у клиента поле `null`. В строке возврата в очередь `newManagerId` равен `null`.
 
 Чат. Чат один на клиента с агентством, карточка заявки показывает сообщения со ссылкой на эту заявку. Писать через карточку заявки могут клиент-владелец, любой менеджер и Admin: ответственный за заявку менеджер чат больше не ограничивает, прежнее правило «пишет только ответственный» снято. Доступ проверяет сам сервис Chat, Booking отдаёт ему только данные о заявках через gRPC. Подробно: [Chat](Doc-Chat#доступ), [Заявки и чат](Doc-How-Booking-Chat#ответственный-менеджер).
 
 Миграция `20261019135257_AddBookingAssignedManager` добавляет в `Bookings` пустые столбцы `AssignedManagerId` и `AssignedAt`, таблицу `BookingAssignmentHistories` и индексы. Существующие заявки не заполняются: после миграции все они в общей очереди. Тогда действовало правило «пишет только ответственный», поэтому менеджер писал в чат такой заявки только после `take` или назначения. Это состояние на момент задачи #220: с задачи #436 любой менеджер пишет в чат любого клиента, в том числе в заявке из общей очереди. Задача #220, PR #245.
+
+## Возврат заявок в очередь
+
+Booking отдаёт Identity три gRPC-метода сервиса `BookingService`. Все вызываются только с сервисным токеном `x-internal-auth`.
+
+- `CountUnfinishedBookings(manager_id)` возвращает `count`: число заявок этого менеджера в статусах `New`, `InProgress`, `ProposalSent` и `Confirmed`.
+- `ReturnManagerBookingsToQueue(manager_id, operation_id, changed_by_user_id)` возвращает `returned_count`. Для каждой незавершённой заявки менеджера снимается ответственный (`AssignedManagerId` и `AssignedAt` становятся пустыми), пишется строка `BookingAssignmentHistory` с пустым `NewManagerId` и сообщение outbox `BookingManagerAssigned` с `NewManagerId = null`. Заявки `Closed` и `Cancelled` не трогаются. В той же транзакции пишется строка `ManagerBookingReturns` с числом возвращённых заявок. Если операция с этим `operation_id` уже есть, заявки не снимаются, возвращается прежнее `returned_count`; если этот идентификатор записан за другим менеджером, ответ `InvalidArgument`. Неверный или пустой идентификатор в любом из трёх полей тоже `InvalidArgument`.
+- `CountUnfinishedQueueBookings()` возвращает `count`: число незавершённых заявок без ответственного.
+
+Миграция `20261225213932_ReturnManagerBookingsToQueue` делает `BookingAssignmentHistories.NewManagerId` необязательным и создаёт таблицу `ManagerBookingReturns` с индексом по `ManagerId`. `Down` удаляет таблицу и возвращает обязательный `NewManagerId`. Задача #491, PR #564.
 
 ## Связи с другими сервисами (gRPC)
 
@@ -149,6 +160,7 @@ POST /api/v1/bookings/b7c1…/take
 | Identity `GetUserSummary` | `GET /bookings/{id}` для менеджера и админа (имя и email клиента); имя ответственного менеджера; проверка роли Manager и признака блокировки при создании заявки и в `assigned-manager`; карточка и список клиентов (имя, почта, роль, `avatar_url`, `display_name`); имя автора заметки. Телефона в ответе нет |
 | Identity `GetUsersSummary` | список и карточка клиентов, запись заметки: сводки ответственных менеджеров (роль и `is_blocked`), чтобы отличить свободного клиента; пакетами до 100 id |
 | Identity `GetUserPhone` | номер для карточки и списка клиентов, только после правила телефона |
+| сервер `CountUnfinishedBookings`, `ReturnManagerBookingsToQueue`, `CountUnfinishedQueueBookings` | Identity: число незавершённых заявок менеджера для окна подтверждения, возврат его незавершённых заявок в очередь при снятии роли или блокировке, число незавершённых заявок без менеджера для подсказки «очередь без обработчика» |
 | сервер `ValidateBookingAccess` | остался в контракте, но Chat его больше не вызывает (задача #436): доступ к чату Chat проверяет сам |
 | сервер `GetBookingAssignment` | клиент, ответственный и прежние менеджеры заявки; Chat берёт `client_id` при отправке сообщения с `bookingId` |
 | Chat `AppendSystemMessage` | отправитель outbox доставляет `BookingCreated`: карточка заявки в чате клиента |
@@ -161,7 +173,7 @@ POST /api/v1/bookings/b7c1…/take
 
 ## Outbox
 
-При создании заявки, смене статуса и отправке предложения в той же транзакции пишутся сообщения `BookingCreated`, `BookingStatusChanged`, `ProposalSent`. При каждой смене ответственного, включая закрепление при создании, пишется `BookingManagerAssigned` (`BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedBy`).
+При создании заявки, смене статуса и отправке предложения в той же транзакции пишутся сообщения `BookingCreated`, `BookingStatusChanged`, `ProposalSent`. При каждой смене ответственного, включая закрепление при создании и возврат в очередь, пишется `BookingManagerAssigned` (`BookingId`, `PreviousManagerId`, `NewManagerId`, `ChangedBy`). При возврате в очередь `NewManagerId` равен `null`.
 
 `BookingCreated` несёт `bookingId`, `clientId`, `tourId`, `tourTitle`, `durationDays`, `createdAt`: название и длительность берутся из снимка заявки, который сохраняется из того же вызова `GetTourSnapshot`.
 
