@@ -17,7 +17,7 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 ## Модель
 
-`MediaFile`: `Id`, `OriginalFileName`, `ContentType`, `SizeBytes`, `StorageKey`, `OwnerId`, `Status` (`Active`, `Deleted`), `UploadedAt`, `IsPublic`, `Width`, `Height`, `Purpose` (`general`, `tour-image`, `avatar`, `trip-photo` или `chat-attachment`). Только у вложений чата заполнены `ScanStatus` (`pending` «Проверяется», `clean` «Проверен», `blocked` «Заблокирован»), `ChatClientId` (клиент чата), `LastScanAttemptAt` и `ScanAttemptCount`; у прочих файлов эти поля пустые. У вложения чата есть признак `ChatAsFile`: исходный JPEG, PNG или WebP, отправленный «как файл».
+`MediaFile`: `Id`, `OriginalFileName`, `ContentType`, `SizeBytes`, `StorageKey`, `OwnerId`, `Status` (`Active`, `Deleted`), `UploadedAt`, `IsPublic`, `Width`, `Height`, `Purpose` (`general`, `tour-image`, `avatar`, `trip-photo` или `chat-attachment`). Только у вложений чата заполнены `ScanStatus` (`pending` «Проверяется», `clean` «Проверен», `blocked` «Заблокирован»), `ChatClientId` (клиент чата), `LastScanAttemptAt` и `ScanAttemptCount`; у прочих файлов эти поля пустые. У вложения чата есть признак `ChatAsFile`: исходный JPEG, PNG или WebP, отправленный «как файл». У вложения чата есть признак `ChatAttached`: вложение уже попало в сообщение; у прочих файлов всегда false.
 
 `MediaFileThumbnail`: `StorageKey`, `Width`, `Height`, `SizeCode` (`w200`, `w800`, `w1600` у фото туров; `feed` у миниатюры ленты 200 px и `feed-lg` у миниатюры около 800 px у вложения чата; пусто у превью общих файлов).
 
@@ -51,6 +51,10 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 - Фоновая проверка (`QuarantineScanWorker`) раз в `QuarantineScan__PollInterval` берёт пачку файлов «Проверяется» и передаёт каждый в clamd по протоколу INSTREAM. Захват атомарный: два прохода не проверяют один файл дважды. Ответ `stream: OK`: файл переносится на обычный ключ и получает «Проверен». Ответ `… FOUND`: «Заблокирован», байты удаляются. Антивирус недоступен или ответил иначе: файл остаётся «Проверяется», повтор не раньше `QuarantineScan__RetryDelay`. Без проверки файл не выдаётся никогда. Удалённый во время проверки файл статус не меняет, залитая чистая копия удаляется.
 - Миниатюра ленты `feed` (ширина 200) собирается только для картинки по содержимому (JPEG, PNG, WebP, GIF), без опасного расширения и с холстом не больше `QuarantineScan__MaxCanvasPixels` (40 млн пикселей). Холст проверяется до декодирования, читается один кадр. Если после EXIF Orientation оригинал шире `QuarantineScan__PreviewLargeWidth` (800), собирается вторая миниатюра `feed-lg` шириной около 800 px. Обе пересобираются заново и записываются вместе со статусом «Проверен». Поворот по EXIF тот же, что у аватара и фото поездки. Остальные файлы, в том числе картинка с большим холстом, считаются просто файлами.
 - Право открыть вложение (решение 14 эпика чата): загрузивший, клиент этого чата, любой Manager и Admin. Чужой клиент получает 404 тем же телом, что у отсутствующего файла; аноним 401.
+
+## Уборка неотправленных вложений
+
+Уборка неотправленных вложений (задача #514). Простой пример: файл загрузили в черновик и не отправили. Через `UnsentChatAttachmentCleanup__Ttl` (по умолчанию 24 часа с `UploadedAt`) фоновый проход удаляет оригинал, миниатюры `feed` и `feed-lg` и карантинную копию и ставит `Status = Deleted`. Файл, который уже есть в сообщении или помечен `ChatAttached`, не удаляется, даже если сообщение старше срока. Файл моложе срока не удаляется. Другие назначения файлов уборка не выбирает. Если Chat недоступен, проход ничего не удаляет. Период запуска — `UnsentChatAttachmentCleanup__PollInterval` (по умолчанию 1 час). Время берётся из `TimeProvider`.
 
 ## Отдача
 
@@ -86,7 +90,7 @@ Content-Type: multipart/form-data   (поле file: beach.jpg, 2400×1600)
 
 ## Удаление
 
-`DELETE /media/{id}`: только владелец (иначе 403). Запись получает `Status = Deleted`, оригинал и все превью, включая `feed` и `feed-lg`, удаляются из хранилища.
+`DELETE /media/{id}`: только владелец (иначе 403). Запись получает `Status = Deleted`, оригинал и все превью, включая `feed` и `feed-lg`, удаляются из хранилища. Фоновая уборка неотправленных вложений чата удаляет те же объекты, что и `DELETE /media/{id}`, плюс карантинную копию, если она ещё лежит рядом.
 
 ## gRPC
 
@@ -139,5 +143,7 @@ PUT /api/v1/catalog/manage/tours/{id}/images
 | `Upload__MaxFileSizeBytes`, `Upload__AllowedMimeTypes`, `Upload__ThumbnailWidths` | ограничения загрузки |
 | `Upload__ChatAttachmentUploadsPerHour` | лимит загрузок вложений чата на пользователя за скользящий час, 120. Задаётся в `appsettings.json` сервиса Media и значением по умолчанию в `UploadSettings`; в Docker и деплое не переопределяется |
 | `QuarantineScan__Enabled`, `__PollInterval`, `__RetryDelay`, `__BatchSize`, `__PreviewWidth`, `__PreviewLargeWidth`, `__MaxCanvasPixels` | фоновая проверка: включена, раз в 5 с, повтор через 1 мин, по 4 файла, миниатюра 200, вторая миниатюра 800, холст до 40 млн пикселей |
+| `UnsentChatAttachmentCleanup__Enabled`, `__Ttl`, `__PollInterval`, `__BatchSize` | уборка неотправленных вложений чата: включена, срок 24 часа, раз в час, по 32 файла |
+| `GrpcClients__ChatServiceUrl` | Chat для проверки, какие вложения уже в сообщениях, по умолчанию `http://chat-service:8081` |
 | `GrpcClients__IdentityServiceUrl` | Identity для проверки клиента чата, по умолчанию `http://identity-service:8081` |
 | `GrpcSettings__InternalServiceToken` | сервисный токен gRPC |

@@ -38,6 +38,8 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | Chat | Media | `GetMediaFiles` | отправка сообщения с `attachmentIds` (проверка и снимок вложения) и чтение ленты (текущий статус проверки), пакеты до 100 id |
 | Media | Identity | `GetUserSummary` | загрузка вложения чата сотрудником: проверка, что `clientId` является клиентом |
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
+| Chat | Media | `BindChatAttachments` | отправка сообщения с вложениями: файл помечается отправленным до сохранения |
+| Media | Chat | `ListReferencedMediaIds` | уборка неотправленных вложений: какие id уже есть в сообщениях |
 
 ## identity.proto
 
@@ -98,6 +100,7 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | RPC | Запрос | Ответ |
 |---|---|---|
 | `AppendSystemMessage` | `client_id`, `event_key`, `event_type`, `booking_id`, `data_json` (объект JSON, до 4 КБ), `occurred_at` (UTC, ISO 8601, становится временем сообщения) | `message_id`, `seq`, `created`. Повтор с тем же `event_key` возвращает уже сохранённое сообщение и `created = false`, номер не сдвигается. Чата нет - создаётся. Неверные поля - `InvalidArgument` |
+| `ListReferencedMediaIds` | `ids[]` (не больше 100) | подмножество id, которые встречаются во вложениях сообщений |
 
 ## media.proto
 
@@ -107,6 +110,7 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 |---|---|---|
 | `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose`, `scan_status` = 9 (`pending`, `clean`, `blocked`; пусто у файлов без проверки), `chat_client_id` = 10 (пусто, если не вложение чата), `original_file_name` = 11, `size_bytes` = 12, `chat_as_file` = 13. Не больше 100 id за вызов. Неизвестные и удалённые id пропускаются |
 | `MarkMediaFilesPublic` | `ids[]` | пусто. Ставит `IsPublic = true` только у активных файлов с `purpose = tour-image`. Другое назначение, неизвестные и удалённые id не меняются. Флаг никогда не снимается, повтор безопасен |
+| `BindChatAttachments` | `ids[]` (не больше 100) | Если каждый id — активное вложение чата, все они помечаются отправленными и возвращаются. Если хотя бы один id неизвестен, удалён или другого назначения, не привязывается ни один и ответ пустой. Повтор безопасен |
 
 ## Совместимость
 
