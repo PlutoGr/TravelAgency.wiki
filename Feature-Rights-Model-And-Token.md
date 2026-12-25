@@ -1,5 +1,7 @@
 # Фича: Модель прав менеджера и права в токене
 
+Статус: сделано. Документация: [Doc-Identity](Doc-Identity), [Doc-Public-API](Doc-Public-API), [Doc-How-Auth](Doc-How-Auth); PR [#561](https://github.com/PlutoGr/TravelAgency/pull/561).
+
 Эпик: [Epic-Roles-And-Permissions](Epic-Roles-And-Permissions). Задача: #488. Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
 
 Эталон: нет.
