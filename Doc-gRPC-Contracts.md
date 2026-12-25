@@ -27,7 +27,8 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 |---|---|---|---|
 | Booking | Catalog | `GetTourSnapshot` | создание заявки, добавление в избранное |
 | Booking | Catalog | `GetTourSnapshotForExistingBooking` | создание предложения по заявке |
-| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли Manager при создании заявки и в `PUT …/assigned-manager` |
+| Booking | Identity | `GetUserSummary` | карточка заявки для менеджера и админа; имя ответственного; проверка роли Manager и признака блокировки (`is_blocked`) при создании заявки и в `PUT …/assigned-manager` |
+| Booking | Identity | `GetUsersSummary` | список и карточка клиентов и запись заметки: сводки ответственных менеджеров (роль и `is_blocked`), чтобы отличить свободного клиента; пакетами до 100 id, сбой не маскируется пустым списком (ответ 503) |
 | Booking | Identity | `GetUserPhone` | номер для карточки и списка клиентов, после правила телефона в Booking |
 | Booking | Chat | `AppendSystemMessage` | отправитель outbox доставляет `BookingCreated` |
 | Chat | Booking | `GetBookingAssignment` | отправка в чат с `bookingId`: `client_id`, чтобы проверить, что заявка принадлежит клиенту чата |
@@ -47,11 +48,11 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 
 | RPC | Запрос | Ответ |
 |---|---|---|
-| `GetUserSummary` | `user_id` | `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name` |
+| `GetUserSummary` | `user_id` | `user_id`, `email`, `first_name`, `last_name`, `role`, `avatar_url`, `display_name`, `is_blocked` |
 | `GetUsersSummary` | `repeated user_ids` (до 100) | `repeated users`: те же поля, что у `GetUserSummary` |
 | `GetUserPhone` | `user_id` | `user_id`, `phone` |
 
-`GetUserSummary` телефон не возвращает. В `GetUserPhone` поле `phone` - пустая строка, если номера нет. Неизвестный `user_id` - `NotFound`. Вызов делает только Booking и только когда зрителю номер разрешён. Задача #105, PR #349.
+`GetUserSummary` телефон не возвращает. Поле `is_blocked` (задача #490, PR #563) показывает, заблокирована ли учётка: Booking по нему не закрепляет заблокированного менеджера на новой заявке и не принимает его целью передачи. В `GetUserPhone` поле `phone` - пустая строка, если номера нет. Неизвестный `user_id` - `NotFound`. Вызов делает только Booking и только когда зрителю номер разрешён. Задача #105, PR #349.
 
 ## catalog.proto
 
