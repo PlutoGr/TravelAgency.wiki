@@ -253,7 +253,7 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Метод | Путь | Доступ | Ответ |
 |---|---|---|---|
-| POST | `/api/v1/media/upload?purpose=chat-attachment&clientId=` | вошедший; клиент только для себя (`clientId` пустой или свой, иначе 403); Manager и Admin обязаны указать клиента (иначе 400) | вложение чата: любой тип до 25 МиБ, пустой или больше: 400; не больше 30 загрузок в час на пользователя, иначе 429. 201, файл в статусе «Проверяется» |
+| POST | `/api/v1/media/upload?purpose=chat-attachment&clientId=` | вошедший; клиент только для себя (`clientId` пустой или свой, иначе 403); Manager и Admin обязаны указать клиента (иначе 400) | вложение чата: любой тип до 25 МиБ, пустой или больше: 400; необязательный `asFile=true` сохраняет исходные байты и помечает вложение как файл; не больше 30 загрузок в час на пользователя, иначе 429. 201, файл в статусе «Проверяется» |
 | GET | `/api/v1/media/files/status?ids=` | вошедший | `{ files: [{ id, scanStatus }] }` только по файлам, которые вызывающий вправе видеть; больше 100 id: 400 |
 | GET | `/api/v1/media/{id}/preview` | загрузивший, клиент чата, Manager, Admin | миниатюра ленты проверенной картинки, иначе 404. `nosniff`, `sandbox`, `private, no-store` |
 | POST | `/api/v1/media/upload` | вошедший; с `?purpose=tour-image` или `?purpose=trip-photo` только Manager и Admin | multipart, поле `file`. 201: `{ id, fileName, contentType, sizeBytes, thumbnails: [{ id, width, height }], uploadedAt, width?, height?, isPublic? }`. Адресов в ответе нет |

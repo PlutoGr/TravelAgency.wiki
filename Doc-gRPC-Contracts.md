@@ -105,7 +105,7 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 
 | RPC | Запрос | Ответ |
 |---|---|---|
-| `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose`, `scan_status` = 9 (`pending`, `clean`, `blocked`; пусто у файлов без проверки), `chat_client_id` = 10 (пусто, если не вложение чата), `original_file_name` = 11, `size_bytes` = 12. Не больше 100 id за вызов. Неизвестные и удалённые id пропускаются |
+| `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose`, `scan_status` = 9 (`pending`, `clean`, `blocked`; пусто у файлов без проверки), `chat_client_id` = 10 (пусто, если не вложение чата), `original_file_name` = 11, `size_bytes` = 12, `chat_as_file` = 13. Не больше 100 id за вызов. Неизвестные и удалённые id пропускаются |
 | `MarkMediaFilesPublic` | `ids[]` | пусто. Ставит `IsPublic = true` только у активных файлов с `purpose = tour-image`. Другое назначение, неизвестные и удалённые id не меняются. Флаг никогда не снимается, повтор безопасен |
 
 ## Совместимость
