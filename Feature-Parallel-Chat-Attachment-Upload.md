@@ -1,6 +1,6 @@
 # Фича: параллельные загрузки вложений чата иногда получают 500
 
-Эпик: [Epic-Chat](Epic-Chat). Задача: [#502](https://github.com/PlutoGr/TravelAgency/issues/502). Размер: Малая. Вид: бэк. Тесты: поправить существующие. Фича-источник: [Feature-Chat-Attachments-Backend](Feature-Chat-Attachments-Backend), #432.
+Статус: сделано. Эпик: [Epic-Chat](Epic-Chat). Задача: [#502](https://github.com/PlutoGr/TravelAgency/issues/502). Размер: Малая. Вид: бэк. Тесты: поправить существующие. Фича-источник: [Feature-Chat-Attachments-Backend](Feature-Chat-Attachments-Backend), #432.
 
 Эталон: нет.
 
