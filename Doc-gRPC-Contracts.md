@@ -44,6 +44,7 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | Catalog | Media | `MarkMediaFilesPublic` | публикация тура и `PUT images` у уже опубликованного тура |
 | Chat | Media | `BindChatAttachments` | отправка сообщения с вложениями: файл помечается отправленным до сохранения |
 | Media | Chat | `ListReferencedMediaIds` | уборка неотправленных вложений: какие id уже есть в сообщениях |
+| Media | Chat | `CheckChatAccess` | чтение файла, миниатюры и статуса вложения чата и загрузка вложения менеджером без `others-clients`: доступ вызывающего к чату клиента (задача #492) |
 
 ## identity.proto
 
@@ -110,6 +111,7 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 |---|---|---|
 | `AppendSystemMessage` | `client_id`, `event_key`, `event_type`, `booking_id`, `data_json` (объект JSON, до 4 КБ), `occurred_at` (UTC, ISO 8601, становится временем сообщения) | `message_id`, `seq`, `created`. Повтор с тем же `event_key` возвращает уже сохранённое сообщение и `created = false`, номер не сдвигается. Чата нет - создаётся. Неверные поля - `InvalidArgument` |
 | `ListReferencedMediaIds` | `ids[]` (не больше 100) | подмножество id, которые встречаются во вложениях сообщений |
+| `CheckChatAccess` | `client_ids[]` (не больше 100, иначе `InvalidArgument`), `user_id` (обязателен), `role`, `rights[]` | `allowed_client_ids[]`: клиенты, к чатам которых вызывающему разрешён доступ. Решение принимает `ChatAccessPolicy`. Если Booking или Identity недоступны и без них нельзя решить доступ, `Unavailable` |
 
 ## media.proto
 

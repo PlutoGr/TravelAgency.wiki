@@ -242,20 +242,20 @@ Gateway выбирает маршрут по пути и методу; при п
 
 ## Чат (Chat)
 
-Чат один на клиента с агентством. Методы под `/api/v1/chat`, все требуют входа. Доступ проверяет сам сервис Chat по роли из токена: клиент читает и пишет только в свой чат, Manager и Admin читают и пишут в любой чат, остальным 403. Ответственный за заявку менеджер чат не ограничивает. Список чатов, чат по идентификатору клиента и отправка клиенту первым доступны только Manager и Admin.
+Чат один на клиента с агентством. Методы под `/api/v1/chat`, все требуют входа. Доступ проверяет сам сервис Chat по роли, правам токена и картине клиента (задача #492): клиент читает и пишет только в свой чат, Manager без `others-clients` читает и пишет чаты своих и свободных клиентов, чужой чат даёт 403 «Нет доступа к этому чату.», Manager с `others-clients` и Admin читают и пишут любой чат, остальным 403. «Общие», поиск `q` по списку и `unread` у Manager без `others-clients` считают только свободных клиентов вне «Моих». Если Booking или Identity недоступны и без них нельзя решить доступ, ответ 503. Ответственный за заявку менеджер чат не ограничивает. Список чатов, чат по идентификатору клиента и отправка клиенту первым доступны только Manager и Admin.
 
 | Метод | Путь | Доступ | Ответ |
 |---|---|---|---|
 | GET | `/api/v1/chat/conversations?tab=mine\|all&q=&limit=&cursor=` | Manager, Admin | список чатов сотрудника, не больше 100 за раз; `q` (до 100 символов) оставляет чаты, где имя клиента или текст сообщения человека содержит подстроку без учёта регистра |
 | GET | `/api/v1/chat/conversations/me` | Client | чат клиента и шапка; если чата нет, ответ без чата с шапкой |
-| GET | `/api/v1/chat/conversations/{id}` | клиент чата, Manager, Admin | чат с шапкой, заявками клиента и курсорами прочтения |
-| GET | `/api/v1/chat/clients/{clientId}/conversation` | Manager, Admin | то же по идентификатору клиента |
-| GET | `/api/v1/chat/conversations/{id}/search?q=&bookingId=&withoutBooking=` | клиент чата, Manager, Admin | `{ seqs, total }`: номера сообщений, где текст или имя файла содержит `q` (обязателен, до 100 символов), по возрастанию, не больше 500 последних; переход к сообщению через `aroundSeq` ленты; отбор по заявке как у ленты |
-| GET | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager, Admin | лента по возрастанию `seq`: `beforeSeq`, `afterSeq`, `aroundSeq`, `limit` (не больше 100), отбор `bookingId` или `withoutBooking` |
+| GET | `/api/v1/chat/conversations/{id}` | клиент чата, Manager с доступом к чату, Admin | чат с шапкой, заявками клиента и курсорами прочтения |
+| GET | `/api/v1/chat/clients/{clientId}/conversation` | Manager с доступом к чату, Admin | то же по идентификатору клиента |
+| GET | `/api/v1/chat/conversations/{id}/search?q=&bookingId=&withoutBooking=` | клиент чата, Manager с доступом к чату, Admin | `{ seqs, total }`: номера сообщений, где текст или имя файла содержит `q` (обязателен, до 100 символов), по возрастанию, не больше 500 последних; переход к сообщению через `aroundSeq` ленты; отбор по заявке как у ленты |
+| GET | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager с доступом к чату, Admin | лента по возрастанию `seq`: `beforeSeq`, `afterSeq`, `aroundSeq`, `limit` (не больше 100), отбор `bookingId` или `withoutBooking` |
 | POST | `/api/v1/chat/conversations/me/messages` | Client | отправка в свой чат: `clientMessageId` обязателен, `bookingId` и `attachmentIds` необязательны; текст обязателен, только если нет вложений |
-| POST | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager, Admin | отправка в чат: `clientMessageId` обязателен, `bookingId` необязателен и должен принадлежать клиенту чата, `attachmentIds` необязателен |
-| POST | `/api/v1/chat/clients/{clientId}/messages` | Manager, Admin | сотрудник пишет клиенту первым; чат создаётся, если его не было; `attachmentIds` как при отправке |
-| POST | `/api/v1/chat/conversations/{id}/read` | клиент чата, Manager, Admin | `upToSeq`: курсор своей стороны |
+| POST | `/api/v1/chat/conversations/{id}/messages` | клиент чата, Manager с доступом к чату, Admin | отправка в чат: `clientMessageId` обязателен, `bookingId` необязателен и должен принадлежать клиенту чата, `attachmentIds` необязателен |
+| POST | `/api/v1/chat/clients/{clientId}/messages` | Manager с доступом к чату, Admin | сотрудник пишет клиенту первым; чат создаётся, если его не было; `attachmentIds` как при отправке |
+| POST | `/api/v1/chat/conversations/{id}/read` | клиент чата, Manager с доступом к чату, Admin | `upToSeq`: курсор своей стороны |
 | GET | `/api/v1/chat/unread` | вошедший | у клиента число по его чату; у сотрудника `mine`, `all` и `total` |
 | SignalR | `/api/v1/chat/hubs/chat` | вошедший | методы `JoinConversation(conversationId)`, `LeaveConversation(conversationId)`, `Typing(conversationId)`; события `MessageCreated`, `ReadUpTo`, `Typing`, `Presence`, `ConversationUpdated` |
 
@@ -267,14 +267,14 @@ Gateway выбирает маршрут по пути и методу; при п
 
 | Метод | Путь | Доступ | Ответ |
 |---|---|---|---|
-| POST | `/api/v1/media/upload?purpose=chat-attachment&clientId=` | вошедший; клиент только для себя (`clientId` пустой или свой, иначе 403); Manager и Admin обязаны указать клиента (иначе 400) | вложение чата: любой тип до 25 МиБ, пустой или больше: 400; необязательный `asFile=true` сохраняет исходные байты и помечает вложение как файл; не больше 30 загрузок в час на пользователя, иначе 429. 201, файл в статусе «Проверяется» |
+| POST | `/api/v1/media/upload?purpose=chat-attachment&clientId=` | вошедший; клиент только для себя (`clientId` пустой или свой, иначе 403); Manager и Admin обязаны указать клиента (иначе 400); Manager без `others-clients` в чужой чат: 403 | вложение чата: любой тип до 25 МиБ, пустой или больше: 400; необязательный `asFile=true` сохраняет исходные байты и помечает вложение как файл; не больше 30 загрузок в час на пользователя, иначе 429. 201, файл в статусе «Проверяется» |
 | GET | `/api/v1/media/files/status?ids=` | вошедший | `{ files: [{ id, scanStatus }] }` только по файлам, которые вызывающий вправе видеть; видимый удалённый файл приходит со статусом `unavailable`; неизвестные и чужие id пропускаются; больше 100 id: 400 |
-| GET | `/api/v1/media/{id}/preview` | загрузивший, клиент чата, Manager, Admin | миниатюра ленты проверенной картинки, иначе 404. `nosniff`, `sandbox`, `private, no-store` |
+| GET | `/api/v1/media/{id}/preview` | загрузивший, клиент чата, Manager, Admin; Manager без `others-clients` не получает превью вложения чужого чата (404) | миниатюра ленты проверенной картинки, иначе 404. `nosniff`, `sandbox`, `private, no-store` |
 | GET | `/api/v1/media/{id}/preview?size=feed-lg` | как у `/preview` | миниатюра около 800 px; если её нет, миниатюра 200 px. Те же заголовки |
 | POST | `/api/v1/media/upload` | вошедший; с `?purpose=tour-image` или `?purpose=trip-photo` только Manager и Admin | multipart, поле `file`. 201: `{ id, fileName, contentType, sizeBytes, thumbnails: [{ id, width, height }], uploadedAt, width?, height?, isPublic? }`. Адресов в ответе нет |
 | GET | `/api/v1/media/files/{id}/{w200\|w800\|w1600}` | все | превью фото тура, аватара и фото из поездок; только для публичных файлов, иначе 404. `Cache-Control: public, max-age=31536000, immutable` |
 | GET | `/api/v1/media/manage/files/{id}/{size}` | Manager и Admin на Gateway; в сервисе владелец файла или Admin, иначе 403 | превью черновика. `Cache-Control: private, no-store` |
-| GET | `/api/v1/media/{id}` | вошедший. Публичный `tour-image`, владелец, Manager или Admin. Публичный файл другого purpose и чужой непубличный файл: 404, как неизвестный id | оригинал потоком. Ответ, кроме публичного фото тура: `Cache-Control: private, no-store`. Аноним: 401. Вложение чата: загрузивший, клиент чата, Manager, Admin; только после проверки (иначе 409), всегда `Content-Disposition: attachment`, `nosniff`, `Content-Security-Policy: sandbox`, `application/octet-stream`, кроме проверенной картинки |
+| GET | `/api/v1/media/{id}` | вошедший. Публичный `tour-image`, владелец, Manager или Admin. Публичный файл другого purpose и чужой непубличный файл: 404, как неизвестный id | оригинал потоком. Ответ, кроме публичного фото тура: `Cache-Control: private, no-store`. Аноним: 401. Вложение чата: загрузивший, клиент чата, Manager, Admin; Manager без `others-clients` не получает файл вложения чужого чата (404); только после проверки (иначе 409), всегда `Content-Disposition: attachment`, `nosniff`, `Content-Security-Policy: sandbox`, `application/octet-stream`, кроме проверенной картинки |
 | DELETE | `/api/v1/media/{id}` | только владелец файла, иначе 403 | 204, файл и превью удаляются из хранилища. Отправленное вложение чата или файл с `ChatAttached`: 409 «Вложение уже отправлено в сообщении и его нельзя удалить.» Неушедший черновик удаляется. Если Chat недоступен, вложение чата не удаляется: 503 |
 | любой | `/api/v1/media/presign` | закрыт на Gateway | 404 |
 

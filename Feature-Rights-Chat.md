@@ -1,5 +1,9 @@
 # Фича: Права в чате: ChatAccessPolicy
 
+Сделано: [Doc-Chat](Doc-Chat), [Doc-Media](Doc-Media), [Doc-Public-API](Doc-Public-API), [Doc-gRPC-Contracts](Doc-gRPC-Contracts); PR [#576](https://github.com/PlutoGr/TravelAgency/pull/576).
+
+Статус: сделано.
+
 Эпик: [Epic-Roles-And-Permissions](Epic-Roles-And-Permissions). Задача: #492. Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
 
 Эталон: нет.
