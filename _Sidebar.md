@@ -98,6 +98,7 @@
 - [Фича: инфраструктура файлов чата: антивирус и лимит 26 МБ](Feature-Chat-Attachment-Infra)
 - [Фича: вложения чата: карантин, проверка, безопасная выдача](Feature-Chat-Attachments-Backend)
 - [Фича: файлы в чате](Feature-Chat-Attachments-Ui)
+- [Фича: выбор и отправка вложений в чате как в Telegram](Feature-Chat-Attach-Menu)
 - [Фича: поиск по чатам и сообщениям](Feature-Chat-Search-Backend)
 - [Фича: поиск в разделе «Сообщения»](Feature-Chat-Search-Ui)
 - [Фича: гонки входа и выхода в хранилище сессии](Feature-Session-Store-Races)
