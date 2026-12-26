@@ -1,6 +1,6 @@
 # Фича: выбор и отправка вложений в чате как в Telegram
 
-Эпик: [Epic-Chat](Epic-Chat) (#91). Задача: [#572](https://github.com/PlutoGr/TravelAgency/issues/572). Размер: Крупная. Вид: фронт. Тесты: без новых.
+Статус: сделано, 2026-12-26. PR: [#578](https://github.com/PlutoGr/TravelAgency/pull/578), коммит `24b0748e`, приёмка ТК-1..ТК-17 на dev пройдена на компьютере и на телефоне. Эпик: [Epic-Chat](Epic-Chat) (#91). Задача: [#572](https://github.com/PlutoGr/TravelAgency/issues/572). Размер: Крупная. Вид: фронт. Тесты: без новых.
 
 Эталон: реальный интерфейс Telegram Web A ([web.telegram.org/a](https://web.telegram.org/a/)) и Telegram Web K ([web.telegram.org/k](https://web.telegram.org/k/)) на компьютере и на телефоне. Снимки владельца только иллюстрируют акценты: компактное меню у скрепки на компьютере, нижняя шторка и меню «три точки» на телефоне. Пример направления, не вёрстка для копирования.
 
