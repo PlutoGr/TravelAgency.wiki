@@ -99,6 +99,7 @@
 - [Фича: вложения чата: карантин, проверка, безопасная выдача](Feature-Chat-Attachments-Backend)
 - [Фича: файлы в чате](Feature-Chat-Attachments-Ui)
 - [Фича: выбор и отправка вложений в чате как в Telegram](Feature-Chat-Attach-Menu)
+- [Фича: компоновка страницы чата, коллажи без рамки и тулбары как в Telegram](Feature-Chat-Telegram-Layout)
 - [Фича: поиск по чатам и сообщениям](Feature-Chat-Search-Backend)
 - [Фича: поиск в разделе «Сообщения»](Feature-Chat-Search-Ui)
 - [Фича: гонки входа и выхода в хранилище сессии](Feature-Session-Store-Races)
