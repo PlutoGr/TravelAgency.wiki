@@ -95,7 +95,7 @@ Gateway выбирает маршрут по пути и методу; при п
 | `supply-client-route` (Order -1) | `/api/v1/supply/offers/{offerId}/actualize` | POST | вошедший | Supplier `/supply/offers/{offerId}/actualize` |
 | `supply-public-route` | `/api/v1/supply/{**catch-all}` | GET, POST | все | Supplier `/supply/**` |
 
-Маршруты `/api/v1/supply/*` ведут в [Supplier](Doc-Supplier) ([#444](https://github.com/PlutoGr/TravelAgency/issues/444), PR [#567](https://github.com/PlutoGr/TravelAgency/pull/567)). Контроллеров REST в Supplier пока нет, поэтому запрос, прошедший проверку доступа на Gateway, получает от сервиса 404.
+Маршруты `/api/v1/supply/*` ведут в [Supplier](Doc-Supplier) ([#444](https://github.com/PlutoGr/TravelAgency/issues/444), PR [#567](https://github.com/PlutoGr/TravelAgency/pull/567)). Сейчас в Supplier есть только административные методы `/supply/admin/*` ([Supplier](#supplier)); запрос на другой путь `/api/v1/supply/*`, прошедший проверку доступа на Gateway, получает от сервиса 404.
 
 «Вошедший» означает любую из ролей `Client`, `Manager`, `Admin` (политика `RequireAuthenticated`).
 
@@ -279,6 +279,20 @@ Gateway выбирает маршрут по пути и методу; при п
 | любой | `/api/v1/media/presign` | закрыт на Gateway | 404 |
 
 Тело запроса на загрузку принимается до 26 МиБ (26 × 1024 × 1024 байт), на остальных путях `/api/` до 12 МБ; тело больше предела получает 413 от nginx. Вложение чата (`purpose=chat-attachment`) принимается до 25 МиБ любого типа, см. первую строку таблицы. Ограничения остальных загрузок (фото туров, аватары, фото из поездок): файл до 10 МБ (файл от 10 до 26 МБ доходит до Media и получает 400 «File size must not exceed 10 MB»); общие типы `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `application/pdf`; для фото туров только jpeg, png и webp; для фото из поездок jpeg, png и webp до 5 МБ. Содержимое файла сверяется с заявленным типом. Подробно: [Картинки](Doc-How-Images).
+
+## Supplier
+
+Административные методы источников туров ([#445](https://github.com/PlutoGr/TravelAgency/issues/445), PR [#569](https://github.com/PlutoGr/TravelAgency/pull/569)). Gateway пускает к `/api/v1/supply/admin/**` только роль Admin, и сам Supplier требует политику `RequireAdmin`. Manager и Client получают 403, запрос без входа 401. Устройство хоста описано в [Supplier](Doc-Supplier#хост-источников).
+
+| Метод | Путь | Доступ | Запрос | Ответ |
+|---|---|---|---|---|
+| GET | `/api/v1/supply/admin/sources` | Admin | | 200, массив источников по приоритету и коду: `id`, `code`, `kind`, `adapterType`, `name`, `enabled`, `priority`, `perMinuteLimit`, `maxConcurrentSearches`, `dailyBudget`, `budgetShares` (`visitors`, `background`, `actualization`), `budgetTimezone`, `disabledUntil`, `circuitOpen`, `budget` (день и расход с лимитами по долям), `schedules` |
+| PUT | `/api/v1/supply/admin/sources/{id}` | Admin | любые из полей `enabled`, `priority`, `perMinuteLimit`, `maxConcurrentSearches`, `dailyBudget`, `budgetShares`, `budgetTimezone`, `schedules` (`jobKind`, `intervalMinutes`, `dailyAt`, `enabled`) | 200, обновлённый источник. 400 при лимите, числе одновременных поисков или бюджете меньше 1, долях с суммой не 100 или отрицательных, неизвестном часовом поясе, неизвестном виде задачи или неверном `dailyAt`. Неизвестный `id`: 404 «Источник не найден» |
+| POST | `/api/v1/supply/admin/sources/{id}/runs` | Admin | `{ "jobKind": "dictionaries" \| "hotels" \| "price_from" \| "hot_offers" \| "health" }` | 200 `{ "runId": ... }`, запуск идёт в фоне. Неизвестный вид задачи: 400. Неизвестный `id`: 404. Если такой же запуск уже идёт, возвращается его `runId` |
+| GET | `/api/v1/supply/admin/runs` | Admin | query `sourceId`, `status` (`running`, `succeeded`, `failed`), `page` (с 1), `pageSize` (по умолчанию 20) | 200 `{ items, total, page, pageSize }`, новые запуски сверху; строка: `id`, `sourceId`, `sourceCode`, `jobKind`, `startedAt`, `finishedAt`, `status`, `itemsIn`, `itemsUpserted`, `requestsUsed`, `errorKind`, `errorMessage` |
+| GET | `/api/v1/supply/admin/metrics` | Admin | | 200 `{ day, sources: [{ source, requests, failures, budgetUsedVisitors, budgetUsedBackground, budgetUsedActualization, averageLatencyMs }], runsSucceeded, runsFailed, requestsUsed }` за текущие сутки каждого источника |
+
+Ключи источников в ответах не возвращаются.
 
 ## Служебное
 

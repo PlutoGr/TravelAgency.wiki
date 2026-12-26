@@ -1,5 +1,7 @@
 # Фича: контракт переходника и хост источников
 
+Сделано: [Doc-Supplier](Doc-Supplier), [Doc-Public-API](Doc-Public-API), [Doc-Architecture](Doc-Architecture); PR [#569](https://github.com/PlutoGr/TravelAgency/pull/569), коммит `f039a749`.
+
 Эпик: [Epic-Tour-Import](Epic-Tour-Import). Задача: #445. Размер: Крупная. Вид: бэк. Тесты: сначала сценарии.
 
 Эталон: нет
