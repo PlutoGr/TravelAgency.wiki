@@ -13,7 +13,7 @@
 | Валидация | FluentValidation `12.1.1` | запросы API |
 | Пароли | BCrypt.Net-Next `4.1.0` | Identity |
 | Аутентификация | JWT Bearer (Microsoft.AspNetCore.Authentication.JwtBearer) | все сервисы и Gateway |
-| Межсервисные вызовы | gRPC: Grpc.AspNetCore, Grpc.Net.Client `2.76.0` | Booking, Chat, Catalog, Identity, Media |
+| Межсервисные вызовы | gRPC: Grpc.AspNetCore, Grpc.Net.Client `2.76.0` | Booking, Chat, Catalog, Identity, Media, Supplier |
 | Realtime | ASP.NET Core SignalR | Chat |
 | Хранилище файлов | AWSSDK.S3 `4.0.x` поверх MinIO | Media |
 | Обработка изображений | SixLabors.ImageSharp `3.1.12` | превью в Media |

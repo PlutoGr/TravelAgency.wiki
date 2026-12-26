@@ -19,6 +19,7 @@
 - [Booking](Doc-Booking)
 - [Chat](Doc-Chat)
 - [Media](Doc-Media)
+- [Supplier](Doc-Supplier)
 - [Фронтенд](Doc-Frontend)
 
 **Как реализовано**

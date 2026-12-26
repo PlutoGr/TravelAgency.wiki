@@ -42,6 +42,7 @@ npx vitest run            # тесты
 | Booking | `5030 → 8080` |
 | Chat | `5040 → 8080` |
 | Media | `5050 → 8080` |
+| Supplier | `5060 → 8080` |
 | Frontend (профиль `full`) | `3000 → 80` |
 | PostgreSQL | `5433 → 5432` |
 | Redis | `6379 → 6379` |
@@ -70,6 +71,7 @@ curl http://localhost:5001/api/v1/catalog/tours
 | Booking | `5030` | `5031` | Catalog `5021`, Identity `5011` |
 | Chat | `5040` | | Booking `5031` |
 | Media | `5050` | `5051` | |
+| Supplier | `5060` | `5061` | |
 
 Эти настройки заданы только в `Properties/launchSettings.json` (переменные `ServiceListen__GrpcPort` и `GrpcClients__*`), поэтому контейнеры их не видят. Одновременно с полным compose так запускать нельзя: заняты те же порты. Dev-сервер фронтенда проксирует `/api` на `http://localhost:5001`. PostgreSQL из compose доступен на `localhost:5433`, это значение порта в строках подключения.
 
@@ -86,7 +88,7 @@ curl http://localhost:5001/api/v1/catalog/tours
 | `SEEDING_TEST_USER_PASSWORD` | пароль демо-аккаунтов (необязательно) | `CHANGE_ME` |
 | `VITE_API_URL` | базовый адрес API для сборки фронтенда; пусто значит `/api/v1` | пусто |
 
-Для запуска без Docker те же значения задаются в формате ASP.NET Core: `ConnectionStrings__IdentityDb`, `ConnectionStrings__CatalogDb`, `ConnectionStrings__BookingDb`, `ConnectionStrings__ChatDb`, `ConnectionStrings__MediaDb`, `ConnectionStrings__Redis`, `JwtSettings__SigningKey`, `GrpcSettings__InternalServiceToken`, `Storage__AccessKey`, `Storage__SecretKey`. Пароль в строке подключения пишется как `Password=<POSTGRES_PASSWORD>`. Локально удобно хранить значения в `dotnet user-secrets`.
+Для запуска без Docker те же значения задаются в формате ASP.NET Core: `ConnectionStrings__IdentityDb`, `ConnectionStrings__CatalogDb`, `ConnectionStrings__BookingDb`, `ConnectionStrings__ChatDb`, `ConnectionStrings__MediaDb`, `ConnectionStrings__SupplierDb`, `ConnectionStrings__Redis`, `JwtSettings__SigningKey`, `GrpcSettings__InternalServiceToken`, `Storage__AccessKey`, `Storage__SecretKey`. Пароль в строке подключения пишется как `Password=<POSTGRES_PASSWORD>`. Локально удобно хранить значения в `dotnet user-secrets`.
 
 ## Миграции
 

@@ -1,6 +1,6 @@
 # Архитектура
 
-Сайт состоит из фронтенда (SPA на React), API Gateway и пяти сервисов на .NET 10. У каждого сервиса своя база данных. Снаружи виден только веб-сервер nginx, всё остальное во внутренней сети Docker.
+Сайт состоит из фронтенда (SPA на React), API Gateway и шести сервисов на .NET 10. У каждого сервиса своя база данных. Снаружи виден только веб-сервер nginx, всё остальное во внутренней сети Docker.
 
 ## Простой пример: путь одного запроса
 
@@ -23,6 +23,7 @@ flowchart LR
     GW --> BKG[Booking]
     GW --> CH[Chat]
     GW --> MED[Media]
+    GW --> SUP[Supplier]
 
     BKG -- gRPC --> CAT
     BKG -- gRPC --> ID
@@ -36,6 +37,7 @@ flowchart LR
     BKG --> PG
     CH --> PG
     MED --> PG
+    SUP --> PG
     GW -.-> R[(Redis)]
     ID -.-> R
     CH -.-> R
@@ -46,8 +48,8 @@ flowchart LR
 
 ## Принципы
 
-1. **Сервис на предметную область.** Пользователи, каталог, заявки, чат и файлы живут в разных сервисах.
-2. **База на сервис.** Один экземпляр PostgreSQL, пять баз: `travel_identity`, `travel_catalog`, `travel_booking`, `travel_chat`, `travel_media` (создаются скриптом `docker/init-db.sql`). Сервис не читает чужую базу, а ссылается на чужие сущности только по id.
+1. **Сервис на предметную область.** Пользователи, каталог, заявки, чат, файлы и источники туров живут в разных сервисах.
+2. **База на сервис.** Один экземпляр PostgreSQL, шесть баз: `travel_identity`, `travel_catalog`, `travel_booking`, `travel_chat`, `travel_media`, `travel_supplier` (создаются скриптом `docker/init-db.sql` при первом запуске тома PostgreSQL). На уже работающем сервере `init-db.sql` повторно не выполняется, поэтому `travel_supplier` сервис Supplier создаёт сам при старте, если базы ещё нет. Сервис не читает чужую базу, а ссылается на чужие сущности только по id.
 3. **Gateway без бизнес-логики.** В нём маршрутизация, проверка JWT и ролей, лимиты запросов, CORS и перевод cookie в заголовок авторизации.
 4. **Внешний API через один префикс** `/api/v1`. Внутренние адреса сервисов наружу не публикуются.
 5. **Синхронные вызовы между сервисами по gRPC.** Брокера сообщений нет.
@@ -62,6 +64,7 @@ flowchart LR
 | [Booking](Doc-Booking) | Заявки, предложения, статусы, избранное | `/bookings/*`, `/favorites/*` | `ValidateBookingAccess`, `GetBookingAssignment`, `ListManagerClientIds`, `GetClientBookings`, `CountUnfinishedBookings`, `ReturnManagerBookingsToQueue`, `CountUnfinishedQueueBookings` |
 | [Chat](Doc-Chat) | Переписка клиента с агентством: вкладки «Мои» и «Общие», прочтение и непрочитанное; живые события через SignalR (сообщения, прочтение, «печатает», «в сети» и время визита), реестр соединений в памяти одного экземпляра. Карточка заявки показывает диалог клиента с агентством, отфильтрованный по заявке | `/chat/*`, хаб `/hubs/chat` | нет |
 | [Media](Doc-Media) | Загрузка файлов, превью, отдача картинок | `/media/*` | `GetMediaFiles`, `MarkMediaFilesPublic` |
+| [Supplier](Doc-Supplier) | Источники туров от туроператоров. Сейчас каркас: база, проверки состояния и gRPC-сервер; контроллеров REST пока нет | `/supply/*` (маршруты Gateway) | `GetOfferSnapshot`, `GetHotelSummaries` (пока не реализованы) |
 | [Фронтенд](Doc-Frontend) | SPA, раздаётся nginx | нет | нет |
 
 ## Как сервисы общаются
@@ -76,6 +79,7 @@ flowchart LR
 | Chat | Booking, gRPC | клиент заявки при отправке сообщения с `bookingId` (`GetBookingAssignment`); клиенты менеджера для «Моих» (`ListManagerClientIds`) и заявки клиентов для шапки (`GetClientBookings`) |
 | Chat | Identity, gRPC | имена менеджеров, клиентов и авторов сообщений (`GetUsersSummary`, пакетом): при сбое чтение работает с пустыми именами, новое сообщение отвечает 503 |
 | Catalog | Media, gRPC | проверка владельца и ширины фото, пометка фото публичными при публикации тура |
+| Gateway | Supplier, HTTP | проксирование запросов `/api/v1/supply/*` |
 
 Внутри каждого контейнера два порта: **8080** для REST и **8081** для gRPC (HTTP/2). Вызовы gRPC сопровождаются заголовком `x-internal-auth` с общим сервисным токеном; без него сервер отвечает отказом. Подробно: [Межсервисные контракты](Doc-gRPC-Contracts).
 
@@ -123,7 +127,7 @@ src/Services/<Имя>/
 
 Простой пример. Клиент вводит неверный пароль: Identity отвечает 401, в лог уходит одна строка Warning без стектрейса: `POST /identity/login 401 UnauthorizedException: Invalid credentials. traceId=...`. Непредвиденное исключение даёт ответ 500 и одну строку Error вместе с исключением и стектрейсом.
 
-Правило общее для всех сервисов. `GlobalExceptionHandlerMiddleware` (`TravelAgency.Shared.Infrastructure`) подключён в Identity, Catalog, Booking, Chat, Media и Gateway. Он логирует сбой запроса один раз, уже после того как исключение переведено в код ответа:
+Правило общее для всех сервисов. `GlobalExceptionHandlerMiddleware` (`TravelAgency.Shared.Infrastructure`) подключён в Identity, Catalog, Booking, Chat, Media, Supplier и Gateway. Он логирует сбой запроса один раз, уже после того как исключение переведено в код ответа:
 
 | Код ответа | Уровень | Что в записи |
 |---|---|---|

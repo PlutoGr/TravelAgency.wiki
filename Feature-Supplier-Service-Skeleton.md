@@ -1,5 +1,7 @@
 # Фича: каркас сервиса Supplier
 
+Сделано: [Doc-Supplier](Doc-Supplier), [Doc-Architecture](Doc-Architecture), [Doc-Infrastructure](Doc-Infrastructure), [Doc-Gateway](Doc-Gateway), [Doc-Public-API](Doc-Public-API), [Doc-gRPC-Contracts](Doc-gRPC-Contracts), [Doc-Local-Development](Doc-Local-Development), [Doc-Tech-Stack](Doc-Tech-Stack); PR [#567](https://github.com/PlutoGr/TravelAgency/pull/567).
+
 Эпик: [Epic-Tour-Import](Epic-Tour-Import). Задача: #444. Размер: Крупная. Вид: бэк. Тесты: поправить существующие.
 
 Эталон: нет

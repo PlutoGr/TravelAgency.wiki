@@ -90,6 +90,12 @@ Gateway выбирает маршрут по пути и методу; при п
 | `media-manage-files-route` (Order 0) | `/api/v1/media/manage/**` | GET | Manager, Admin | Media `/media/manage/**` |
 | `media-route` (Order 100) | `/api/v1/media/**` | GET, POST, DELETE | вошедший | Media `/media/**` |
 | заглушка в `YarpExtensions` | `/api/v1/media/presign` | GET, POST, PUT, DELETE | закрыт | ответ 404, в сервис не идёт |
+| `supply-admin-route` (Order -2) | `/api/v1/supply/admin/{**catch-all}` | GET, POST, PUT, PATCH, DELETE | Admin | Supplier `/supply/admin/**` |
+| `supply-staff-route` (Order -1) | `/api/v1/supply/staff/{**catch-all}` | GET, POST, PUT, PATCH, DELETE | Manager, Admin | Supplier `/supply/staff/**` |
+| `supply-client-route` (Order -1) | `/api/v1/supply/offers/{offerId}/actualize` | POST | вошедший | Supplier `/supply/offers/{offerId}/actualize` |
+| `supply-public-route` | `/api/v1/supply/{**catch-all}` | GET, POST | все | Supplier `/supply/**` |
+
+Маршруты `/api/v1/supply/*` ведут в [Supplier](Doc-Supplier) ([#444](https://github.com/PlutoGr/TravelAgency/issues/444), PR [#567](https://github.com/PlutoGr/TravelAgency/pull/567)). Контроллеров REST в Supplier пока нет, поэтому запрос, прошедший проверку доступа на Gateway, получает от сервиса 404.
 
 «Вошедший» означает любую из ролей `Client`, `Manager`, `Admin` (политика `RequireAuthenticated`).
 

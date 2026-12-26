@@ -5,7 +5,7 @@ Dev-среда сайта работает на одном сервере в Doc
 ## Простой пример: от коммита до сайта
 
 1. Изменение смержено в `main`.
-2. GitHub Actions запускает workflow «Deploy to dev»: тесты .NET, затем сборка 7 образов с тегом, равным sha коммита.
+2. GitHub Actions запускает workflow «Deploy to dev»: тесты .NET, затем сборка 8 образов с тегом, равным sha коммита.
 3. Workflow по SSH заходит на сервер, обновляет репозиторий, скачивает образы этого sha и перезапускает контейнеры.
 4. Проверка здоровья ждёт, пока сайт ответит, до 5 минут. Если не дождалась, пайплайн красный.
 5. Через несколько минут после мержа изменение видно на `https://dev.travelagencyonline.ru`.
@@ -140,11 +140,13 @@ POST идёт с `Content-Type: application/json`. Заголовок `Authoriza
 ### Шаги деплоя
 
 1. **Тесты**: `dotnet restore`, `dotnet build`, `dotnet test` всего решения. Упали, дальше не идёт.
-2. **Образы**: 7 образов (gateway, identity, catalog, booking, chat, media, frontend) публикуются в GHCR с тегами `latest` и полным sha: `ghcr.io/plutogr/travelagency-<имя>:<sha>`.
+2. **Образы**: 8 образов (gateway, identity, catalog, booking, chat, media, supplier, frontend) публикуются в GHCR с тегами `latest` и полным sha: `ghcr.io/plutogr/travelagency-<имя>:<sha>`.
 3. **Деплой по SSH**: на сервере `git fetch origin` и `git reset --keep <IMAGE_TAG>`, затем `docker compose pull`, `docker compose up -d` с `IMAGE_TAG=<sha>`, удаление старых образов. Код, compose и конфиги берутся из того же коммита, что и образы, а не из вершины `main`: при очереди ранов каждый ран ставит свою версию целиком. Если коммит не найден, шаг падает до изменений; если образы не скачались, код возвращается на прежний коммит, контейнеры не трогаются. Временный токен реестра удаляется с сервера и при ошибке.
-4. **Проверка здоровья** (до 5 минут): HTTP по IP отвечает 301 на домен; HTTPS без пароля отвечает 401; `/healthz` отвечает `Healthy`; `GET /api/v1/catalog/tours` через Gateway отвечает 200; сертификат домена валиден.
+   Живой `docker-compose.override.yml` на сервере не хранится в git. Если в выложенном `docker-compose.yml` есть Supplier, а в override блока `supplier-service` нет, деплой дописывает этот блок (образ из GHCR, `ASPNETCORE_ENVIRONMENT: Staging`, порты сброшены, `restart: unless-stopped`): иначе Supplier запустился бы из базового файла с локальной сборкой, окружением Development и опубликованным портом 5060. При откате на коммит без Supplier блок из override убирается. Перед правкой override сохраняется копия `docker-compose.override.yml.pre-supplier`; если `docker compose pull` не удался, копия возвращается на место. Память контейнера `supplier-service` ограничена 768 МиБ (`mem_limit` и `deploy.resources.limits.memory`).
+4. **Проверка здоровья** (до 5 минут): HTTP по IP отвечает 301 на домен; HTTPS без пароля отвечает 401; `/healthz` отвечает `Healthy`; `GET /api/v1/catalog/tours` через Gateway отвечает 200; `http://supplier-service:8080/health/ready` из сети compose отвечает 200; сертификат домена валиден.
+   Проверка Supplier выполняется, только если Supplier есть в выложенном `docker-compose.yml` (определяется заранее по файлу на сервере). При откате на коммит без Supplier она пропускается. Если файл compose не найден, ssh не ответил или `grep` завершился ошибкой, шаг падает, а не пропускает проверку.
    Режим (redirect или fallback) проверка определяет по файлу `/etc/letsencrypt/renewal/<SITE_DOMAIN>.conf`: каталог `renewal` читается пользователем `deploy`, а `live` нет. Пример: файл есть, значит ждём redirect, заход по IP должен дать `301` на домен, а сертификат домена проверяется без `-k`. Файла нет, значит fallback: `301` на https того же IP. Ошибка SSH считается провалом шага, а не режимом fallback.
-5. **Смоук gRPC**: из сети compose на порт 8081 каждого gRPC-сервиса отправляется настоящий вызов по HTTP/2 без токена. Успех: сервер ответил по HTTP/2 со статусом `16 Unauthenticated`. Это значит, что протокол, метод и проверка токена на месте.
+5. **Смоук gRPC**: из сети compose на порт 8081 каждого gRPC-сервиса отправляется настоящий вызов по HTTP/2 без токена. Проверяются Catalog, Identity, Booking, Media и, если Supplier есть в выложенном `docker-compose.yml`, Supplier (`supplier.SupplierService/GetOfferSnapshot`). Успех: сервер ответил по HTTP/2 со статусом `16 Unauthenticated`. Это значит, что протокол, метод и проверка токена на месте.
 
 Два деплоя одновременно не идут: следующий ждёт окончания предыдущего.
 
@@ -152,7 +154,7 @@ POST идёт с `Content-Type: application/json`. Заголовок `Authoriza
 
 Образы каждого коммита хранятся в GHCR с тегом sha, поэтому откат не требует пересборки.
 
-- **Основной способ**: Actions → Deploy to dev → Run workflow, в поле `rollback_sha` указать полный sha (40 символов) нужного коммита. Тесты и сборка пропускаются, на сервер ставятся код и образы этого коммита (`IMAGE_TAG` = `rollback_sha`), проверка здоровья та же. Если коммита нет среди веток, сервер догружает его по sha (`git fetch origin <sha>`).
+- **Основной способ**: Actions → Deploy to dev → Run workflow, в поле `rollback_sha` указать полный sha (40 символов) нужного коммита. Тесты и сборка пропускаются, на сервер ставятся код и образы этого коммита (`IMAGE_TAG` = `rollback_sha`), проверка здоровья та же. Блок `supplier-service` в живом override добавляется или убирается так же, как при обычном деплое, в зависимости от того, есть ли Supplier в compose этого коммита. Если коммита нет среди веток, сервер догружает его по sha (`git fetch origin <sha>`).
 - Следующий обычный деплой вернёт свежую версию. Если откат нужен надолго, плохой коммит отменяется через `git revert` и push в `main`.
 
 ## Логи

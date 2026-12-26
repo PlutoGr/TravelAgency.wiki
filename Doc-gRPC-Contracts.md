@@ -1,6 +1,6 @@
 # Межсервисные контракты (gRPC)
 
-Сервисы вызывают друг друга напрямую по gRPC, минуя Gateway. Контракты лежат в `src/Shared/TravelAgency.Contracts.Grpc/Protos/`: `identity.proto`, `catalog.proto`, `booking.proto`, `media.proto`.
+Сервисы вызывают друг друга напрямую по gRPC, минуя Gateway. Контракты лежат в `src/Shared/TravelAgency.Contracts.Grpc/Protos/`: `identity.proto`, `catalog.proto`, `booking.proto`, `media.proto`, `supplier.proto`.
 
 ## Простой пример
 
@@ -120,6 +120,17 @@ Booking → Chat               { client_id: "…", assigned_manager_id: "…", p
 | `GetMediaFiles` | `ids[]` | `files[]`: `id`, `owner_id`, `content_type`, `width`, `height`, `is_public`, `available_sizes` (`w200`, `w800`, `w1600`), `purpose`, `scan_status` = 9 (`pending`, `clean`, `blocked`; пусто у файлов без проверки), `chat_client_id` = 10 (пусто, если не вложение чата), `original_file_name` = 11, `size_bytes` = 12, `chat_as_file` = 13. Не больше 100 id за вызов. Неизвестные и удалённые id пропускаются |
 | `MarkMediaFilesPublic` | `ids[]` | пусто. Ставит `IsPublic = true` только у активных файлов с `purpose = tour-image`. Другое назначение, неизвестные и удалённые id не меняются. Флаг никогда не снимается, повтор безопасен |
 | `BindChatAttachments` | `ids[]` (не больше 100) | Если каждый id — активное вложение чата, все они помечаются отправленными и возвращаются. Если хотя бы один id неизвестен, удалён или другого назначения, не привязывается ни один и ответ пустой. Повтор безопасен |
+
+## supplier.proto
+
+Сервис `SupplierService`, сервер Supplier на порту 8081 ([#444](https://github.com/PlutoGr/TravelAgency/issues/444), PR [#567](https://github.com/PlutoGr/TravelAgency/pull/567)).
+
+| RPC | Запрос | Ответ |
+|---|---|---|
+| `GetOfferSnapshot` | `offer_id`, `actualize`, `adults`, `child_ages[]` | `status` (`OK`, `NOT_FOUND`, `EXPIRED`, `NOT_AVAILABLE`), `snapshot` |
+| `GetHotelSummaries` | `hotel_ids[]` | `hotels[]`: `hotel_id`, `name`, `country`, `resort`, `stars` |
+
+Обработчик пока пустой: вызов с сервисным токеном получает ответ «не реализовано». Вызов без токена отклоняется с кодом 16. Вызывающих Supplier по gRPC пока нет. Смоук после деплоя вызывает `GetOfferSnapshot` без токена и ждёт код 16.
 
 ## Совместимость
 
