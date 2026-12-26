@@ -1,5 +1,7 @@
 # Фича: демонстрационный источник в формате агрегатора
 
+Сделано: [Doc-Supplier](Doc-Supplier), [Doc-Architecture](Doc-Architecture); PR [#573](https://github.com/PlutoGr/TravelAgency/pull/573), коммит `3dd6c348`.
+
 Эпик: [Epic-Tour-Import](Epic-Tour-Import). Задача: #446. Размер: Малая. Вид: бэк. Тесты: сначала сценарии.
 
 Эталон: нет
